@@ -1,0 +1,1304 @@
+{
+ "available": true,
+ "isin": "INE154A01025",
+ "basis": "C",
+ "bases_available": [
+  "C"
+ ],
+ "layout": "general",
+ "groups": [
+  {
+   "title": "Valuation",
+   "metrics": [
+    {
+     "id": "pe",
+     "v": 19.948815147633503,
+     "unit": "x",
+     "inputs": {
+      "market_cap": 376667.34348492004,
+      "net_profit": 18881.69
+     },
+     "period": "TTM to Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "P/E",
+     "meaning": "How many rupees you pay for one rupee of yearly profit.",
+     "formula": "Market cap / net profit (TTM). Not shown when profit is zero or negative.",
+     "higher_is_better": false,
+     "notes": ""
+    },
+    {
+     "id": "pb",
+     "v": 5.275325909304707,
+     "unit": "x",
+     "inputs": {
+      "market_cap": 376667.34348492004,
+      "shareholders_funds": 71401.72
+     },
+     "period": "as of Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "P/B",
+     "meaning": "Price compared with the accounting net worth per share.",
+     "formula": "Market cap / shareholders' funds (latest)",
+     "higher_is_better": false,
+     "notes": ""
+    },
+    {
+     "id": "ps",
+     "v": 4.9128861226118525,
+     "unit": "x",
+     "inputs": {
+      "market_cap": 376667.34348492004,
+      "sales": 76669.26000000001
+     },
+     "period": "TTM to Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Price/Sales",
+     "meaning": "Price compared with yearly sales.",
+     "formula": "Market cap / sales (TTM)",
+     "higher_is_better": false,
+     "notes": ""
+    },
+    {
+     "id": "ev_ebitda",
+     "v": 13.764384322335705,
+     "unit": "x",
+     "inputs": {
+      "enterprise_value": 376862.37348492007,
+      "ebitda": 27379.53
+     },
+     "period": "TTM to Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "EV/EBITDA",
+     "meaning": "Enterprise value compared with operating cash profit before interest, tax and depreciation.",
+     "formula": "Enterprise value / EBITDA (TTM). Not shown when EBITDA is zero or negative.",
+     "higher_is_better": false,
+     "notes": ""
+    },
+    {
+     "id": "ev_sales",
+     "v": 4.915429906130828,
+     "unit": "x",
+     "inputs": {
+      "enterprise_value": 376862.37348492007,
+      "sales": 76669.26000000001
+     },
+     "period": "TTM to Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "EV/Sales",
+     "meaning": "Enterprise value compared with yearly sales.",
+     "formula": "Enterprise value / sales (TTM)",
+     "higher_is_better": false,
+     "notes": ""
+    },
+    {
+     "id": "p_cfo",
+     "v": 20.39975192600861,
+     "unit": "x",
+     "inputs": {
+      "market_cap": 376667.34348492004,
+      "cfo": 18464.31
+     },
+     "period": "FY to Mar 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Price/CFO",
+     "meaning": "Price compared with cash generated from operations.",
+     "formula": "Market cap / cash from operating activity (latest year)",
+     "higher_is_better": false,
+     "notes": ""
+    },
+    {
+     "id": "p_fcf",
+     "v": 23.134796810408428,
+     "unit": "x",
+     "inputs": {
+      "market_cap": 376667.34348492004,
+      "free_cash_flow": 16281.420000000002
+     },
+     "period": "FY to Mar 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Price/FCF",
+     "meaning": "Price compared with free cash flow.",
+     "formula": "Market cap / free cash flow (latest year). Not shown when free cash flow is zero or negative.",
+     "higher_is_better": false,
+     "notes": ""
+    },
+    {
+     "id": "peg",
+     "v": 8.83037944901353,
+     "unit": "x",
+     "inputs": {
+      "pe": 19.948815147633503,
+      "eps_growth_3y_pct": 2.259111883336118
+     },
+     "period": "TTM to Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "PEG",
+     "meaning": "P/E relative to profit growth; below 1 means growth is cheap relative to price.",
+     "formula": "P/E / 3-year EPS CAGR in %. Not shown when growth is zero or negative.",
+     "higher_is_better": false,
+     "notes": ""
+    },
+    {
+     "id": "earnings_yield",
+     "v": 6.795167626630867,
+     "unit": "pct",
+     "inputs": {
+      "ebit": 25608.43,
+      "enterprise_value": 376862.37348492007
+     },
+     "period": "TTM to Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Earnings yield",
+     "meaning": "Operating profit you get per rupee of enterprise value.",
+     "formula": "EBIT (TTM) / enterprise value x 100",
+     "higher_is_better": true,
+     "notes": ""
+    },
+    {
+     "id": "dividend_yield",
+     "v": 4.850816062511005,
+     "unit": "pct",
+     "inputs": {
+      "dps": 14.581553083908082,
+      "price": 300.6
+     },
+     "period": "FY to Mar 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Dividend yield",
+     "meaning": "Yearly dividend as a percentage of the share price.",
+     "formula": "Dividend per share (latest year) / price x 100",
+     "higher_is_better": true,
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "title": "Returns",
+   "metrics": [
+    {
+     "id": "roe",
+     "v": 26.444306943866337,
+     "unit": "pct",
+     "inputs": {
+      "net_profit": 18881.69,
+      "avg_shareholders_funds": 71401.72
+     },
+     "period": "TTM to Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "estimated",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "ROE",
+     "meaning": "Profit earned on shareholders' money.",
+     "formula": "Net profit / average shareholders' funds x 100 (average of opening and closing)",
+     "higher_is_better": true,
+     "notes": ""
+    },
+    {
+     "id": "roce",
+     "v": 35.35544060536201,
+     "unit": "pct",
+     "inputs": {
+      "ebit": 25608.43,
+      "avg_capital_employed": 72431.37000000001
+     },
+     "period": "TTM to Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "ROCE",
+     "meaning": "Operating profit earned on all the long-term money in the business.",
+     "formula": "EBIT / average capital employed x 100, where capital employed = shareholders' funds + minority interest + borrowings",
+     "higher_is_better": true,
+     "notes": ""
+    },
+    {
+     "id": "roic",
+     "v": 26.986662429649172,
+     "unit": "pct",
+     "inputs": {
+      "ebit": 25608.43,
+      "tax_rate": 0.24549950023879447,
+      "avg_invested_capital": 71596.75000000001
+     },
+     "period": "TTM to Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "ROIC",
+     "meaning": "After-tax operating profit earned on capital actually invested in operations.",
+     "formula": "EBIT x (1 - tax rate) / average invested capital x 100, where invested capital = shareholders' funds + minority interest + borrowings - cash",
+     "higher_is_better": true,
+     "notes": "Tax rate = tax / PBT, limited to 0-50%; 25% is assumed (and flagged) when it cannot be measured."
+    },
+    {
+     "id": "roa",
+     "v": 19.59585709256719,
+     "unit": "pct",
+     "inputs": {
+      "net_profit": 18881.69,
+      "avg_total_assets": 96355.52
+     },
+     "period": "TTM to Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "ROA",
+     "meaning": "Profit earned on every rupee of assets.",
+     "formula": "Net profit / average total assets x 100",
+     "higher_is_better": true,
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "title": "Margins",
+   "metrics": [
+    {
+     "id": "opm",
+     "v": 32.12818279451242,
+     "unit": "pct",
+     "inputs": {
+      "operating_profit": 24632.44,
+      "sales": 76669.26000000001
+     },
+     "period": "TTM to Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "OPM",
+     "meaning": "Operating profit kept from each rupee of sales.",
+     "formula": "Operating profit / sales x 100",
+     "higher_is_better": true,
+     "notes": "Operating profit = sales - operating expenses, before other income, interest and depreciation."
+    },
+    {
+     "id": "ebitda_margin",
+     "v": 35.711222463866214,
+     "unit": "pct",
+     "inputs": {
+      "ebitda": 27379.53,
+      "sales": 76669.26000000001
+     },
+     "period": "TTM to Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "EBITDA margin",
+     "meaning": "EBITDA as a share of sales.",
+     "formula": "EBITDA / sales x 100",
+     "higher_is_better": true,
+     "notes": "EBITDA = operating profit + other income (= PBT + interest + depreciation, before exceptional items)."
+    },
+    {
+     "id": "ebit_margin",
+     "v": 33.401170169113406,
+     "unit": "pct",
+     "inputs": {
+      "ebit": 25608.43,
+      "sales": 76669.26000000001
+     },
+     "period": "TTM to Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "EBIT margin",
+     "meaning": "Profit before interest and tax as a share of sales.",
+     "formula": "EBIT / sales x 100",
+     "higher_is_better": true,
+     "notes": ""
+    },
+    {
+     "id": "npm",
+     "v": 24.62745825380341,
+     "unit": "pct",
+     "inputs": {
+      "net_profit": 18881.69,
+      "sales": 76669.26000000001
+     },
+     "period": "TTM to Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Net profit margin",
+     "meaning": "Net profit kept from each rupee of sales.",
+     "formula": "Net profit / sales x 100",
+     "higher_is_better": true,
+     "notes": ""
+    },
+    {
+     "id": "tax_rate",
+     "v": 24.549950023879447,
+     "unit": "pct",
+     "inputs": {
+      "tax": 6255.860000000001,
+      "pbt": 25482.17
+     },
+     "period": "TTM to Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Effective tax rate",
+     "meaning": "Share of pre-tax profit paid as tax.",
+     "formula": "Tax / profit before tax x 100",
+     "higher_is_better": null,
+     "notes": ""
+    },
+    {
+     "id": "pat_ex_exceptional",
+     "v": 18881.358019780102,
+     "unit": "INR_CR",
+     "inputs": {
+      "net_profit": 18881.69,
+      "exceptional_items": 0.44000000000001194,
+      "tax_rate": 0.24549950023879447
+     },
+     "period": "TTM to Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "adjusted",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Net profit excl. exceptionals",
+     "meaning": "Net profit with one-off items removed.",
+     "formula": "Net profit - exceptional items x (1 - tax rate)",
+     "higher_is_better": true,
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "title": "Efficiency",
+   "metrics": [
+    {
+     "id": "asset_turnover",
+     "v": 0.7956914144617766,
+     "unit": "x",
+     "inputs": {
+      "sales": 76669.26000000001,
+      "avg_total_assets": 96355.52
+     },
+     "period": "TTM to Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Asset turnover",
+     "meaning": "Sales generated per rupee of assets.",
+     "formula": "Sales / average total assets",
+     "higher_is_better": true,
+     "notes": ""
+    },
+    {
+     "id": "fixed_asset_turnover",
+     "v": 3.4094668204135967,
+     "unit": "x",
+     "inputs": {
+      "sales": 76669.26000000001,
+      "avg_net_block": 22487.17
+     },
+     "period": "TTM to Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Fixed asset turnover",
+     "meaning": "Sales generated per rupee of fixed assets.",
+     "formula": "Sales / average net block",
+     "higher_is_better": true,
+     "notes": ""
+    },
+    {
+     "id": "debtor_days",
+     "v": 22.63140859843958,
+     "unit": "days",
+     "inputs": {
+      "receivables": 4753.79,
+      "sales": 76669.26000000001
+     },
+     "period": "as of Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Debtor days",
+     "meaning": "Days of sales waiting to be collected.",
+     "formula": "Receivables / sales x 365",
+     "higher_is_better": false,
+     "notes": ""
+    },
+    {
+     "id": "inventory_days",
+     "v": 110.72879599985703,
+     "unit": "days",
+     "inputs": {
+      "inventory": 23258.89,
+      "sales": 76669.26000000001
+     },
+     "period": "as of Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Inventory days",
+     "meaning": "Days of sales held as stock.",
+     "formula": "Inventory / sales x 365",
+     "higher_is_better": false,
+     "notes": "Sales is used as the base (cost of goods sold is not available for every source)."
+    },
+    {
+     "id": "payable_days",
+     "v": 29.90977022603322,
+     "unit": "days",
+     "inputs": {
+      "trade_payables": 6282.63,
+      "sales": 76669.26000000001
+     },
+     "period": "as of Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Creditor days",
+     "meaning": "Days of sales owed to suppliers.",
+     "formula": "Trade payables / sales x 365",
+     "higher_is_better": null,
+     "notes": ""
+    },
+    {
+     "id": "cash_conversion_cycle",
+     "v": 103.45043437226339,
+     "unit": "days",
+     "inputs": {
+      "debtor_days": 22.63140859843958,
+      "inventory_days": 110.72879599985703,
+      "creditor_days": 29.90977022603322
+     },
+     "period": "as of Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Cash conversion cycle",
+     "meaning": "Days between paying suppliers and collecting from customers.",
+     "formula": "Debtor days + inventory days - creditor days",
+     "higher_is_better": false,
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "title": "Leverage and liquidity",
+   "metrics": [
+    {
+     "id": "debt_to_equity",
+     "v": 0.006881907046496919,
+     "unit": "x",
+     "inputs": {
+      "borrowings": 491.38,
+      "shareholders_funds": 71401.72
+     },
+     "period": "as of Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Debt to equity",
+     "meaning": "Borrowed money for each rupee of shareholders' money.",
+     "formula": "Borrowings / shareholders' funds",
+     "higher_is_better": false,
+     "notes": ""
+    },
+    {
+     "id": "net_debt",
+     "v": -343.24,
+     "unit": "INR_CR",
+     "inputs": {
+      "borrowings": 491.38,
+      "cash": 834.62
+     },
+     "period": "as of Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Net debt",
+     "meaning": "Borrowings left after using all cash.",
+     "formula": "Borrowings - cash and bank",
+     "higher_is_better": false,
+     "notes": ""
+    },
+    {
+     "id": "net_debt_to_ebitda",
+     "v": -0.012536372976453578,
+     "unit": "x",
+     "inputs": {
+      "net_debt": -343.24,
+      "ebitda": 27379.53
+     },
+     "period": "TTM to Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Net debt/EBITDA",
+     "meaning": "Years of EBITDA needed to repay net debt.",
+     "formula": "(Borrowings - cash) / EBITDA (TTM)",
+     "higher_is_better": false,
+     "notes": ""
+    },
+    {
+     "id": "interest_coverage",
+     "v": 202.1186266771902,
+     "unit": "x",
+     "inputs": {
+      "ebit": 25608.43,
+      "interest": 126.7
+     },
+     "period": "TTM to Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Interest coverage",
+     "meaning": "How many times operating profit covers the interest bill.",
+     "formula": "EBIT / interest",
+     "higher_is_better": true,
+     "notes": ""
+    },
+    {
+     "id": "current_ratio",
+     "v": 2.662192531968902,
+     "unit": "x",
+     "inputs": {
+      "current_assets": 53424.72,
+      "current_liabilities": 20067.94
+     },
+     "period": "as of Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Current ratio",
+     "meaning": "Short-term assets for each rupee of short-term dues.",
+     "formula": "Current assets / current liabilities",
+     "higher_is_better": true,
+     "notes": ""
+    },
+    {
+     "id": "quick_ratio",
+     "v": 1.5031851799437312,
+     "unit": "x",
+     "inputs": {
+      "current_assets": 53424.72,
+      "inventory": 23258.89,
+      "current_liabilities": 20067.94
+     },
+     "period": "as of Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Quick ratio",
+     "meaning": "Like the current ratio, but ignoring stock that may be slow to sell.",
+     "formula": "(Current assets - inventory) / current liabilities",
+     "higher_is_better": true,
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "title": "Cash conversion",
+   "metrics": [
+    {
+     "id": "fcf",
+     "v": 16281.420000000002,
+     "unit": "INR_CR",
+     "inputs": {
+      "cfo": 18464.31,
+      "capex": 2182.89
+     },
+     "period": "FY to Mar 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Free cash flow",
+     "meaning": "Cash left after running the business and paying for capital expenditure.",
+     "formula": "Cash from operating activity - capital expenditure",
+     "higher_is_better": true,
+     "notes": ""
+    },
+    {
+     "id": "cfo_to_pat",
+     "v": 0.9778949871542221,
+     "unit": "x",
+     "inputs": {
+      "cfo": 18464.31,
+      "net_profit": 18881.69
+     },
+     "period": "FY to Mar 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "CFO/PAT",
+     "meaning": "How much of reported profit turned up as cash.",
+     "formula": "Cash from operating activity / net profit. Not shown when profit is zero or negative.",
+     "higher_is_better": true,
+     "notes": ""
+    },
+    {
+     "id": "cfo_to_ebitda",
+     "v": 0.6743837458130217,
+     "unit": "x",
+     "inputs": {
+      "cfo": 18464.31,
+      "ebitda": 27379.53
+     },
+     "period": "FY to Mar 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "CFO/EBITDA",
+     "meaning": "Operating cash flow relative to EBITDA.",
+     "formula": "Cash from operating activity / EBITDA",
+     "higher_is_better": true,
+     "notes": ""
+    },
+    {
+     "id": "fcf_margin",
+     "v": 21.2359164546521,
+     "unit": "pct",
+     "inputs": {
+      "free_cash_flow": 16281.420000000002,
+      "sales": 76669.26000000001
+     },
+     "period": "FY to Mar 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "FCF margin",
+     "meaning": "Free cash flow as a share of sales.",
+     "formula": "Free cash flow / sales x 100",
+     "higher_is_better": true,
+     "notes": ""
+    },
+    {
+     "id": "dividend_payout",
+     "v": 96.76803294620345,
+     "unit": "pct",
+     "inputs": {
+      "dividends": 18271.44,
+      "net_profit": 18881.69
+     },
+     "period": "FY to Mar 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Dividend payout",
+     "meaning": "Share of profit paid out as dividends.",
+     "formula": "Dividends / net profit x 100",
+     "higher_is_better": null,
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "title": "Per share",
+   "metrics": [
+    {
+     "id": "eps",
+     "v": 15.068564111471039,
+     "unit": "INR",
+     "inputs": {
+      "net_profit": 18881.69,
+      "shares_cr": 1253.0517082
+     },
+     "period": "TTM to Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "EPS",
+     "meaning": "Profit earned for each share.",
+     "formula": "Net profit (TTM) / shares outstanding. Historical values are restated for later splits and bonuses.",
+     "higher_is_better": true,
+     "notes": ""
+    },
+    {
+     "id": "bvps",
+     "v": 56.982261412474415,
+     "unit": "INR",
+     "inputs": {
+      "shareholders_funds": 71401.72,
+      "shares_cr": 1253.0517082
+     },
+     "period": "as of Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Book value per share",
+     "meaning": "Accounting net worth for each share.",
+     "formula": "Shareholders' funds / shares outstanding",
+     "higher_is_better": true,
+     "notes": ""
+    },
+    {
+     "id": "dps",
+     "v": 14.581553083908082,
+     "unit": "INR",
+     "inputs": {
+      "dividend_amount": 18271.44,
+      "shares_cr": 1253.0517082
+     },
+     "period": "FY to Mar 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Dividend per share",
+     "meaning": "Dividend paid for each share.",
+     "formula": "Dividend amount / shares outstanding",
+     "higher_is_better": true,
+     "notes": ""
+    },
+    {
+     "id": "sales_per_share",
+     "v": 61.18603047126832,
+     "unit": "INR",
+     "inputs": {
+      "sales": 76669.26000000001,
+      "shares_cr": 1253.0517082
+     },
+     "period": "TTM to Sep 2026",
+     "basis": "C",
+     "source": "yahoo",
+     "status": "reported",
+     "reason": null,
+     "calculated_on": "2026-12-15",
+     "name": "Sales per share",
+     "meaning": "Yearly sales for each share.",
+     "formula": "Sales (TTM) / shares outstanding",
+     "higher_is_better": true,
+     "notes": ""
+    }
+   ]
+  }
+ ],
+ "history": {
+  "periods": [
+   {
+    "period_end": "2023-03-31",
+    "label": "Mar 2023"
+   },
+   {
+    "period_end": "2024-03-31",
+    "label": "Mar 2024"
+   },
+   {
+    "period_end": "2025-03-31",
+    "label": "Mar 2025"
+   },
+   {
+    "period_end": "2026-03-31",
+    "label": "Mar 2026"
+   }
+  ],
+  "rows": [
+   {
+    "id": "roe",
+    "name": "ROE",
+    "meaning": "Profit earned on shareholders' money.",
+    "formula": "Net profit / average shareholders' funds x 100 (average of opening and closing)",
+    "unit": "pct",
+    "higher_is_better": true,
+    "values": [
+     27.7516,
+     28.4818,
+     48.0799,
+     29.0302
+    ]
+   },
+   {
+    "id": "roce",
+    "name": "ROCE",
+    "meaning": "Operating profit earned on all the long-term money in the business.",
+    "formula": "EBIT / average capital employed x 100, where capital employed = shareholders' funds + minority interest + borrowings",
+    "unit": "pct",
+    "higher_is_better": true,
+    "values": [
+     36.7031,
+     35.2164,
+     35.5747,
+     37.9803
+    ]
+   },
+   {
+    "id": "roic",
+    "name": "ROIC",
+    "meaning": "After-tax operating profit earned on capital actually invested in operations.",
+    "formula": "EBIT x (1 - tax rate) / average invested capital x 100, where invested capital = shareholders' funds + minority interest + borrowings - cash",
+    "unit": "pct",
+    "higher_is_better": true,
+    "values": [
+     27.7687,
+     27.1372,
+     26.6993,
+     28.7245
+    ]
+   },
+   {
+    "id": "roa",
+    "name": "ROA",
+    "meaning": "Profit earned on every rupee of assets.",
+    "formula": "Net profit / average total assets x 100",
+    "unit": "pct",
+    "higher_is_better": true,
+    "values": [
+     22.3463,
+     23.025,
+     38.6252,
+     22.7503
+    ]
+   },
+   {
+    "id": "opm",
+    "name": "OPM",
+    "meaning": "Operating profit kept from each rupee of sales.",
+    "formula": "Operating profit / sales x 100",
+    "unit": "pct",
+    "higher_is_better": true,
+    "values": [
+     36.5942,
+     37.8179,
+     35.0202,
+     34.9123
+    ]
+   },
+   {
+    "id": "npm",
+    "name": "Net profit margin",
+    "meaning": "Net profit kept from each rupee of sales.",
+    "formula": "Net profit / sales x 100",
+    "unit": "pct",
+    "higher_is_better": true,
+    "values": [
+     27.3209,
+     30.3583,
+     46.544,
+     26.4526
+    ]
+   },
+   {
+    "id": "asset_turnover",
+    "name": "Asset turnover",
+    "meaning": "Sales generated per rupee of assets.",
+    "formula": "Sales / average total assets",
+    "unit": "x",
+    "higher_is_better": true,
+    "values": [
+     0.8179,
+     0.7584,
+     0.8299,
+     0.86
+    ]
+   },
+   {
+    "id": "debtor_days",
+    "name": "Debtor days",
+    "meaning": "Days of sales waiting to be collected.",
+    "formula": "Receivables / sales x 365",
+    "unit": "days",
+    "higher_is_better": false,
+    "values": [
+     15.3605,
+     21.8044,
+     23.0757,
+     18.3069
+    ]
+   },
+   {
+    "id": "inventory_days",
+    "name": "Inventory days",
+    "meaning": "Days of sales held as stock.",
+    "formula": "Inventory / sales x 365",
+    "unit": "days",
+    "higher_is_better": false,
+    "values": [
+     61.9068,
+     77.4665,
+     77.4271,
+     88.0735
+    ]
+   },
+   {
+    "id": "payable_days",
+    "name": "Creditor days",
+    "meaning": "Days of sales owed to suppliers.",
+    "formula": "Trade payables / sales x 365",
+    "unit": "days",
+    "higher_is_better": null,
+    "values": [
+     24.2085,
+     25.9858,
+     23.5042,
+     26.3182
+    ]
+   },
+   {
+    "id": "cash_conversion_cycle",
+    "name": "Cash conversion cycle",
+    "meaning": "Days between paying suppliers and collecting from customers.",
+    "formula": "Debtor days + inventory days - creditor days",
+    "unit": "days",
+    "higher_is_better": false,
+    "values": [
+     53.0588,
+     73.2852,
+     76.9987,
+     80.0622
+    ]
+   },
+   {
+    "id": "debt_to_equity",
+    "name": "Debt to equity",
+    "meaning": "Borrowed money for each rupee of shareholders' money.",
+    "formula": "Borrowings / shareholders' funds",
+    "unit": "x",
+    "higher_is_better": false,
+    "values": [
+     0.0044,
+     0.0041,
+     0.0041,
+     0.0331
+    ]
+   },
+   {
+    "id": "interest_coverage",
+    "name": "Interest coverage",
+    "meaning": "How many times operating profit covers the interest bill.",
+    "formula": "EBIT / interest",
+    "unit": "x",
+    "higher_is_better": true,
+    "values": [
+     593.4102,
+     652.9982,
+     575.8444,
+     325.4323
+    ]
+   },
+   {
+    "id": "cfo_to_pat",
+    "name": "CFO/PAT",
+    "meaning": "How much of reported profit turned up as cash.",
+    "formula": "Cash from operating activity / net profit. Not shown when profit is zero or negative.",
+    "unit": "x",
+    "higher_is_better": true,
+    "values": [
+     0.9836,
+     0.8397,
+     0.5073,
+     0.8924
+    ]
+   },
+   {
+    "id": "fcf",
+    "name": "Free cash flow",
+    "meaning": "Cash left after running the business and paying for capital expenditure.",
+    "formula": "Cash from operating activity - capital expenditure",
+    "unit": "INR_CR",
+    "higher_is_better": true,
+    "values": [
+     16134.56,
+     13616.33,
+     15348.34,
+     16281.42
+    ]
+   }
+  ]
+ },
+ "dupont": {
+  "periods": [
+   {
+    "period_end": "2023-03-31",
+    "label": "Mar 2023"
+   },
+   {
+    "period_end": "2024-03-31",
+    "label": "Mar 2024"
+   },
+   {
+    "period_end": "2025-03-31",
+    "label": "Mar 2025"
+   },
+   {
+    "period_end": "2026-03-31",
+    "label": "Mar 2026"
+   }
+  ],
+  "rows": [
+   {
+    "id": "dupont_tax_burden",
+    "name": "Tax burden",
+    "meaning": "Share of pre-tax profit kept after tax.",
+    "formula": "Net profit / profit before tax",
+    "unit": "x",
+    "values": [
+     0.7406,
+     0.7749,
+     1.2904,
+     0.738
+    ]
+   },
+   {
+    "id": "dupont_interest_burden",
+    "name": "Interest burden",
+    "meaning": "Share of operating profit left after interest.",
+    "formula": "Profit before tax / EBIT",
+    "unit": "x",
+    "values": [
+     1.0109,
+     1.0337,
+     1.0377,
+     1.0114
+    ]
+   },
+   {
+    "id": "dupont_ebit_margin",
+    "name": "EBIT margin (DuPont)",
+    "meaning": "Operating profit per rupee of sales.",
+    "formula": "EBIT / sales",
+    "unit": "x",
+    "values": [
+     0.3649,
+     0.379,
+     0.3476,
+     0.3544
+    ]
+   },
+   {
+    "id": "dupont_asset_turnover",
+    "name": "Asset turnover (DuPont)",
+    "meaning": "Sales per rupee of assets.",
+    "formula": "Sales / average total assets",
+    "unit": "x",
+    "values": [
+     0.8179,
+     0.7584,
+     0.8299,
+     0.86
+    ]
+   },
+   {
+    "id": "dupont_leverage",
+    "name": "Equity multiplier",
+    "meaning": "Assets carried for each rupee of shareholders' money.",
+    "formula": "Average total assets / average shareholders' funds",
+    "unit": "x",
+    "values": [
+     1.2419,
+     1.237,
+     1.2448,
+     1.276
+    ]
+   },
+   {
+    "id": "dupont_roe",
+    "name": "ROE (DuPont)",
+    "meaning": "ROE rebuilt from its five drivers.",
+    "formula": "Tax burden x interest burden x EBIT margin x asset turnover x equity multiplier x 100",
+    "unit": "pct",
+    "values": [
+     27.7516,
+     28.4818,
+     48.0799,
+     29.0302
+    ]
+   }
+  ],
+  "note": "ROE = tax burden x interest burden x EBIT margin x asset turnover x equity multiplier."
+ },
+ "growth": [
+  {
+   "label": "Sales",
+   "cells": {
+    "1": {
+     "v": 4.768655968682962,
+     "unit": "pct",
+     "reason": null,
+     "formula_id": "growth_yoy"
+    },
+    "3": {
+     "v": 3.646483983178639,
+     "unit": "pct",
+     "reason": null,
+     "formula_id": "cagr"
+    },
+    "5": {
+     "v": null,
+     "unit": "pct",
+     "reason": "needs 6 years of annual data",
+     "formula_id": "cagr"
+    },
+    "10": {
+     "v": null,
+     "unit": "pct",
+     "reason": "needs 11 years of annual data",
+     "formula_id": "cagr"
+    }
+   }
+  },
+  {
+   "label": "Net profit",
+   "cells": {
+    "1": {
+     "v": -40.45618236934056,
+     "unit": "pct",
+     "reason": null,
+     "formula_id": "growth_yoy"
+    },
+    "3": {
+     "v": 2.5366068168754863,
+     "unit": "pct",
+     "reason": null,
+     "formula_id": "cagr"
+    },
+    "5": {
+     "v": null,
+     "unit": "pct",
+     "reason": "needs 6 years of annual data",
+     "formula_id": "cagr"
+    },
+    "10": {
+     "v": null,
+     "unit": "pct",
+     "reason": "needs 11 years of annual data",
+     "formula_id": "cagr"
+    }
+   }
+  },
+  {
+   "label": "EPS",
+   "cells": {
+    "1": {
+     "v": -40.52912283982695,
+     "unit": "pct",
+     "reason": null,
+     "formula_id": "growth_yoy"
+    },
+    "3": {
+     "v": 2.259111883336118,
+     "unit": "pct",
+     "reason": null,
+     "formula_id": "cagr"
+    },
+    "5": {
+     "v": null,
+     "unit": "pct",
+     "reason": "needs 6 years of annual data",
+     "formula_id": "cagr"
+    },
+    "10": {
+     "v": null,
+     "unit": "pct",
+     "reason": "needs 11 years of annual data",
+     "formula_id": "cagr"
+    }
+   }
+  }
+ ],
+ "consistency": {
+  "years": 4,
+  "profit_up_years": 2,
+  "loss_years": 0,
+  "text": "Net profit rose in 2 of the last 3 year-on-year comparisons; 0 loss year(s)."
+ },
+ "source": "yahoo",
+ "status": "reported",
+ "pl_period": "TTM to Sep 2026",
+ "bs_period": "as of Sep 2026",
+ "cf_period": "FY to Mar 2026",
+ "years_available": 4
+}

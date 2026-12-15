@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+# Node
+node_modules/
+frontend/dist/
+# macOS / build
+.DS_Store
+build/
+*.app
+# Secrets and local state (secrets belong in the macOS Keychain, never here)
+.env
+.env.local
+*.keychain
+# Playwright
+frontend/test-results/
+frontend/playwright-report/
+# Local tool state and build caches (not part of the project)
+.claude/settings.local.json
+frontend/.vitest/
+*.tsbuildinfo

@@ -1,0 +1,45 @@
+{
+  "available": true,
+  "isin": "INE040A01034",
+  "quarters": [
+    {"period_end": "2025-12-31", "label": "Dec 2025", "detailed": true},
+    {"period_end": "2026-03-31", "label": "Mar 2026", "detailed": true},
+    {"period_end": "2026-06-30", "label": "Jun 2026", "detailed": true},
+    {"period_end": "2026-09-30", "label": "Sep 2026", "detailed": true}
+  ],
+  "rows": [
+    {"key": "promoter", "label": "Promoters and promoter group", "indent": 0, "values": [0.0, 0.0, 0.0, 0.0], "holders": [null, null, null, null], "change_qoq": 0.0, "change_1y": 0.0},
+    {"key": "fii", "label": "Foreign institutions (FPI/FII)", "indent": 0, "values": [47.67, 44.05, 41.83, 39.4], "holders": [2757, 2528, 2260, 2135], "change_qoq": -2.4299999999999997, "change_1y": -8.990000000000002},
+    {"key": "dii", "label": "Domestic institutions", "indent": 0, "values": [37.19, 40.32, 41.92, 43.63], "holders": [1240, 1284, 1290, 1318], "change_qoq": 1.7100000000000009, "change_1y": 7.3700000000000045},
+    {"key": "mutual_funds", "label": "of which mutual funds", "indent": 1, "values": [26.66, 29.54, 30.620000000000005, 31.879999999999995], "holders": [734, 763, 748, 769], "change_qoq": 1.259999999999991, "change_1y": 5.859999999999996},
+    {"key": "insurance", "label": "of which insurance companies", "indent": 1, "values": [7.180000000000001, 7.21, 7.37, 7.470000000000001], "holders": [216, 220, 224, 229], "change_qoq": 0.10000000000000053, "change_1y": 0.21000000000000085},
+    {"key": "government", "label": "Government", "indent": 0, "values": [0.0, 0.0, 0.0, 0.0], "holders": [9, 10, 10, 12], "change_qoq": 0.0, "change_1y": 0.0},
+    {"key": "non_institutions", "label": "Non-institutions (individuals, companies, others)", "indent": 0, "values": [15.129999999999999, 15.64, 16.25, 16.97], "holders": [3646076, 4226598, 4529186, 4804527], "change_qoq": 0.7199999999999989, "change_1y": 1.6199999999999992},
+    {"key": "retail", "label": "Individuals holding up to Rs 2 lakh", "indent": 1, "values": [9.41, 9.87, 10.32, 10.870000000000001], "holders": [3539368, 4109908, 4407944, 4681469], "change_qoq": 0.5500000000000007, "change_1y": 1.3100000000000005},
+    {"key": "hni", "label": "Individuals holding above Rs 2 lakh", "indent": 1, "values": [2.65, 2.63, 2.7199999999999998, 2.82], "holders": [1134, 1122, 1120, 1120], "change_qoq": 0.10000000000000009, "change_1y": 0.13999999999999968},
+    {"key": "bodies_corporate", "label": "Bodies corporate", "indent": 1, "values": [1.6199999999999999, 1.68, 1.68, 1.7999999999999998], "holders": [11492, 12474, 13109, 13002], "change_qoq": 0.11999999999999988, "change_1y": 0.1599999999999997},
+    {"key": "nri", "label": "Non-resident Indians", "indent": 1, "values": [0.32, 0.33, 0.33999999999999997, 0.33999999999999997], "holders": [33669, 37139, 39241, 39668], "change_qoq": 0.0, "change_1y": 0.009999999999999953},
+    {"key": "public", "label": "Public (all non-promoter holders)", "indent": 0, "values": [100.0, 100.0, 100.0, 100.0], "holders": [3650082, 4230420, 4532746, 4807992], "change_qoq": 0.0, "change_1y": 0.0}
+  ],
+  "total_holders": [3650087, 4230425, 4532753, 4807998],
+  "total_shares": [15384577216.0, 15393368328.0, 15401327492.0, 15418597348.0],
+  "pledge": [
+    {"as_of": "2026-06-30", "label": "Jun 2026", "promoter_pct": null, "pledged_shares": 0.0, "pledged_pct_promoter": null, "pledged_pct_total": 0.0, "demat_pledged_shares": null, "demat_pledged_pct": null, "source": "Shareholding pattern filing"},
+    {"as_of": "2026-09-30", "label": "Sep 2026", "promoter_pct": 13.3, "pledged_shares": 0.0, "pledged_pct_promoter": 0.0, "pledged_pct_total": 0.0, "demat_pledged_shares": 266863640.0, "demat_pledged_pct": 1.73, "source": "NSE pledge disclosure"}
+  ],
+  "named": [
+    {"group": "public", "name": "SBI NIFTY 50 ETF", "shares": 1026926738.0, "pct": 7.68, "prev_pct": 7.48, "change": 0.1999999999999993, "new": false},
+    {"group": "public", "name": "ICICI PRUDENTIAL LARGE CAP FUND", "shares": 673015975.0, "pct": 5.029999999999999, "prev_pct": 4.84, "change": 0.1899999999999995, "new": false},
+    {"group": "public", "name": "LIFE INSURANCE CORPORATION OF INDIA", "shares": 653603521.0, "pct": 4.89, "prev_pct": 4.77, "change": 0.1200000000000001, "new": false},
+    {"group": "public", "name": "NPS TRUST- A/C HDFC PENSION FUND MANAGEMENT LIMITED SCHEME E - TIER I", "shares": 434915726.0, "pct": 3.25, "prev_pct": 3.02, "change": 0.22999999999999998, "new": false},
+    {"group": "public", "name": "NIPPON LIFE INDIA TRUSTEE LTD-A/C NIPPON INDIA ETF NIFTY 50 BEES", "shares": 422262726.0, "pct": 3.16, "prev_pct": 2.93, "change": 0.22999999999999998, "new": false}
+  ],
+  "named_exited": [],
+  "named_as_of": "2026-09-30",
+  "named_prev": "2026-06-30",
+  "latest_filed_at": "2026-10-06T17:00:45+05:30",
+  "source": "NSE shareholding pattern filings (XBRL)",
+  "status": "reported",
+  "notes": ["Quarters marked with a dot have the full category breakdown; earlier ones show promoter and public only (the exchange listing). Press Refresh to load more detail.", "Named public holders are those the filing lists individually (holding 1% or more).", "Pledge figures are promoter shares pledged or otherwise encumbered. 'Pledged in depository' counts shares pledged by any holder (for example as broker margin) and is shown separately.", "Insider (PIT) and takeover-code (SAST) disclosures appear under Filings & news; bulk and block deals arrive in Phase 4."],
+  "category_help": {"promoter": "Promoters and promoter group", "promoter_indian": "Promoters: Indian", "promoter_foreign": "Promoters: foreign", "public": "Public", "fii": "Foreign institutions (FPI/FII)", "dii": "Domestic institutions", "mutual_funds": "Mutual funds", "insurance": "Insurance companies", "government": "Government", "retail": "Individuals holding up to Rs 2 lakh", "hni": "Individuals holding above Rs 2 lakh", "bodies_corporate": "Bodies corporate", "nri": "Non-resident Indians", "non_institutions": "Non-institutions", "non_promoter_non_public": "Shares behind depository receipts and employee trusts", "total": "Total"}
+}

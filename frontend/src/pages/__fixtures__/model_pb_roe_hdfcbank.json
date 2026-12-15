@@ -1,0 +1,11 @@
+{
+ "method": "pb_roe",
+ "value_per_share": 441.38945719365887,
+ "reason": null,
+ "price": 875.0,
+ "margin_of_safety": -98.2376302241617,
+ "inputs": {},
+ "per_share": {"eps": 51.958025470499635, "bvps": 391.43853316457654, "dps": 13.430876759852154, "roe_pct": 14.02086881687922},
+ "data_as_of": "2026-12-14",
+ "disclaimer": "An estimate from the assumptions shown, not a target price. For education and research only."
+}

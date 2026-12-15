@@ -1,0 +1,43 @@
+{
+ "current": null,
+ "queued": [],
+ "recent": [],
+ "available": [
+  {
+   "name": "eod_update",
+   "label": "End-of-day update (catch up missed days)"
+  },
+  {
+   "name": "backfill",
+   "label": "Backfill price history"
+  },
+  {
+   "name": "load_cached",
+   "label": "Load downloaded files"
+  },
+  {
+   "name": "security_master",
+   "label": "Refresh security master and index lists"
+  },
+  {
+   "name": "snapshot",
+   "label": "Rebuild screener snapshot"
+  },
+  {
+   "name": "yahoo_fundamentals",
+   "label": "Load fundamentals from Yahoo Finance"
+  },
+  {
+   "name": "yahoo_series",
+   "label": "Refresh Sensex, USD/INR and Brent from Yahoo Finance"
+  },
+  {
+   "name": "nse_filings",
+   "label": "Load results, shareholding and pledge from NSE filings (XBRL)"
+  },
+  {
+   "name": "announcements",
+   "label": "Fetch exchange announcements and credit ratings"
+  }
+ ]
+}

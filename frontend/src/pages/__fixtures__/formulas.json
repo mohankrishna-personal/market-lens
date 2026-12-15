@@ -1,0 +1,144 @@
+{
+ "formulas": [
+  {
+   "id": "pe",
+   "name": "P/E",
+   "meaning": "How many rupees you pay for one rupee of yearly profit.",
+   "formula": "Market cap / net profit (TTM). Not shown when profit is zero or negative.",
+   "unit": "x",
+   "category": "valuation",
+   "higher_is_better": false,
+   "notes": ""
+  },
+  {
+   "id": "pb",
+   "name": "P/B",
+   "meaning": "Price compared with the accounting net worth per share.",
+   "formula": "Market cap / shareholders' funds (latest)",
+   "unit": "x",
+   "category": "valuation",
+   "higher_is_better": false,
+   "notes": ""
+  },
+  {
+   "id": "ev_ebitda",
+   "name": "EV/EBITDA",
+   "meaning": "Enterprise value compared with operating cash profit before interest, tax and depreciation.",
+   "formula": "Enterprise value / EBITDA (TTM). Not shown when EBITDA is zero or negative.",
+   "unit": "x",
+   "category": "valuation",
+   "higher_is_better": false,
+   "notes": ""
+  },
+  {
+   "id": "dcf_fcff",
+   "name": "DCF (free cash flow to the firm)",
+   "meaning": "What the business's future cash flows are worth today, per share.",
+   "formula": "Sum of [EBIT x (1 - tax) + depreciation - capex - change in working capital] / (1 + WACC)^t, plus a terminal value = final cash flow x (1 + g) / (WACC - g); less net debt and minority interest; divided by shares",
+   "unit": "INR",
+   "category": "valuation_models",
+   "higher_is_better": null,
+   "notes": "Not used for banks, NBFCs and insurers. An estimate from the stated assumptions, never a target price."
+  },
+  {
+   "id": "dcf_fcfe",
+   "name": "DCF (free cash flow to equity)",
+   "meaning": "The value of cash flows left for shareholders after interest and reinvestment.",
+   "formula": "Sum of [(EBIT - interest) x (1 - tax) + depreciation - capex - change in working capital + new borrowing] / (1 + cost of equity)^t, plus terminal value; divided by shares",
+   "unit": "INR",
+   "category": "valuation_models",
+   "higher_is_better": null,
+   "notes": ""
+  },
+  {
+   "id": "reverse_dcf",
+   "name": "Reverse DCF",
+   "meaning": "The sales growth the current share price already assumes.",
+   "formula": "The first-stage growth rate at which the DCF value per share equals today's price (found by bisection)",
+   "unit": "pct",
+   "category": "valuation_models",
+   "higher_is_better": null,
+   "notes": ""
+  },
+  {
+   "id": "margin_of_safety",
+   "name": "Margin of safety",
+   "meaning": "How far the price sits below the estimated value.",
+   "formula": "(Estimated value - price) / estimated value x 100; negative when the price is above the estimate",
+   "unit": "pct",
+   "category": "valuation_models",
+   "higher_is_better": true,
+   "notes": ""
+  },
+  {
+   "id": "graham_number",
+   "name": "Graham number",
+   "meaning": "Benjamin Graham's ceiling price for a defensive investor.",
+   "formula": "sqrt(22.5 x EPS x book value per share); needs both to be positive",
+   "unit": "INR",
+   "category": "valuation_models",
+   "higher_is_better": null,
+   "notes": ""
+  },
+  {
+   "id": "eps_multiple",
+   "name": "EPS growth and exit multiple",
+   "meaning": "Grow earnings, apply an exit P/E, and discount back to today.",
+   "formula": "EPS x (1 + growth)^years x exit P/E / (1 + discount rate)^years",
+   "unit": "INR",
+   "category": "valuation_models",
+   "higher_is_better": null,
+   "notes": ""
+  },
+  {
+   "id": "book_value_model",
+   "name": "Book value model",
+   "meaning": "Compound book value at the retained ROE, apply an exit P/B, add dividends.",
+   "formula": "Present value of dividends + book value after n years x exit P/B / (1 + discount rate)^n, book growing at ROE x (1 - payout)",
+   "unit": "INR",
+   "category": "valuation_models",
+   "higher_is_better": null,
+   "notes": ""
+  },
+  {
+   "id": "ddm",
+   "name": "Dividend discount model",
+   "meaning": "The present value of all future dividends.",
+   "formula": "Gordon growth: next dividend / (cost of equity - growth); two-stage: high-growth dividends discounted, then Gordon growth",
+   "unit": "INR",
+   "category": "valuation_models",
+   "higher_is_better": null,
+   "notes": ""
+  },
+  {
+   "id": "residual_income",
+   "name": "Residual income",
+   "meaning": "Book value plus the value of profits earned above the cost of equity (used for lenders).",
+   "formula": "Book value + sum of book x (ROE - cost of equity) / (1 + cost of equity)^t + terminal value",
+   "unit": "INR",
+   "category": "valuation_models",
+   "higher_is_better": null,
+   "notes": ""
+  },
+  {
+   "id": "justified_pb",
+   "name": "P/B justified by ROE",
+   "meaning": "The price-to-book multiple a lender's ROE supports.",
+   "formula": "(ROE - growth) / (cost of equity - growth)",
+   "unit": "x",
+   "category": "valuation_models",
+   "higher_is_better": null,
+   "notes": ""
+  },
+  {
+   "id": "valuation_band",
+   "name": "Valuation band",
+   "meaning": "Where today's multiple sits against its own history.",
+   "formula": "Average and +/-1 and +/-2 standard deviations of the month-end multiple, each month using only results filed by then",
+   "unit": "x",
+   "category": "valuation_models",
+   "higher_is_better": null,
+   "notes": ""
+  }
+ ]
+}

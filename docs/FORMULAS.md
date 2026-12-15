@@ -1,0 +1,199 @@
+# Formula catalogue
+
+Generated from `backend/marketlens/calc/catalogue.py` by `scripts/gen-formulas.sh`. Do not edit by hand.
+
+Conventions:
+
+- Monetary values are in INR crore unless stated. Missing inputs give "—", never 0.
+- TTM: P&L and cash-flow items are the sum of the last four quarters; balance-sheet items use the latest value.
+- Averages of opening and closing balances are used where a flow is compared with a balance.
+- Prices are adjusted for splits and bonuses; dividends are not reinvested (price return).
+
+## Size
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **Market cap** (`market_cap`) | What the whole company is worth at the latest share price. | Latest close x shares outstanding (as published by NSE; otherwise price x latest reported shares) | INR_CR |
+| **Enterprise value** (`enterprise_value`) | The price of the whole business including its debt, net of its cash. | Market cap + borrowings + minority interest - cash and bank | INR_CR |
+
+## Valuation
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **P/E** (`pe`) | How many rupees you pay for one rupee of yearly profit. | Market cap / net profit (TTM). Not shown when profit is zero or negative. | x |
+| **P/B** (`pb`) | Price compared with the accounting net worth per share. | Market cap / shareholders' funds (latest) | x |
+| **Price/Sales** (`ps`) | Price compared with yearly sales. | Market cap / sales (TTM) | x |
+| **EV/EBITDA** (`ev_ebitda`) | Enterprise value compared with operating cash profit before interest, tax and depreciation. | Enterprise value / EBITDA (TTM). Not shown when EBITDA is zero or negative. | x |
+| **EV/Sales** (`ev_sales`) | Enterprise value compared with yearly sales. | Enterprise value / sales (TTM) | x |
+| **Price/CFO** (`p_cfo`) | Price compared with cash generated from operations. | Market cap / cash from operating activity (latest year) | x |
+| **Price/FCF** (`p_fcf`) | Price compared with free cash flow. | Market cap / free cash flow (latest year). Not shown when free cash flow is zero or negative. | x |
+| **PEG** (`peg`) | P/E relative to profit growth; below 1 means growth is cheap relative to price. | P/E / 3-year EPS CAGR in %. Not shown when growth is zero or negative. | x |
+| **Earnings yield** (`earnings_yield`) | Operating profit you get per rupee of enterprise value. | EBIT (TTM) / enterprise value x 100 | pct |
+| **Dividend yield** (`dividend_yield`) | Yearly dividend as a percentage of the share price. | Dividend per share (latest year) / price x 100 | pct |
+| **P/E to own median** (`pe_vs_own`) | Today's P/E relative to what the company itself has usually traded at. | P/E (TTM) / median of the P/E at each of the last five financial year-ends (needs at least three) | x |
+
+## Per share
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **EPS** (`eps`) | Profit earned for each share. | Net profit (TTM) / shares outstanding. Historical values are restated for later splits and bonuses. | INR |
+| **Book value per share** (`bvps`) | Accounting net worth for each share. | Shareholders' funds / shares outstanding | INR |
+| **Dividend per share** (`dps`) | Dividend paid for each share. | Dividend amount / shares outstanding | INR |
+| **Sales per share** (`sales_per_share`) | Yearly sales for each share. | Sales (TTM) / shares outstanding | INR |
+
+## Return ratios
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **ROE** (`roe`) | Profit earned on shareholders' money. | Net profit / average shareholders' funds x 100 (average of opening and closing) | pct |
+| **ROCE** (`roce`) | Operating profit earned on all the long-term money in the business. | EBIT / average capital employed x 100, where capital employed = shareholders' funds + minority interest + borrowings | pct |
+| **ROIC** (`roic`) | After-tax operating profit earned on capital actually invested in operations. | EBIT x (1 - tax rate) / average invested capital x 100, where invested capital = shareholders' funds + minority interest + borrowings - cash *Tax rate = tax / PBT, limited to 0-50%; 25% is assumed (and flagged) when it cannot be measured.* | pct |
+| **ROA** (`roa`) | Profit earned on every rupee of assets. | Net profit / average total assets x 100 | pct |
+
+## Margins
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **OPM** (`opm`) | Operating profit kept from each rupee of sales. | Operating profit / sales x 100 *Operating profit = sales - operating expenses, before other income, interest and depreciation.* | pct |
+| **EBITDA margin** (`ebitda_margin`) | EBITDA as a share of sales. | EBITDA / sales x 100 *EBITDA = operating profit + other income (= PBT + interest + depreciation, before exceptional items).* | pct |
+| **EBIT margin** (`ebit_margin`) | Profit before interest and tax as a share of sales. | EBIT / sales x 100 | pct |
+| **Net profit margin** (`npm`) | Net profit kept from each rupee of sales. | Net profit / sales x 100 | pct |
+| **Effective tax rate** (`tax_rate`) | Share of pre-tax profit paid as tax. | Tax / profit before tax x 100 | pct |
+| **Net profit excl. exceptionals** (`pat_ex_exceptional`) | Net profit with one-off items removed. | Net profit - exceptional items x (1 - tax rate) | INR_CR |
+
+## Efficiency
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **Asset turnover** (`asset_turnover`) | Sales generated per rupee of assets. | Sales / average total assets | x |
+| **Fixed asset turnover** (`fixed_asset_turnover`) | Sales generated per rupee of fixed assets. | Sales / average net block | x |
+| **Debtor days** (`debtor_days`) | Days of sales waiting to be collected. | Receivables / sales x 365 | days |
+| **Inventory days** (`inventory_days`) | Days of sales held as stock. | Inventory / sales x 365 *Sales is used as the base (cost of goods sold is not available for every source).* | days |
+| **Creditor days** (`payable_days`) | Days of sales owed to suppliers. | Trade payables / sales x 365 | days |
+| **Cash conversion cycle** (`cash_conversion_cycle`) | Days between paying suppliers and collecting from customers. | Debtor days + inventory days - creditor days | days |
+
+## Leverage
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **Debt to equity** (`debt_to_equity`) | Borrowed money for each rupee of shareholders' money. | Borrowings / shareholders' funds | x |
+| **Net debt** (`net_debt`) | Borrowings left after using all cash. | Borrowings - cash and bank | INR_CR |
+| **Net debt/EBITDA** (`net_debt_to_ebitda`) | Years of EBITDA needed to repay net debt. | (Borrowings - cash) / EBITDA (TTM) | x |
+| **Interest coverage** (`interest_coverage`) | How many times operating profit covers the interest bill. | EBIT / interest | x |
+
+## Liquidity
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **Current ratio** (`current_ratio`) | Short-term assets for each rupee of short-term dues. | Current assets / current liabilities | x |
+| **Quick ratio** (`quick_ratio`) | Like the current ratio, but ignoring stock that may be slow to sell. | (Current assets - inventory) / current liabilities | x |
+
+## Cash flow
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **Dividend payout** (`dividend_payout`) | Share of profit paid out as dividends. | Dividends / net profit x 100 | pct |
+| **Free cash flow** (`fcf`) | Cash left after running the business and paying for capital expenditure. | Cash from operating activity - capital expenditure | INR_CR |
+| **CFO/PAT** (`cfo_to_pat`) | How much of reported profit turned up as cash. | Cash from operating activity / net profit. Not shown when profit is zero or negative. | x |
+| **CFO/EBITDA** (`cfo_to_ebitda`) | Operating cash flow relative to EBITDA. | Cash from operating activity / EBITDA | x |
+| **FCF margin** (`fcf_margin`) | Free cash flow as a share of sales. | Free cash flow / sales x 100 | pct |
+
+## DuPont analysis (5-stage)
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **Tax burden** (`dupont_tax_burden`) | Share of pre-tax profit kept after tax. | Net profit / profit before tax | x |
+| **Interest burden** (`dupont_interest_burden`) | Share of operating profit left after interest. | Profit before tax / EBIT | x |
+| **EBIT margin (DuPont)** (`dupont_ebit_margin`) | Operating profit per rupee of sales. | EBIT / sales | x |
+| **Asset turnover (DuPont)** (`dupont_asset_turnover`) | Sales per rupee of assets. | Sales / average total assets | x |
+| **Equity multiplier** (`dupont_leverage`) | Assets carried for each rupee of shareholders' money. | Average total assets / average shareholders' funds | x |
+| **ROE (DuPont)** (`dupont_roe`) | ROE rebuilt from its five drivers. | Tax burden x interest burden x EBIT margin x asset turnover x equity multiplier x 100 | pct |
+
+## Growth and periods
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **YoY growth** (`growth_yoy`) | Change compared with the same period a year earlier. | (This period - same period last year) / same period last year x 100. Not shown when the base is zero or negative. | pct |
+| **QoQ growth** (`growth_qoq`) | Change compared with the previous quarter. | (This quarter - previous quarter) / previous quarter x 100. Not shown when the base is zero or negative. | pct |
+| **CAGR** (`cagr`) | The steady yearly growth rate that links the start and end values. | (End / start)^(1 / years) - 1, x 100. Needs both values to be positive. | pct |
+| **TTM** (`ttm`) | The latest twelve months. | P&L and cash-flow items: sum of the last four quarters. Balance-sheet items: latest reported value. | INR_CR |
+
+## Banks and NBFCs
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **Net interest margin** (`nim`) | Interest spread earned on the balance sheet. | Net interest income / average total assets x 100 *Average total assets stands in for average interest-earning assets, which filings do not always give.* | pct |
+| **Cost to income** (`cost_to_income`) | Operating cost for each rupee of income. | Operating expenses / (net interest income + other income) x 100 | pct |
+| **Credit cost** (`credit_cost`) | Provisions as a share of loans. | Provisions / average advances x 100 | pct |
+| **P/ABV** (`p_abv`) | Price compared with book value after removing net bad loans. | Market cap / (shareholders' funds - net NPA) | x |
+| **Gross NPA %** (`gnpa_pct`) | Bad loans as a share of all loans, before provisions. | As reported | pct |
+| **Net NPA %** (`nnpa_pct`) | Bad loans as a share of all loans, after provisions. | As reported | pct |
+| **CASA ratio** (`casa_pct`) | Share of deposits in low-cost current and savings accounts. | As reported | pct |
+| **Capital adequacy** (`car_pct`) | Capital held against risk-weighted assets. | As reported | pct |
+| **CET1 ratio** (`cet1_pct`) | A bank's core equity capital against its risk-weighted assets. | As reported | pct |
+
+## Technicals
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **Simple moving average** (`sma`) | Average closing price over the last N sessions. | Sum of last N closes / N | INR |
+| **Exponential moving average** (`ema`) | Moving average that weights recent prices more. | EMA today = close x k + EMA yesterday x (1 - k), k = 2 / (N + 1); seeded with the first close | INR |
+| **RSI (14)** (`rsi`) | Momentum gauge from 0 to 100; above 70 is often called overbought, below 30 oversold. | 100 - 100 / (1 + average gain / average loss), Wilder smoothing over 14 sessions | score |
+| **MACD (12, 26, 9)** (`macd`) | Trend gauge from the gap between a fast and a slow moving average. | MACD = EMA12 - EMA26; signal = EMA9 of MACD; histogram = MACD - signal | INR |
+| **Bollinger Bands (20, 2)** (`bollinger`) | A band two standard deviations either side of the 20-day average. | SMA20 +/- 2 x standard deviation of the last 20 closes (population) | INR |
+| **ATR (14)** (`atr`) | Average daily trading range, including gaps. | Wilder average over 14 sessions of max(high - low, |high - previous close|, |low - previous close|) | INR |
+| **ADX (14)** (`adx`) | Strength of a trend regardless of direction; above 25 is usually called trending. | Wilder-smoothed average of DX = |+DI - -DI| / (+DI + -DI) x 100 | score |
+| **Supertrend (10, 3)** (`supertrend`) | A trailing line that flips between support and resistance. | Bands = (high + low) / 2 +/- 3 x ATR10; the line follows the lower band in an uptrend and the upper band in a downtrend | INR |
+| **VWAP (rolling 20)** (`vwap`) | Average price weighted by volume over the last 20 sessions. | Sum(typical price x volume) / sum(volume) over 20 sessions, typical price = (high + low + close) / 3 | INR |
+| **Return** (`return_period`) | Price change over the period, adjusted for splits and bonuses. | Close today / close N sessions ago - 1, x 100 (1W = 5, 1M = 21, 3M = 63, 6M = 126, 1Y = 252 sessions) | pct |
+| **Distance from 52-week high** (`dist_52w_high`) | How far the price sits below its highest close of the last year. | (Close / highest high of last 252 sessions - 1) x 100 | pct |
+| **Relative strength rank** (`rs_rank`) | Where the stock's one-year price performance ranks in the market, 1 (weakest) to 99 (strongest). | Percentile rank across all stocks of 0.4 x 3M return + 0.2 x 6M return + 0.2 x 9M return + 0.2 x 12M return *Our own transparent formula; needs about a year of price history.* | score |
+| **Beta vs Nifty 50** (`beta`) | How much the stock tends to move when the Nifty 50 moves 1%. | Covariance(stock daily returns, Nifty 50 daily returns) / variance(Nifty 50 daily returns), last 252 sessions | x |
+| **Volatility (1Y)** (`volatility`) | How much the price swings, annualised. | Standard deviation of daily log returns over 252 sessions x sqrt(252) x 100 | pct |
+| **Average traded value** (`avg_traded_value`) | Average rupee value traded per day. | Mean of daily turnover over the period | INR_CR |
+| **Delivery %** (`delivery_pct`) | Share of traded shares that were actually delivered rather than squared off intraday. | Delivered quantity / traded quantity x 100 (as published by NSE); period values are the average of daily figures | pct |
+| **Volume vs 20-day average** (`volume_ratio`) | Today's volume compared with its recent average. | Volume / average volume of the previous 20 sessions | x |
+
+## Ownership
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **Promoter holding** (`promoter_holding`) | Share of the company held by its promoters and promoter group. | Promoter and promoter-group shares / all shares x 100, as filed in the latest shareholding pattern | pct |
+| **FII holding** (`fii_holding`) | Share held by foreign institutional (portfolio) investors. | Foreign institutional shares / all shares x 100, as filed | pct |
+| **DII holding** (`dii_holding`) | Share held by domestic institutions: mutual funds, insurers, banks, pension funds. | Domestic institutional shares / all shares x 100, as filed | pct |
+| **Public holding** (`public_holding`) | Share held by everyone other than the promoters. | Public shares / all shares x 100, as filed | pct |
+| **Change in holding** (`holding_change`) | How a holder group's stake moved since the previous quarter. | Holding % this quarter - holding % previous quarter (percentage points) | pct |
+| **Pledged percentage** (`pledged_pct`) | Share of the promoters' own holding that is pledged or otherwise encumbered. | Promoter shares pledged or encumbered / promoter shares x 100 *From the exchange's pledge disclosure, else the shareholding pattern. Shares pledged in the depository by other holders are not counted.* | pct |
+
+## Standard models
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **Piotroski F-score** (`piotroski`) | Nine pass/fail tests of profitability, balance-sheet strength and efficiency; 8 or 9 is strong. | One point each for: profit > 0; operating cash flow > 0; ROA up; cash flow > profit; borrowings/assets not up; current ratio up; no new shares; margin up; asset turnover up *ROA and turnover use opening assets. Gross margin is used when material costs are reported, else operating margin. Shown only when all nine tests can be evaluated. Not for financial companies.* | score |
+| **Altman Z-score** (`altman_z`) | A bankruptcy-risk gauge: above 2.99 safe, 1.81 to 2.99 grey, below 1.81 distress. | 1.2 x working capital/assets + 1.4 x reserves/assets + 3.3 x EBIT/assets + 0.6 x market cap/total liabilities + 1.0 x sales/assets *The original 1968 model for listed manufacturers; reserves stand in for retained earnings. Not for financial companies.* | x |
+| **Beneish M-score** (`beneish_m`) | A screen for possible earnings manipulation; above -1.78 deserves a closer look. | -4.84 + 0.920 DSRI + 0.528 GMI + 0.404 AQI + 0.892 SGI + 0.115 DEPI - 0.172 SGAI + 4.679 TATA - 0.327 LVGI *SGAI uses employee plus other expenses (selling and admin costs are not reported separately); LVGI uses total liabilities / assets. Not for financial companies.* | x |
+
+## Scorecard and forensics (Market Lens's own model)
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **Scorecard pillar** (`scorecard_pillar`) | How the company ranks among its peers on one theme, from 0 (worst) to 10 (best). | Weighted average of the pillar's inputs' percentile ranks among peers / 10. Needs at least half of the inputs. *Peers: same industry and same type of business; the sector, then the whole market, when fewer than five peers have the figure. Weights are editable in Settings. Green from 7, amber from 4, red below.* | score |
+| **Composite score** (`composite_score`) | One 0-100 number combining durability, valuation and momentum. | Weighted mean of durability (profitability, financial health, growth), valuation, and momentum (performance, entry point, relative strength rank); default weights 40 / 30 / 30 *A missing group is left out and the others re-weighted; at least two groups are needed.* | score |
+| **RSI closeness to 60** (`rsi_fit`) | Scores an RSI near 60 (a steady uptrend that is not overheated) highest. | max(0, 100 - |RSI - 60| x 2.5) | score |
+| **Forensics score** (`forensics_score`) | A 0-100 checklist score; each red flag that fires costs points. | 100 - sum of penalties (high 20, medium 10, low 5) over the checks that could be evaluated; needs at least four *Checks that cannot be run (data not loaded) are listed as unchecked and do not count for or against.* | score |
+
+## Valuation Lab
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **DCF (free cash flow to the firm)** (`dcf_fcff`) | What the business's future cash flows are worth today, per share. | Sum of [EBIT x (1 - tax) + depreciation - capex - change in working capital] / (1 + WACC)^t, plus a terminal value = final cash flow x (1 + g) / (WACC - g); less net debt and minority interest; divided by shares *Not used for banks, NBFCs and insurers. An estimate from the stated assumptions, never a target price.* | INR |
+| **DCF (free cash flow to equity)** (`dcf_fcfe`) | The value of cash flows left for shareholders after interest and reinvestment. | Sum of [(EBIT - interest) x (1 - tax) + depreciation - capex - change in working capital + new borrowing] / (1 + cost of equity)^t, plus terminal value; divided by shares | INR |
+| **Reverse DCF** (`reverse_dcf`) | The sales growth the current share price already assumes. | The first-stage growth rate at which the DCF value per share equals today's price (found by bisection) | pct |
+| **Margin of safety** (`margin_of_safety`) | How far the price sits below the estimated value. | (Estimated value - price) / estimated value x 100; negative when the price is above the estimate | pct |
+| **Graham number** (`graham_number`) | Benjamin Graham's ceiling price for a defensive investor. | sqrt(22.5 x EPS x book value per share); needs both to be positive | INR |
+| **EPS growth and exit multiple** (`eps_multiple`) | Grow earnings, apply an exit P/E, and discount back to today. | EPS x (1 + growth)^years x exit P/E / (1 + discount rate)^years | INR |
+| **Book value model** (`book_value_model`) | Compound book value at the retained ROE, apply an exit P/B, add dividends. | Present value of dividends + book value after n years x exit P/B / (1 + discount rate)^n, book growing at ROE x (1 - payout) | INR |
+| **Dividend discount model** (`ddm`) | The present value of all future dividends. | Gordon growth: next dividend / (cost of equity - growth); two-stage: high-growth dividends discounted, then Gordon growth | INR |
+| **Residual income** (`residual_income`) | Book value plus the value of profits earned above the cost of equity (used for lenders). | Book value + sum of book x (ROE - cost of equity) / (1 + cost of equity)^t + terminal value | INR |
+| **P/B justified by ROE** (`justified_pb`) | The price-to-book multiple a lender's ROE supports. | (ROE - growth) / (cost of equity - growth) | x |
+| **Valuation band** (`valuation_band`) | Where today's multiple sits against its own history. | Average and +/-1 and +/-2 standard deviations of the month-end multiple, each month using only results filed by then | x |

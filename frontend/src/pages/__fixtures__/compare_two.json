@@ -1,0 +1,798 @@
+{
+ "companies": [
+  {
+   "isin": "INE002A01018",
+   "symbol": "RELIANCE",
+   "name": "Reliance Industries Limited",
+   "industry": "Oil & Gas Refining & Marketing",
+   "sector": "Oil Gas & Consumable Fuels",
+   "financial_kind": null,
+   "basis": "C",
+   "source": "nse_results, nse_xbrl",
+   "status": "reported",
+   "period": "TTM to Sep 2026",
+   "as_of": "2026-12-14",
+   "in_snapshot": true
+  },
+  {
+   "isin": "INE467B01029",
+   "symbol": "TCS",
+   "name": "Tata Consultancy Services Limited",
+   "industry": "Information Technology Services",
+   "sector": "Information Technology",
+   "financial_kind": null,
+   "basis": "C",
+   "source": "nse_results, nse_xbrl, yahoo",
+   "status": "reported",
+   "period": "TTM to Sep 2026",
+   "as_of": "2026-12-14",
+   "in_snapshot": true
+  }
+ ],
+ "groups": [
+  {
+   "title": "Size and price",
+   "rows": [
+    {
+     "key": "price",
+     "name": "Current Price",
+     "unit": "INR",
+     "description": "Latest closing price.",
+     "formula_id": null,
+     "higher_is_better": null,
+     "values": [
+      1283.7,
+      2614.5
+     ],
+     "best": null
+    },
+    {
+     "key": "market_cap",
+     "name": "Market Cap",
+     "unit": "INR_CR",
+     "description": "Market value of the company in Rs crore.",
+     "formula_id": "market_cap",
+     "higher_is_better": null,
+     "values": [
+      1737171.99574314,
+      945948.9815811
+     ],
+     "best": null
+    },
+    {
+     "key": "enterprise_value",
+     "name": "Enterprise Value",
+     "unit": "INR_CR",
+     "description": "Market cap plus debt minus cash, Rs crore.",
+     "formula_id": "enterprise_value",
+     "higher_is_better": null,
+     "values": [
+      2128644.99574314,
+      932898.9815811
+     ],
+     "best": null
+    }
+   ]
+  },
+  {
+   "title": "Valuation",
+   "rows": [
+    {
+     "key": "pe",
+     "name": "P/E",
+     "unit": "x",
+     "description": "Price to earnings.",
+     "formula_id": "pe",
+     "higher_is_better": false,
+     "values": [
+      21.15664347513263,
+      18.329502820901798
+     ],
+     "best": 1
+    },
+    {
+     "key": "pb",
+     "name": "P/B",
+     "unit": "x",
+     "description": "Price to book value.",
+     "formula_id": "pb",
+     "higher_is_better": false,
+     "values": [
+      1.8394373549277006,
+      7.95008641000706
+     ],
+     "best": 0
+    },
+    {
+     "key": "ev_ebitda",
+     "name": "EV/EBITDA",
+     "unit": "x",
+     "description": "Enterprise value over EBITDA.",
+     "formula_id": "ev_ebitda",
+     "higher_is_better": false,
+     "values": [
+      9.855020443633864,
+      11.705719001971241
+     ],
+     "best": 0
+    },
+    {
+     "key": "peg",
+     "name": "PEG",
+     "unit": "x",
+     "description": "P/E divided by 3-year EPS growth.",
+     "formula_id": "peg",
+     "higher_is_better": false,
+     "values": [
+      3.210865778214697,
+      3.2233058626703293
+     ],
+     "best": 0
+    },
+    {
+     "key": "pe_vs_own",
+     "name": "P/E to own median",
+     "unit": "x",
+     "description": "Current P/E divided by its own five-year median; below 1 is cheaper than usual.",
+     "formula_id": "pe_vs_own",
+     "higher_is_better": false,
+     "values": [
+      0.8738915976285669,
+      0.6583946533283392
+     ],
+     "best": 1
+    },
+    {
+     "key": "dividend_yield",
+     "name": "Dividend yield",
+     "unit": "pct",
+     "description": "Yearly dividend as a percentage of price.",
+     "formula_id": "dividend_yield",
+     "higher_is_better": true,
+     "values": [
+      0.4535532474220818,
+      4.1832065756716945
+     ],
+     "best": 1
+    }
+   ]
+  },
+  {
+   "title": "Growth",
+   "rows": [
+    {
+     "key": "sales_growth",
+     "name": "Sales growth",
+     "unit": "pct",
+     "description": "Sales growth over a year (TTM vs prior TTM, else latest year vs the year before).",
+     "formula_id": "growth_yoy",
+     "higher_is_better": true,
+     "values": [
+      19.373304619309526,
+      9.918971779826768
+     ],
+     "best": 0
+    },
+    {
+     "key": "profit_growth",
+     "name": "Profit growth",
+     "unit": "pct",
+     "description": "Net profit growth over a year.",
+     "formula_id": "growth_yoy",
+     "higher_is_better": true,
+     "values": [
+      -1.1984694245902823,
+      4.387224660692976
+     ],
+     "best": 1
+    },
+    {
+     "key": "sales_growth_3y",
+     "name": "Sales growth 3Years",
+     "unit": "pct",
+     "description": "Compound annual sales growth over 3 years.",
+     "formula_id": "cagr",
+     "higher_is_better": true,
+     "values": [
+      6.402610690280297,
+      5.801848619364591
+     ],
+     "best": 0
+    },
+    {
+     "key": "profit_growth_3y",
+     "name": "Profit growth 3Years",
+     "unit": "pct",
+     "description": "Compound annual net-profit growth over 3 years.",
+     "formula_id": "cagr",
+     "higher_is_better": true,
+     "values": [
+      6.58907750634663,
+      5.300128040832486
+     ],
+     "best": 0
+    },
+    {
+     "key": "sales_growth_qtr_yoy",
+     "name": "Quarterly sales growth",
+     "unit": "pct",
+     "description": "Latest quarter's sales vs the same quarter last year.",
+     "formula_id": "growth_yoy",
+     "higher_is_better": true,
+     "values": [
+      28.568393730349406,
+      11.229653946108604
+     ],
+     "best": 0
+    },
+    {
+     "key": "profit_growth_qtr_yoy",
+     "name": "Quarterly profit growth",
+     "unit": "pct",
+     "description": "Latest quarter's net profit vs the same quarter last year.",
+     "formula_id": "growth_yoy",
+     "higher_is_better": true,
+     "values": [
+      40.64409578860446,
+      14.98136645962733
+     ],
+     "best": 0
+    }
+   ]
+  },
+  {
+   "title": "Profitability",
+   "rows": [
+    {
+     "key": "opm",
+     "name": "OPM",
+     "unit": "pct",
+     "description": "Operating profit margin.",
+     "formula_id": "opm",
+     "higher_is_better": true,
+     "values": [
+      16.019748884425493,
+      26.4489069649212
+     ],
+     "best": 1
+    },
+    {
+     "key": "npm",
+     "name": "NPM",
+     "unit": "pct",
+     "description": "Net profit margin.",
+     "formula_id": "npm",
+     "higher_is_better": true,
+     "values": [
+      6.770127338748775,
+      18.2200756933853
+     ],
+     "best": 1
+    },
+    {
+     "key": "roe",
+     "name": "ROE",
+     "unit": "pct",
+     "description": "Return on equity.",
+     "formula_id": "roe",
+     "higher_is_better": true,
+     "values": [
+      9.014735815871468,
+      45.792165961996616
+     ],
+     "best": 1
+    },
+    {
+     "key": "roce",
+     "name": "ROCE",
+     "unit": "pct",
+     "description": "Return on capital employed.",
+     "formula_id": "roce",
+     "higher_is_better": true,
+     "values": [
+      10.707899759888114,
+      65.42744718735574
+     ],
+     "best": 1
+    },
+    {
+     "key": "roa",
+     "name": "ROA",
+     "unit": "pct",
+     "description": "Return on assets.",
+     "formula_id": "roa",
+     "higher_is_better": true,
+     "values": [
+      3.8066944693054836,
+      28.201015844219008
+     ],
+     "best": 1
+    }
+   ]
+  },
+  {
+   "title": "Balance sheet and cash",
+   "rows": [
+    {
+     "key": "debt_to_equity",
+     "name": "Debt to equity",
+     "unit": "x",
+     "description": "Borrowings for each rupee of shareholders' funds.",
+     "formula_id": "debt_to_equity",
+     "higher_is_better": false,
+     "values": [
+      0.4076136907509922,
+      0.0
+     ],
+     "best": 1
+    },
+    {
+     "key": "interest_coverage",
+     "name": "Interest coverage",
+     "unit": "x",
+     "description": "EBIT divided by interest cost.",
+     "formula_id": "interest_coverage",
+     "higher_is_better": true,
+     "values": [
+      5.202258795309168,
+      56.0308734939759
+     ],
+     "best": 1
+    },
+    {
+     "key": "cfo_to_pat",
+     "name": "CFO to PAT",
+     "unit": "x",
+     "description": "Operating cash flow relative to net profit.",
+     "formula_id": "cfo_to_pat",
+     "higher_is_better": true,
+     "values": [
+      2.3397028376568016,
+      1.0094171446287397
+     ],
+     "best": 0
+    },
+    {
+     "key": "fcf",
+     "name": "Free cash flow",
+     "unit": "INR_CR",
+     "description": "Operating cash flow minus capital expenditure, latest year.",
+     "formula_id": "fcf",
+     "higher_is_better": true,
+     "values": [
+      69197.0,
+      48016.0
+     ],
+     "best": 0
+    }
+   ]
+  },
+  {
+   "title": "Ownership",
+   "rows": [
+    {
+     "key": "promoter_holding",
+     "name": "Promoter holding",
+     "unit": "pct",
+     "description": "Promoter and promoter-group shareholding, latest quarter.",
+     "formula_id": "promoter_holding",
+     "higher_is_better": null,
+     "values": [
+      50.44,
+      71.77
+     ],
+     "best": null
+    },
+    {
+     "key": "pledged_pct",
+     "name": "Pledged percentage",
+     "unit": "pct",
+     "description": "Promoter shares pledged or encumbered, % of promoter holding.",
+     "formula_id": "pledged_pct",
+     "higher_is_better": false,
+     "values": [
+      0.0,
+      0.0
+     ],
+     "best": null
+    },
+    {
+     "key": "fii_holding",
+     "name": "FII holding",
+     "unit": "pct",
+     "description": "Foreign institutional (FPI) shareholding, latest quarter.",
+     "formula_id": "fii_holding",
+     "higher_is_better": null,
+     "values": [
+      16.669999999999998,
+      9.01
+     ],
+     "best": null
+    },
+    {
+     "key": "dii_holding",
+     "name": "DII holding",
+     "unit": "pct",
+     "description": "Domestic institutional shareholding (mutual funds, insurers, banks), latest quarter.",
+     "formula_id": "dii_holding",
+     "higher_is_better": null,
+     "values": [
+      21.72,
+      13.569999999999999
+     ],
+     "best": null
+    }
+   ]
+  },
+  {
+   "title": "Scores",
+   "rows": [
+    {
+     "key": "composite_score",
+     "name": "Composite score",
+     "unit": "score",
+     "description": "Market Lens composite of durability, valuation and momentum, 0 to 100.",
+     "formula_id": "composite_score",
+     "higher_is_better": true,
+     "values": [
+      42.478226309799794,
+      63.68980791905834
+     ],
+     "best": 1
+    },
+    {
+     "key": "score_profitability",
+     "name": "Profitability score",
+     "unit": "score",
+     "description": "Scorecard pillar, 0 to 10, against peers.",
+     "formula_id": "scorecard_pillar",
+     "higher_is_better": true,
+     "values": [
+      4.583333333333334,
+      9.545454545454545
+     ],
+     "best": 1
+    },
+    {
+     "key": "score_growth",
+     "name": "Growth score",
+     "unit": "score",
+     "description": "Scorecard pillar, 0 to 10, against peers.",
+     "formula_id": "scorecard_pillar",
+     "higher_is_better": true,
+     "values": [
+      4.585137085137085,
+      4.494949494949495
+     ],
+     "best": 0
+    },
+    {
+     "key": "score_valuation",
+     "name": "Valuation score",
+     "unit": "score",
+     "description": "Scorecard pillar, 0 to 10, against peers. Cheaper scores higher.",
+     "formula_id": "scorecard_pillar",
+     "higher_is_better": true,
+     "values": [
+      4.25,
+      5.027272727272727
+     ],
+     "best": 1
+    },
+    {
+     "key": "score_health",
+     "name": "Financial health score",
+     "unit": "score",
+     "description": "Scorecard pillar, 0 to 10, against peers.",
+     "formula_id": "scorecard_pillar",
+     "higher_is_better": true,
+     "values": [
+      3.1140350877192984,
+      8.592503987240828
+     ],
+     "best": 1
+    },
+    {
+     "key": "piotroski",
+     "name": "Piotroski score",
+     "unit": "score",
+     "description": "Piotroski F-score, 0 to 9 (shown only when all nine tests can be evaluated).",
+     "formula_id": "piotroski",
+     "higher_is_better": true,
+     "values": [
+      7.0,
+      5.0
+     ],
+     "best": 0
+    },
+    {
+     "key": "forensics_score",
+     "name": "Forensics score",
+     "unit": "score",
+     "description": "100 minus penalties for red flags that fired, over the checks that could be run.",
+     "formula_id": "forensics_score",
+     "higher_is_better": true,
+     "values": [
+      90.0,
+      100.0
+     ],
+     "best": 1
+    },
+    {
+     "key": "red_flags",
+     "name": "Red flags",
+     "unit": "count",
+     "description": "Number of red-flag checks that fired.",
+     "formula_id": "forensics_score",
+     "higher_is_better": true,
+     "values": [
+      1.0,
+      0.0
+     ],
+     "best": 0
+    }
+   ]
+  },
+  {
+   "title": "Price behaviour",
+   "rows": [
+    {
+     "key": "return_1m",
+     "name": "Return 1month",
+     "unit": "pct",
+     "description": "Price return over 1month.",
+     "formula_id": "return_period",
+     "higher_is_better": true,
+     "values": [
+      -4.180040307531541,
+      7.046347854569279
+     ],
+     "best": 1
+    },
+    {
+     "key": "return_3m",
+     "name": "Return 3months",
+     "unit": "pct",
+     "description": "Price return over 3months.",
+     "formula_id": "return_period",
+     "higher_is_better": true,
+     "values": [
+      0.7613814756671999,
+      18.619844834626377
+     ],
+     "best": 1
+    },
+    {
+     "key": "return_1y",
+     "name": "Return 1year",
+     "unit": "pct",
+     "description": "Price return over 1year.",
+     "formula_id": "return_period",
+     "higher_is_better": true,
+     "values": [
+      -16.67532130338828,
+      -19.260700389105057
+     ],
+     "best": 0
+    },
+    {
+     "key": "rs_rank",
+     "name": "RS Rank",
+     "unit": "score",
+     "description": "Relative strength rank, 1 to 99.",
+     "formula_id": "rs_rank",
+     "higher_is_better": true,
+     "values": [
+      51.0,
+      72.0
+     ],
+     "best": 1
+    },
+    {
+     "key": "from_52w_high",
+     "name": "From 52w high",
+     "unit": "pct",
+     "description": "Percent below the 52-week high (0 means at the high).",
+     "formula_id": "dist_52w_high",
+     "higher_is_better": true,
+     "values": [
+      -20.356123588534548,
+      -21.955223880597018
+     ],
+     "best": 0
+    },
+    {
+     "key": "volatility",
+     "name": "Volatility",
+     "unit": "pct",
+     "description": "Annualised volatility over a year.",
+     "formula_id": "volatility",
+     "higher_is_better": false,
+     "values": [
+      24.672604584058377,
+      31.23824177558385
+     ],
+     "best": 0
+    }
+   ]
+  }
+ ],
+ "prices": {
+  "t": [
+   "2025-12-15",
+   "2025-12-22",
+   "2025-12-30",
+   "2026-01-06",
+   "2026-01-13",
+   "2026-01-21",
+   "2026-01-29",
+   "2026-02-04",
+   "2026-02-11",
+   "2026-02-18",
+   "2026-02-25",
+   "2026-03-05",
+   "2026-03-12",
+   "2026-03-19",
+   "2026-03-27",
+   "2026-04-07",
+   "2026-04-15",
+   "2026-04-22",
+   "2026-04-29",
+   "2026-05-07",
+   "2026-05-14",
+   "2026-05-21",
+   "2026-05-29",
+   "2026-06-05",
+   "2026-06-12",
+   "2026-06-19",
+   "2026-06-29",
+   "2026-07-06",
+   "2026-07-13",
+   "2026-07-20",
+   "2026-07-27",
+   "2026-08-03",
+   "2026-08-10",
+   "2026-08-17",
+   "2026-08-24",
+   "2026-08-31",
+   "2026-09-07",
+   "2026-09-15",
+   "2026-09-22",
+   "2026-09-29",
+   "2026-10-07",
+   "2026-10-14",
+   "2026-10-22",
+   "2026-10-29",
+   "2026-11-05",
+   "2026-11-12",
+   "2026-11-19",
+   "2026-11-27",
+   "2026-12-04",
+   "2026-12-11",
+   "2026-12-14"
+  ],
+  "series": [
+   {
+    "isin": "INE002A01018",
+    "symbol": "RELIANCE",
+    "values": [
+     100.0,
+     101.23377457910294,
+     98.94615088034956,
+     96.87700809664567,
+     93.35560981878935,
+     90.25832155249967,
+     89.38439789230176,
+     93.6126461894358,
+     94.37732939210899,
+     92.61663025318082,
+     89.86634108726385,
+     89.28158334404318,
+     89.46150880349569,
+     88.98599151779976,
+     86.62768281711861,
+     83.83241228633851,
+     86.37064644647216,
+     87.52731011438118,
+     91.59491067986121,
+     92.2889088806066,
+     87.5080323865827,
+     86.72407145611103,
+     84.89911322452127,
+     82.95848862614059,
+     83.08700681146381,
+     84.14728184038042,
+     83.6010795527567,
+     84.90553913378743,
+     83.33761727284411,
+     85.02120550057832,
+     82.25163860686287,
+     84.75774322066573,
+     85.29109368975709,
+     84.56496594268089,
+     84.16655956817888,
+     82.05886132887802,
+     84.14728184038042,
+     79.37925716488883,
+     79.70697853746306,
+     75.95424752602493,
+     77.60570620742836,
+     75.478730240329,
+     76.11489525767897,
+     75.0160647731654,
+     84.3978923017607,
+     86.08790643876108,
+     88.39480786531293,
+     88.8446215139442,
+     86.20999871481814,
+     82.55365634237245,
+     82.48939724971083
+    ]
+   },
+   {
+    "isin": "INE467B01029",
+    "symbol": "TCS",
+    "values": [
+     100.0,
+     102.93170701504553,
+     100.51390006810725,
+     100.79252058696058,
+     101.17020617918395,
+     96.6689369079314,
+     97.34381772026501,
+     92.84564423255526,
+     90.08110952882176,
+     83.42827069531299,
+     81.39743669122656,
+     79.83406600210515,
+     75.61141724970591,
+     72.93666026871402,
+     73.9830351061854,
+     78.62671042040742,
+     79.09417373537244,
+     78.58646523435083,
+     76.61135533403505,
+     74.34214599715189,
+     69.53129837161785,
+     72.04507460838337,
+     69.93065444864096,
+     68.07318432295214,
+     66.91226549439664,
+     65.78540028481208,
+     64.94644294470932,
+     63.69884217695498,
+     67.53451798650238,
+     69.68918333230141,
+     71.06680700885394,
+     76.5803974986069,
+     75.09442139805584,
+     71.61166491238933,
+     70.71079190143024,
+     74.27713454275278,
+     70.27428642189338,
+     69.6860875487586,
+     65.16624357624914,
+     62.9187047241657,
+     64.40158504117393,
+     71.35471487833571,
+     77.60819763482138,
+     76.71351619094793,
+     77.26146987802612,
+     75.61141724970591,
+     72.52492105751965,
+     79.63903163890781,
+     78.81864900006192,
+     81.93300724413349,
+     80.93926072688998
+    ]
+   }
+  ],
+  "from": "2025-12-15",
+  "note": "Adjusted closing prices rebased to 100 on the first date all the companies traded (price return, dividends not reinvested)."
+ },
+ "notes": [
+  "These companies are in different industries, so what counts as a good margin or multiple differs between them.",
+  "The marked figure in a row is the better one by that measure alone; it is not a recommendation."
+ ],
+ "max": 4
+}

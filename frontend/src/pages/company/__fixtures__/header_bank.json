@@ -1,0 +1,137 @@
+{
+ "isin": "INE040A01034",
+ "name": "HDFC Bank Limited",
+ "nse_symbol": "HDFCBANK",
+ "bse_code": "500180",
+ "bse_symbol": "HDFCBANK",
+ "series": "EQ",
+ "instrument": "equity",
+ "status": "active",
+ "sector": "Financial Services",
+ "industry": "Banks - Regional",
+ "nse_industry": "Financial Services",
+ "classification_source": "NSE index list + Yahoo Finance",
+ "is_financial": true,
+ "financial_kind": "bank",
+ "listing_date": "1995-11-08",
+ "face_value": 1.0,
+ "summary": "HDFC Bank Limited provides banking and financial products and services to individuals and businesses in India, Bahrain, Hong Kong, Singapore, and Dubai. The company operates through Treasury, Retail Banking, Wholesale Banking, Other Banking Business, Insurance Business, and Other segments. It offers savings, salary, current, rural, public provident fund, pension, and demat accounts; fixed and recurring deposits; and safe deposit lockers, as well as offshore accounts and deposits, and overdrafts against fixed deposits. The company also provides personal, home, car and pre owned car, marriage, t",
+ "summary_source": "Yahoo Finance company profile",
+ "website": "https://www.hdfc.bank.in",
+ "exchange": "NSE",
+ "freshness": "end-of-day",
+ "red_flags": [
+  {
+   "id": "dilution",
+   "title": "Frequent equity dilution",
+   "severity": "medium",
+   "why": "The share count (restated for splits and bonuses) changed +37.9% over 3 year(s); it rose by more than 2% in 1 of them.",
+   "period": "FY to Mar 2023 to FY to Mar 2026"
+  },
+  {
+   "id": "exceptional",
+   "title": "Large exceptional items",
+   "severity": "medium",
+   "why": "Exceptional items of -3,193 crore are 3% of profit before tax; reported in 3 of the last 5 years.",
+   "period": "FY to Mar 2026"
+  }
+ ],
+ "scorecard": {
+  "composite": 43.59162480602169,
+  "pillars": [
+   {"key": "performance", "title": "Performance", "score": 4.565004887585532, "light": "amber"},
+   {"key": "growth", "title": "Growth", "score": 1.3636363636363635, "light": "red"},
+   {"key": "profitability", "title": "Profitability", "score": 5.555555555555555, "light": "amber"},
+   {"key": "valuation", "title": "Valuation", "score": 3.232323232323232, "light": "red"},
+   {"key": "health", "title": "Financial health", "score": null, "light": null},
+   {"key": "entry", "title": "Entry point", "score": 7.991266383082622, "light": "green"}
+  ],
+  "forensics": 80.0,
+  "piotroski": null
+ },
+ "red_flags_note": null,
+ "business_from_filings": {
+  "text": "Files its results in the banking format. Reports 6 business segments (consolidated, share of FY26 segment revenue): Retail Banking (42%), Wholesale Banking (24%), Insurance Business (15%), Treasury (11%), Other Banking Business (5%), Others (3%).",
+  "period": "FY26",
+  "source": "NSE results filings (XBRL)",
+  "status": "reported"
+ },
+ "as_of": "2026-12-14",
+ "as_of_label": "End of day, 14 Dec 2026 (NSE)",
+ "retrieved_at": "2026-12-14T21:24:44.655644Z",
+ "price": {"v": 875.0, "unit": "INR", "source": "NSE bhavcopy (nse_udiff+delivery)", "period": "2026-12-14", "status": "reported"},
+ "prev_close": {"v": 867.65, "unit": "INR", "source": "NSE bhavcopy (nse_udiff+delivery)"},
+ "change": {"v": 7.350000000000023, "unit": "INR"},
+ "change_pct": {"v": 0.8471157724889095, "unit": "pct"},
+ "volume": {"v": 14578449.0, "unit": "count", "source": "NSE bhavcopy (nse_udiff+delivery)"},
+ "delivery_pct": {"v": 59.92, "unit": "pct", "source": "NSE bhavcopy (nse_udiff+delivery)", "formula_id": "delivery_pct"},
+ "high_52w": {"v": 1006.4, "unit": "INR"},
+ "low_52w": {"v": 669.2, "unit": "INR"},
+ "market_cap": {"v": 1348961.2647, "unit": "INR_CR", "source": "NSE daily market-cap file, 2026-12-14", "formula_id": "market_cap", "status": "reported"},
+ "shares": {"v": 15416700168.0, "unit": "count", "source": "NSE daily market-cap file, 2026-12-14"},
+ "basis": "C",
+ "bases_available": ["C", "S"],
+ "fundamentals_source": "nse_xbrl, yahoo",
+ "fundamentals_status": "reported",
+ "fundamentals_retrieved_at": "2026-12-14T23:01:21.436847Z",
+ "refreshable": true,
+ "refresh_source": "NSE filings (XBRL); Yahoo Finance as the fallback",
+ "enterprise_value": {
+  "id": "enterprise_value",
+  "v": null,
+  "unit": "INR_CR",
+  "inputs": {"market_cap": 1348961.2647, "borrowings": 594143.54, "minority_interest": null, "cash": 263800.15},
+  "period": "as of Sep 2026",
+  "basis": "C",
+  "source": "nse_xbrl, yahoo",
+  "status": "reported",
+  "reason": "not meaningful for banks and NBFCs (debt is their raw material)",
+  "calculated_on": "2026-12-15"
+ },
+ "key_ratios": {
+  "pe": {
+   "id": "pe",
+   "v": 16.84051678401061,
+   "unit": "x",
+   "period": "TTM to Sep 2026",
+   "basis": "C",
+   "source": "nse_xbrl, yahoo",
+   "status": "reported",
+   "reason": null,
+   "calculated_on": "2026-12-15"
+  },
+  "pb": {
+   "id": "pb",
+   "v": 2.2353445710264674,
+   "unit": "x",
+   "period": "as of Sep 2026",
+   "basis": "C",
+   "source": "nse_xbrl, yahoo",
+   "status": "reported",
+   "reason": null,
+   "calculated_on": "2026-12-15"
+  },
+  "roe": {
+   "id": "roe",
+   "v": 14.02086881687922,
+   "unit": "pct",
+   "period": "TTM to Sep 2026",
+   "basis": "C",
+   "source": "nse_xbrl, yahoo",
+   "status": "reported",
+   "reason": null,
+   "calculated_on": "2026-12-15"
+  },
+  "roa": {
+   "id": "roa",
+   "v": 1.6549030190741676,
+   "unit": "pct",
+   "period": "TTM to Sep 2026",
+   "basis": "C",
+   "source": "nse_xbrl, yahoo",
+   "status": "reported",
+   "reason": null,
+   "calculated_on": "2026-12-15"
+  }
+ }
+}

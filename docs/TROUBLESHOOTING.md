@@ -1,0 +1,49 @@
+# Troubleshooting
+
+Logs are in `~/Library/Application Support/Market Lens/logs/` (`backend.log`, `shell.log`).
+
+| What you see | Likely cause | What to do |
+|---|---|---|
+| macOS says the app "cannot be opened because the developer cannot be verified" | The app is signed ad hoc (no paid Apple developer certificate). | Right-click the app → Open → Open, once. Or System Settings → Privacy & Security → Open Anyway. |
+| The window shows "Starting Market Lens…" and then an error | The backend did not start. | Read the last lines of `backend.log`. Common causes below. Then press Retry. |
+| …`uv` not found | Homebrew's `uv` is missing. | Run `./scripts/setup.sh`. |
+| …"Could not set lock on file … marketlens.duckdb" | Two copies are using the database (the app and `./scripts/dev.sh`, or a `marketlens.cli load`). | Quit one of them. Only `marketlens.cli fetch` may run alongside the app. |
+| …the project folder was moved or renamed | The app remembers where the project is. | Run `./scripts/build-macos.sh --install` again from the new location. |
+| "This window is not connected" in a browser | The page was opened without the session token. | Use the full link printed by `./scripts/dev.sh` (it ends in `#token=…`). |
+| The top bar chip is amber: data is behind | The Mac was off, or the exchange published late. | It catches up by itself at launch and after 19:00 IST. To do it now: Data Management → End-of-day update → Run. |
+| A job stops with "refused access (403)" | The exchange host is refusing automated downloads for now. | Wait and run it again later. Do not try to get around it. |
+| "Yahoo kept refusing requests" | Yahoo rate limit. | Run the fundamentals job again later; it continues where it stopped. |
+| A company shows "—" for every ratio | No statements are loaded for it. | Data Management → Import statements (for example its Screener.in export), or run the fundamentals job with a wider list. |
+| Numbers for one company look wrong | A source error or an unusual filing. | Hover the number to see its inputs and source. Data Management → Data quality lists implausible ratios. Importing your own file overrides the Yahoo fallback. |
+| A chart shows a sudden 50–90% drop | A split or bonus was not recorded or not parsed. | Data Management → Data quality → "Splits or bonuses whose ratio could not be read" / "Price falls … with no corporate action". |
+| Notifications appear from "Script Editor" | macOS refuses notification permission to ad-hoc-signed apps, so the fallback is used. | Expected. They still arrive. |
+| The app is slow to open after a forced quit | DuckDB is replaying its write-ahead log. | Normal; it takes a few seconds once. |
+| I want to start the database again | | Quit the app. Delete `~/Library/Application Support/Market Lens/duckdb/marketlens.duckdb`. Open the app, then Data Management → Load downloaded files (10 years). Watchlists and screens are in `sqlite/` and are not affected. |
+| After a code change the app looks the same | The installed app uses the interface bundled at build time. | `./scripts/build-macos.sh --install`. |
+
+## Filings, scores and valuation (Phase 2)
+
+| What you see | Why | What to do |
+|---|---|---|
+| A company page shows "Yahoo Finance" as its source, or no statements | Its NSE filings have not been loaded yet | Press **Refresh** on the page (one to two minutes the first time), or run **Load results, shareholding and pledge from NSE filings** in Data Management |
+| Refresh says NSE refused or did not answer | The exchange site is busy or blocking automated requests for a while | Try again later. Nothing is worked around; what was loaded before stays |
+| A year or quarter is missing although the company filed it | The filing was held back: see **Data Management → Quarantine** for the reason (for example a profit that contradicts its own EPS) | Nothing to fix: the app will not guess. Import the figure from your own file if you need it |
+| Scores are "—" | Fewer than half of a pillar's inputs exist for the company, or its peers have no statements loaded | Load filings for the index it belongs to; scores rebuild with the next snapshot |
+| Altman Z, Beneish M or the DCF is missing for a bank | Deliberate: these do not apply to lenders | Use P/B against ROE or residual income in the Valuation Lab |
+| The DCF says the model gives no positive value | With history-based inputs, capital expenditure leaves no free cash flow | Edit capex %, margin or growth in the Lab: they are your assumptions |
+| A red flag says "could not be checked" | The data it needs is not loaded (or arrives in a later phase) | Refresh the company for ownership and announcements; surveillance lists come in Phase 4 |
+| No headlines for a company | The news search found nothing for its exact name, or the feed did not answer | Open Filings & news again later; exchange announcements do not depend on it |
+
+## Useful commands
+
+```bash
+./scripts/test.sh
+```
+
+```bash
+cd backend && uv run python -m marketlens.cli fetch --years 10
+```
+
+```bash
+tail -50 "$HOME/Library/Application Support/Market Lens/logs/backend.log"
+```

@@ -1,0 +1,83 @@
+# Every external URL Market Lens uses lives in this file (verified 2026-12-15).
+# Placeholders: {archives} host below; {ddmmyyyy} {ddmmyy} {yyyymmdd} {yyyy} {MON} {dd} dates.
+# Rule: polite use only (about 1 request/second/host, cached, incremental). A 403 from a
+# host is respected, never worked around.
+
+[nse]
+archives = "https://nsearchives.nseindia.com"
+equity_list = "{archives}/content/equities/EQUITY_L.csv"
+# Full bhavcopy with delivery quantity and delivery % (published from 2020 onwards)
+bhav_full = "{archives}/products/content/sec_bhavdata_full_{ddmmyyyy}.csv"
+# CM-UDiFF bhavcopy with ISIN (from 2024-07-08)
+bhav_udiff = "{archives}/content/cm/BhavCopy_NSE_CM_0_0_0_{yyyymmdd}_F_0000.csv.zip"
+# Legacy bhavcopy with ISIN (up to 2024-07-05)
+bhav_legacy = "{archives}/content/historical/EQUITIES/{yyyy}/{MON}/cm{dd}{MON}{yyyy}bhav.csv.zip"
+# Daily bundle: market cap + shares (mcap), corporate actions (bc), board meetings (bm), announcements (an)
+pr_bundle = "{archives}/archives/equities/bhavcopy/pr/PR{ddmmyy}.zip"
+# All index closes with P/E, P/B and dividend yield (includes India VIX)
+index_close = "{archives}/content/indices/ind_close_all_{ddmmyyyy}.csv"
+udiff_start = "2024-07-08"
+
+[nse.index_lists]
+"Nifty 50" = "{archives}/content/indices/ind_nifty50list.csv"
+"Nifty Next 50" = "{archives}/content/indices/ind_niftynext50list.csv"
+"Nifty 100" = "{archives}/content/indices/ind_nifty100list.csv"
+"Nifty 200" = "{archives}/content/indices/ind_nifty200list.csv"
+"Nifty 500" = "{archives}/content/indices/ind_nifty500list.csv"
+"Nifty Midcap 150" = "{archives}/content/indices/ind_niftymidcap150list.csv"
+"Nifty Smallcap 250" = "{archives}/content/indices/ind_niftysmallcap250list.csv"
+"Nifty Microcap 250" = "{archives}/content/indices/ind_niftymicrocap250_list.csv"
+"Nifty Total Market" = "{archives}/content/indices/ind_niftytotalmarket_list.csv"
+"Nifty Bank" = "{archives}/content/indices/ind_niftybanklist.csv"
+"Nifty IT" = "{archives}/content/indices/ind_niftyitlist.csv"
+"Nifty Auto" = "{archives}/content/indices/ind_niftyautolist.csv"
+"Nifty Pharma" = "{archives}/content/indices/ind_niftypharmalist.csv"
+"Nifty FMCG" = "{archives}/content/indices/ind_niftyfmcglist.csv"
+"Nifty Metal" = "{archives}/content/indices/ind_niftymetallist.csv"
+"Nifty Realty" = "{archives}/content/indices/ind_niftyrealtylist.csv"
+"Nifty Energy" = "{archives}/content/indices/ind_niftyenergylist.csv"
+"Nifty PSU Bank" = "{archives}/content/indices/ind_niftypsubanklist.csv"
+"Nifty Financial Services" = "{archives}/content/indices/ind_niftyfinancelist.csv"
+
+[bse]
+# CM-UDiFF bhavcopy with ISIN and scrip code
+bhav_udiff = "https://www.bseindia.com/download/BhavCopy/Equity/BhavCopy_BSE_CM_0_0_0_{yyyymmdd}_F_0000.CSV"
+
+[yahoo]
+# Accessed only through the yfinance library. Suffixes for Indian listings:
+nse_suffix = ".NS"
+bse_suffix = ".BO"
+
+# Series the exchange files do not carry. Official NSE index values are never taken from Yahoo.
+[yahoo.series]
+"Sensex" = "^BSESN"
+"USD/INR" = "INR=X"
+"Brent crude (USD)" = "BZ=F"
+
+# Corporate filings feeds on nseindia.com (JSON listings) and XBRL instance files on the archive host
+# (verified 2026-12-15). The listings give the exchange broadcast time of every filing.
+# `quote-equity` on the same site answers 403 to automated requests and is not used.
+[nse.filings]
+api = "https://www.nseindia.com/api"
+results = "{api}/corporates-financial-results?index=equities&symbol={symbol}&period={period}"
+results_detail = "{api}/corporates-financial-results-data?index=equities&params={params}&seq_id={seq}&industry={industry}&frOldNewFlag={flag}&ind={ind}&format={format}"
+# Results filed from the March 2025 quarter onwards ("Integrated Filing - Financials")
+integrated = "{api}/integrated-filing-results?index=equities&symbol={symbol}&type=Integrated%20Filing-%20Financials&page=1&size=80"
+integrated_latest = "{api}/integrated-filing-results?index=equities&type=Integrated%20Filing-%20Financials&page={page}&size={size}"
+shareholding = "{api}/corporate-share-holdings-master?index=equities&symbol={symbol}"
+pledge = "{api}/corporate-pledgedata?index=equities&symbol={symbol}"
+announcements = "{api}/corporate-announcements?index=equities&symbol={symbol}&from_date={from_date}&to_date={to_date}"
+announcements_range = "{api}/corporate-announcements?index=equities&from_date={from_date}&to_date={to_date}"
+credit_ratings = "{api}/corporate-credit-rating?index=equities"
+xbrl_file = "{archives}/corporate/xbrl/{file}"
+# Hosts a filing link may point at (links are shown to me; they are never fetched from any other host).
+link_hosts = ["nsearchives.nseindia.com", "nsearchives.nseindia.in", "www.nseindia.com", "archives.nseindia.com"]
+
+# News headlines (RSS). Only the headline, publisher, time and link are kept: no article text, no summaries.
+# moneycontrol.com/rss answers 403 to automated requests and is not used.
+[news]
+google_company = "https://news.google.com/rss/search?q={query}&hl=en-IN&gl=IN&ceid=IN:en"
+
+[news.feeds]
+"Economic Times: Stocks" = "https://economictimes.indiatimes.com/markets/stocks/rssfeeds/2146842.cms"
+"Business Standard: Markets" = "https://www.business-standard.com/rss/markets-106.rss"

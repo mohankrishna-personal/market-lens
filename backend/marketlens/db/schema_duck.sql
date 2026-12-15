@@ -1,0 +1,413 @@
+-- Market Lens analytics store (DuckDB).
+-- Rules (see CLAUDE.md): identity by ISIN; missing data is NULL, never 0; every fact carries
+-- source, retrieved_at, period, unit, basis and status; stored values are never silently
+-- overwritten (see *_revisions); malformed rows go to quarantine.
+
+CREATE TABLE IF NOT EXISTS securities (
+    isin            VARCHAR PRIMARY KEY,
+    nse_symbol      VARCHAR,
+    bse_code        VARCHAR,
+    bse_symbol      VARCHAR,
+    name            VARCHAR,
+    series          VARCHAR,
+    listing_date    DATE,
+    face_value      DOUBLE,
+    instrument      VARCHAR DEFAULT 'equity',      -- equity | etf | reit | invit | sme
+    status          VARCHAR DEFAULT 'active',      -- active | inactive (not seen in recent bhavcopies)
+    industry        VARCHAR,                       -- NSE index-list industry (macro level)
+    sector          VARCHAR,                       -- sector from the finer classification source
+    sub_industry    VARCHAR,                       -- finer industry (used for peers) when a source provides it
+    summary         VARCHAR,                       -- business description from the source, attributed
+    website         VARCHAR,
+    classification_source VARCHAR,
+    is_financial    BOOLEAN,                       -- bank / NBFC / insurer: different statements + metrics
+    financial_kind  VARCHAR,                       -- bank | nbfc | insurance | other_financial | NULL
+    first_seen      DATE,
+    last_seen       DATE,
+    source          VARCHAR,
+    retrieved_at    TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS symbol_history (
+    isin       VARCHAR,
+    exchange   VARCHAR,
+    symbol     VARCHAR,
+    first_date DATE,
+    last_date  DATE,
+    PRIMARY KEY (isin, exchange, symbol)
+);
+
+-- ISINs change on face-value splits/consolidations. Older ISINs map to the current one.
+CREATE TABLE IF NOT EXISTS isin_aliases (
+    old_isin   VARCHAR PRIMARY KEY,
+    isin       VARCHAR,
+    changed_on DATE,
+    basis      VARCHAR
+);
+
+CREATE TABLE IF NOT EXISTS index_members (
+    index_name   VARCHAR,
+    isin         VARCHAR,
+    symbol       VARCHAR,
+    company_name VARCHAR,
+    industry     VARCHAR,
+    source       VARCHAR,
+    retrieved_at TIMESTAMP,
+    PRIMARY KEY (index_name, isin)
+);
+
+-- Unadjusted daily bars exactly as the exchange published them.
+CREATE TABLE IF NOT EXISTS price_bars (
+    isin         VARCHAR,
+    exchange     VARCHAR,          -- NSE | BSE
+    date         DATE,
+    symbol       VARCHAR,
+    series       VARCHAR,
+    open         DOUBLE,
+    high         DOUBLE,
+    low          DOUBLE,
+    close        DOUBLE,
+    last         DOUBLE,
+    prev_close   DOUBLE,
+    volume       BIGINT,
+    turnover     DOUBLE,           -- INR
+    trades       BIGINT,
+    deliv_qty    BIGINT,           -- NULL when the exchange did not publish delivery for the row
+    deliv_pct    DOUBLE,
+    source       VARCHAR,
+    retrieved_at TIMESTAMP,
+    status       VARCHAR DEFAULT 'reported',
+    PRIMARY KEY (isin, exchange, date)
+);
+
+CREATE TABLE IF NOT EXISTS price_bar_revisions (
+    isin       VARCHAR,
+    exchange   VARCHAR,
+    date       DATE,
+    field      VARCHAR,
+    old_value  DOUBLE,
+    new_value  DOUBLE,
+    old_source VARCHAR,
+    new_source VARCHAR,
+    revised_at TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS index_bars (
+    index_name   VARCHAR,
+    date         DATE,
+    open         DOUBLE,
+    high         DOUBLE,
+    low          DOUBLE,
+    close        DOUBLE,
+    volume       DOUBLE,
+    turnover_cr  DOUBLE,
+    pe           DOUBLE,
+    pb           DOUBLE,
+    div_yield    DOUBLE,
+    source       VARCHAR,
+    retrieved_at TIMESTAMP,
+    status       VARCHAR DEFAULT 'reported',
+    PRIMARY KEY (index_name, date)
+);
+
+-- Shares outstanding and market cap as published daily by NSE.
+CREATE TABLE IF NOT EXISTS mcap_daily (
+    isin         VARCHAR,
+    date         DATE,
+    symbol       VARCHAR,
+    shares       DOUBLE,
+    face_value   DOUBLE,
+    close        DOUBLE,
+    market_cap   DOUBLE,           -- INR
+    source       VARCHAR,
+    retrieved_at TIMESTAMP,
+    PRIMARY KEY (isin, date)
+);
+
+CREATE TABLE IF NOT EXISTS corporate_actions (
+    isin            VARCHAR,
+    ex_date         DATE,
+    purpose_raw     VARCHAR,
+    symbol          VARCHAR,
+    exchange        VARCHAR,
+    series          VARCHAR,
+    record_date     DATE,
+    action_type     VARCHAR,       -- split | consolidation | bonus | dividend | rights | buyback | demerger | other
+    ratio_num       DOUBLE,        -- bonus/rights: new shares
+    ratio_den       DOUBLE,        -- bonus/rights: per held shares
+    face_from       DOUBLE,
+    face_to         DOUBLE,
+    dividend_amount DOUBLE,        -- INR per share (sum when a filing declares several)
+    factor          DOUBLE,        -- multiply earlier prices by this (NULL = no price adjustment applied)
+    factor_basis    VARCHAR,       -- parsed | exchange_prev_close | manual
+    source          VARCHAR,
+    retrieved_at    TIMESTAMP,
+    status          VARCHAR DEFAULT 'reported',
+    PRIMARY KEY (isin, ex_date, purpose_raw)
+);
+
+-- Derived: cumulative backward factor that applies to bars dated before ex_date.
+CREATE TABLE IF NOT EXISTS adjustment_factors (
+    isin       VARCHAR,
+    ex_date    DATE,
+    factor     DOUBLE,
+    cum_factor DOUBLE,
+    PRIMARY KEY (isin, ex_date)
+);
+
+CREATE TABLE IF NOT EXISTS board_meetings (
+    symbol       VARCHAR,
+    isin         VARCHAR,
+    meeting_date DATE,
+    purpose      VARCHAR,
+    source       VARCHAR,
+    published_on DATE,
+    retrieved_at TIMESTAMP,
+    PRIMARY KEY (symbol, meeting_date, purpose)
+);
+
+-- Long-format fundamentals. Monetary values are INR crore unless `unit` says otherwise.
+CREATE TABLE IF NOT EXISTS fundamentals (
+    isin           VARCHAR,
+    basis          VARCHAR,        -- C consolidated | S standalone
+    period_type    VARCHAR,        -- A annual | Q quarterly
+    period_end     DATE,
+    line_item      VARCHAR,        -- canonical key, see calc/catalogue.py LINE_ITEMS
+    source         VARCHAR,        -- nse_xbrl | bse_xbrl | import:screener | import:file | yahoo | demo
+    value          DECIMAL(28, 6),
+    unit           VARCHAR,        -- INR_CR | INR | COUNT | PCT
+    currency       VARCHAR DEFAULT 'INR',
+    months         INTEGER,        -- length of the period in months (3, 12, or odd years)
+    fiscal_year    INTEGER,
+    fiscal_quarter INTEGER,
+    source_ref     VARCHAR,        -- file name or URL the number came from
+    retrieved_at   TIMESTAMP,
+    filed_at       TIMESTAMP,      -- when it became public
+    filed_at_basis VARCHAR,        -- exchange | estimated_lag
+    status         VARCHAR,        -- reported | adjusted | estimated | imported | demo
+    PRIMARY KEY (isin, basis, period_type, period_end, line_item, source)
+);
+
+CREATE TABLE IF NOT EXISTS fundamental_revisions (
+    isin        VARCHAR,
+    basis       VARCHAR,
+    period_type VARCHAR,
+    period_end  DATE,
+    line_item   VARCHAR,
+    source      VARCHAR,
+    old_value   DECIMAL(28, 6),
+    new_value   DECIMAL(28, 6),
+    old_ref     VARCHAR,
+    new_ref     VARCHAR,
+    revised_at  TIMESTAMP
+);
+
+-- Breakdowns reported alongside the statements: business segments (revenue, result, assets,
+-- liabilities) and schedules such as the items inside "other expenses". Same provenance as facts.
+CREATE TABLE IF NOT EXISTS fundamental_details (
+    isin           VARCHAR,
+    basis          VARCHAR,        -- C | S
+    period_type    VARCHAR,        -- A | Q
+    period_end     DATE,
+    dimension      VARCHAR,        -- segment_revenue | segment_result | segment_assets | segment_liabilities |
+                                   -- other_expenses | other_operating_revenue
+    member         VARCHAR,        -- the name the company gave the segment or schedule line
+    source         VARCHAR,
+    value          DECIMAL(28, 6),
+    unit           VARCHAR,
+    currency       VARCHAR DEFAULT 'INR',
+    months         INTEGER,
+    source_ref     VARCHAR,
+    retrieved_at   TIMESTAMP,
+    filed_at       TIMESTAMP,      -- exchange broadcast time, IST wall clock
+    filed_at_basis VARCHAR,
+    status         VARCHAR,
+    PRIMARY KEY (isin, basis, period_type, period_end, dimension, member, source)
+);
+
+-- Every results filing seen in an exchange listing: what it covers, when it became public
+-- (IST wall clock), where the XBRL file is, and whether it has been parsed.
+CREATE TABLE IF NOT EXISTS result_filings (
+    isin           VARCHAR,
+    symbol         VARCHAR,
+    basis          VARCHAR,        -- C | S
+    period_type    VARCHAR,        -- Q | A (as the exchange listed it)
+    period_start   DATE,
+    period_end     DATE,
+    seq            VARCHAR,        -- the exchange's sequence number for the filing
+    audited        VARCHAR,
+    format         VARCHAR,        -- general | bank | nbfc | insurance | unknown
+    filed_at       TIMESTAMP,
+    xbrl_file      VARCHAR,        -- file name on the archive host; NULL when the exchange holds no XBRL
+    listing        VARCHAR,        -- nse_results | nse_integrated
+    detail_params  VARCHAR,        -- JSON: what the exchange's results viewer needs for filings without XBRL
+    status         VARCHAR,        -- listed | loaded | no_xbrl | unsupported (a layout we do not read) | rejected (failed a check) | error
+    message        VARCHAR,
+    parser_version INTEGER,
+    facts          INTEGER,
+    retrieved_at   TIMESTAMP,
+    loaded_at      TIMESTAMP,
+    PRIMARY KEY (isin, basis, period_type, period_end, seq)
+);
+
+-- Shareholding pattern by category, one row per company, quarter and category. pct is % of all shares.
+CREATE TABLE IF NOT EXISTS shareholding (
+    isin         VARCHAR,
+    period_end   DATE,
+    category     VARCHAR,          -- see providers/xbrl.py SHP_CATEGORIES
+    source       VARCHAR,          -- nse_shp_xbrl | nse_shp_listing | import
+    holders      BIGINT,
+    shares       DOUBLE,
+    pct          DOUBLE,
+    source_ref   VARCHAR,
+    retrieved_at TIMESTAMP,
+    filed_at     TIMESTAMP,        -- exchange broadcast time, IST wall clock
+    status       VARCHAR DEFAULT 'reported',
+    PRIMARY KEY (isin, period_end, category, source)
+);
+
+CREATE TABLE IF NOT EXISTS shareholding_revisions (
+    isin       VARCHAR,
+    period_end DATE,
+    category   VARCHAR,
+    source     VARCHAR,
+    field      VARCHAR,
+    old_value  DOUBLE,
+    new_value  DOUBLE,
+    revised_at TIMESTAMP
+);
+
+-- Shareholders a filing names individually (promoter entities; public holders above 1%).
+CREATE TABLE IF NOT EXISTS named_holders (
+    isin         VARCHAR,
+    period_end   DATE,
+    holder_group VARCHAR,          -- promoter | public
+    name         VARCHAR,
+    shares       DOUBLE,
+    pct          DOUBLE,
+    source       VARCHAR,
+    source_ref   VARCHAR,
+    retrieved_at TIMESTAMP,
+    PRIMARY KEY (isin, period_end, holder_group, name)
+);
+
+-- Promoter shares pledged or otherwise encumbered, as disclosed to the exchange.
+CREATE TABLE IF NOT EXISTS promoter_pledge (
+    isin                 VARCHAR,
+    as_of                DATE,     -- the shareholding quarter the disclosure refers to
+    source               VARCHAR,
+    promoter_pct         DOUBLE,   -- promoter holding, % of all shares
+    promoter_shares      DOUBLE,
+    total_shares         DOUBLE,
+    pledged_shares       DOUBLE,   -- promoter shares pledged or otherwise encumbered
+    pledged_pct_promoter DOUBLE,   -- pledged shares as % of promoter holding
+    pledged_pct_total    DOUBLE,   -- pledged shares as % of all shares
+    demat_pledged_shares DOUBLE,   -- shares pledged in the depository by ANY holder (not only promoters)
+    demat_pledged_pct    DOUBLE,   -- ... as % of all shares
+    broadcast_at         TIMESTAMP,
+    retrieved_at         TIMESTAMP,
+    status               VARCHAR DEFAULT 'reported',
+    PRIMARY KEY (isin, as_of, source)
+);
+
+-- Exchange announcements. Text is the exchange's own subject line and description; nothing is summarised.
+CREATE TABLE IF NOT EXISTS announcements (
+    id             VARCHAR PRIMARY KEY,   -- source:sequence id
+    isin           VARCHAR,
+    symbol         VARCHAR,
+    company        VARCHAR,
+    subject        VARCHAR,
+    text           VARCHAR,
+    category       VARCHAR,               -- results | board_meeting | dividend | rating | auditor | concall | ...
+    broadcast_at   TIMESTAMP,             -- IST wall clock
+    attachment_url VARCHAR,
+    source         VARCHAR,
+    retrieved_at   TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS credit_ratings (
+    id           VARCHAR PRIMARY KEY,
+    isin         VARCHAR,
+    symbol       VARCHAR,
+    company      VARCHAR,
+    agency       VARCHAR,
+    rating       VARCHAR,
+    action       VARCHAR,                 -- as disclosed: New | Reaffirm | Upgrade | Downgrade | Other ...
+    outlook      VARCHAR,
+    rated_on     DATE,
+    broadcast_at TIMESTAMP,
+    source       VARCHAR,
+    retrieved_at TIMESTAMP
+);
+
+-- News headlines from RSS feeds: headline, publisher, time and link only.
+CREATE TABLE IF NOT EXISTS news_items (
+    id           VARCHAR PRIMARY KEY,     -- hash of the link
+    isin         VARCHAR,                 -- NULL for market-wide feeds
+    title        VARCHAR,
+    link         VARCHAR,
+    publisher    VARCHAR,
+    published_at TIMESTAMP,               -- UTC
+    feed         VARCHAR,
+    retrieved_at TIMESTAMP
+);
+
+-- Scorecard building blocks, rebuilt with the screener snapshot: each input's value and its
+-- percentile among the company's peer group. Pillar scores are these percentiles weighted by my weights.
+CREATE TABLE IF NOT EXISTS score_inputs (
+    isin       VARCHAR,
+    pillar     VARCHAR,
+    input      VARCHAR,
+    value      DOUBLE,
+    percentile DOUBLE,                    -- 0-100, higher is better after direction is applied
+    peer_group VARCHAR,
+    peer_count INTEGER,
+    PRIMARY KEY (isin, pillar, input)
+);
+
+CREATE TABLE IF NOT EXISTS source_priority (
+    source   VARCHAR PRIMARY KEY,
+    priority INTEGER
+);
+
+CREATE SEQUENCE IF NOT EXISTS quarantine_seq;
+CREATE TABLE IF NOT EXISTS quarantine (
+    id         BIGINT PRIMARY KEY DEFAULT nextval('quarantine_seq'),
+    dataset    VARCHAR,
+    source     VARCHAR,
+    file       VARCHAR,
+    row_key    VARCHAR,            -- stable key so re-running an import does not duplicate the row
+    raw        VARCHAR,
+    reason     VARCHAR,
+    created_at TIMESTAMP,
+    resolved   BOOLEAN DEFAULT FALSE,
+    UNIQUE (dataset, file, row_key, reason)
+);
+
+CREATE TABLE IF NOT EXISTS ingest_files (
+    source     VARCHAR,
+    key        VARCHAR,            -- usually the trading date (YYYY-MM-DD) or a file name
+    status     VARCHAR,            -- loaded | missing | error | blocked
+    rows       BIGINT,
+    sha256     VARCHAR,
+    message    VARCHAR,
+    fetched_at TIMESTAMP,
+    loaded_at  TIMESTAMP,
+    PRIMARY KEY (source, key)
+);
+
+CREATE SEQUENCE IF NOT EXISTS ingest_run_seq;
+CREATE TABLE IF NOT EXISTS ingest_runs (
+    id            BIGINT PRIMARY KEY DEFAULT nextval('ingest_run_seq'),
+    job           VARCHAR,
+    started_at    TIMESTAMP,
+    finished_at   TIMESTAMP,
+    status        VARCHAR,         -- running | ok | partial | error
+    rows_new      BIGINT DEFAULT 0,
+    rows_changed  BIGINT DEFAULT 0,
+    rows_quarantined BIGINT DEFAULT 0,
+    message       VARCHAR
+);
+
+-- Demonstration data lives in its own schema and is never joined with the tables above.
+CREATE SCHEMA IF NOT EXISTS demo;

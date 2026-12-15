@@ -1,0 +1,38 @@
+# Fixtures
+
+Real files downloaded from the official exchange archives, kept unmodified so the ingestion
+tests run against what the exchanges actually publish.
+
+| File | Source |
+|---|---|
+| `nse/udiff_2026-12-09.zip`, `nse/udiff_2026-12-10.zip` | NSE CM-UDiFF bhavcopy (with ISIN) |
+| `nse/full_2026-12-09.csv`, `nse/full_2026-12-10.csv` | NSE full bhavcopy with delivery |
+| `nse/pr_2026-12-09.zip`, `nse/pr_2026-12-10.zip` | NSE daily bundle (market cap, corporate actions, board meetings) |
+| `nse/indices_2026-12-09.csv`, `nse/indices_2026-12-10.csv` | NSE index closes |
+| `nse/legacy_2015-01-01.zip` | NSE pre-2024 bhavcopy format |
+| `nse/equity_list.csv`, `nse/indexlist_nifty_50.csv` | NSE equity list and Nifty 50 constituents |
+| `bse/udiff_2026-12-10.csv` | BSE CM-UDiFF bhavcopy |
+
+10 December 2026 is useful because two face-value splits went ex that day (KAPSTON, SPAL),
+which changes their ISINs: the tests check that history is linked across the change.
+
+`imports/` holds import samples. `demo/` is reserved for the clearly labelled demonstration
+dataset; nothing in it is ever loaded into the real tables.
+
+## Phase 2: real filings (downloaded 15 December 2026 from NSE)
+
+`nse/xbrl/` holds XBRL instance files exactly as published on the NSE archive host:
+
+| File | What it is |
+|---|---|
+| `INDAS_104634_...xml`, `INDAS_104633_...xml` | Reliance Industries, year to March 2024, consolidated and standalone (general Ind-AS format with balance sheet, cash flow and segments) |
+| `INDAS_43586_..._WEB.xml` | Reliance, year to March 2019 (older taxonomy; references contexts it does not define) |
+| `INTEGRATED_FILING_INDAS_1750537_...xml` | Reliance, quarter to September 2026 (the "integrated filing" format used from 2025; half-year balance sheet) |
+| `BANKING_104623_...xml`, `BANKING_117524_...xml`, `BANKING_117525_...xml` | HDFC Bank: year to March 2024 standalone (with NPA and capital ratios), December 2024 quarter standalone and consolidated |
+| `NBFC_INDAS_104721_...xml`, `NBFC_INDAS_118072_...xml` | Bajaj Finance: year to March 2024 and December 2024 quarter (NBFC format) |
+| `SHP_1742991_...xml` | Reliance shareholding pattern, 30 September 2026 |
+
+`nse/filings/` holds JSON responses of the NSE filings feeds, unmodified except where the name says
+`first80` / `first60` (the first records of a longer list): results listings (quarterly, annual,
+integrated), the shareholding listing, a pledge disclosure, announcements, credit ratings, and one
+pre-XBRL annual result from the results viewer (`detail_a2015.json`).

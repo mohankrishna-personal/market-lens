@@ -1,0 +1,231 @@
+{
+ "available": true,
+ "isin": "INE002A01018",
+ "name": "Reliance Industries Limited",
+ "symbol": "RELIANCE",
+ "price": 1283.7,
+ "data_as_of": "2026-12-14",
+ "basis": "C",
+ "bases_available": ["C", "S"],
+ "source": "nse_results, nse_xbrl, yahoo",
+ "status": "reported",
+ "is_lender": false,
+ "is_financial": false,
+ "financial_kind": null,
+ "bands": [
+  {
+   "key": "pe",
+   "title": "P/E",
+   "points": [{"d": "2022-10-31", "v": 35.11356782283016}, {"d": "2022-11-30", "v": 37.61666279921837}, {"d": "2026-12-14", "v": 21.15664347513263}],
+   "current": 21.15664347513263,
+   "count": 51,
+   "mean": 26.10115847867914,
+   "median": 25.148648815590352,
+   "sd": 3.8916458273782486,
+   "low2": 18.317866823922643,
+   "low1": 22.20951265130089,
+   "high1": 29.992804306057387,
+   "high2": 33.884450133435635,
+   "percentile": 3.9215686274509802,
+   "zone": "below its average (more than 1 SD)",
+   "reason": null,
+   "formula_id": "pe"
+  },
+  {
+   "key": "pb",
+   "title": "P/B",
+   "points": [{"d": "2022-10-31", "v": 2.18348401175117}, {"d": "2022-11-30", "v": 2.339135180222999}, {"d": "2026-12-14", "v": 1.8394373549277006}],
+   "current": 1.8394373549277006,
+   "count": 51,
+   "mean": 2.1821836401343444,
+   "median": 2.141772047910711,
+   "sd": 0.23676394107942186,
+   "low2": 1.7086557579755006,
+   "low1": 1.9454196990549226,
+   "high1": 2.418947581213766,
+   "high2": 2.655711522293188,
+   "percentile": 5.88235294117647,
+   "zone": "below its average (more than 1 SD)",
+   "reason": null,
+   "formula_id": "pb"
+  },
+  {
+   "key": "ev_ebitda",
+   "title": "EV/EBITDA",
+   "points": [{"d": "2022-10-31", "v": 21.474247506799642}, {"d": "2022-11-30", "v": 22.741164695458668}, {"d": "2026-12-14", "v": 13.631965185897881}],
+   "current": 13.631965185897881,
+   "count": 51,
+   "mean": 13.78077517224433,
+   "median": 13.127237077725084,
+   "sd": 2.7325488208955884,
+   "low2": 8.315677530453152,
+   "low1": 11.048226351348742,
+   "high1": 16.513323993139917,
+   "high2": 19.245872814035508,
+   "percentile": 78.43137254901961,
+   "zone": "within 1 SD of its average",
+   "reason": null,
+   "formula_id": "ev_ebitda"
+  }
+ ],
+ "quick": [
+  {
+   "id": "graham",
+   "title": "Graham number",
+   "value": 976.0878696257632,
+   "reason": null,
+   "margin_of_safety": -31.51479902031533,
+   "assumptions": "sqrt(22.5 x EPS x book value per share)",
+   "formula_id": "graham_number"
+  },
+  {
+   "id": "own_pe",
+   "title": "EPS x own 5-year median P/E",
+   "value": 1468.9464957478806,
+   "reason": null,
+   "margin_of_safety": 12.610840237143323,
+   "assumptions": "TTM EPS x 24.2 (median P/E at the last five year-ends)",
+   "formula_id": "pe_vs_own"
+  },
+  {
+   "id": "eps_multiple",
+   "title": "EPS growth and exit multiple",
+   "value": 1096.9258669945436,
+   "reason": null,
+   "margin_of_safety": -17.02705156522537,
+   "assumptions": "EPS grown 7% a year for 5 years, exit P/E 24.2, discounted at 13%",
+   "formula_id": "eps_multiple"
+  },
+  {
+   "id": "ddm",
+   "title": "Dividend discount (Gordon growth)",
+   "value": 76.4172023626891,
+   "reason": null,
+   "margin_of_safety": -1579.8573623610828,
+   "assumptions": "Latest dividend per share growing 5% a year, cost of equity 13%",
+   "formula_id": "ddm"
+  }
+ ],
+ "peg": {"v": 3.210865778214697, "reason": null, "growth_pct": 6.58907750634663},
+ "comparables": {
+  "available": true,
+  "industry": "Oil & Gas Refining & Marketing",
+  "rows": [
+   {
+    "multiple": "P/E",
+    "peer_median": 9.75778424109258,
+    "peers": 8,
+    "own": 21.15664347513263,
+    "implied_value": 592.0630862364155,
+    "margin_of_safety": -116.81811108342066,
+    "reason": null
+   },
+   {
+    "multiple": "P/B",
+    "peer_median": 1.5719905347004057,
+    "peers": 8,
+    "own": 1.8394373549277006,
+    "implied_value": 1097.0551641723223,
+    "margin_of_safety": -17.013258942953218,
+    "reason": null
+   },
+   {
+    "multiple": "EV/EBITDA",
+    "peer_median": 8.54966785161007,
+    "peers": 8,
+    "own": 13.631965185897881,
+    "implied_value": 697.2573321832053,
+    "margin_of_safety": -84.1070635973902,
+    "reason": null
+   }
+  ],
+  "reason": null,
+  "note": "Peer medians are for the industry 'Oil & Gas Refining & Marketing' and the same type of business, excluding the company itself."
+ },
+ "prefill": {
+  "inputs": {
+   "base_revenue": 1212828.0,
+   "stages": [[5, 0.064], [5, 0.057]],
+   "ebitda_margin": 0.1877,
+   "tax_rate": 0.2466,
+   "depreciation_pct": 0.0545,
+   "capex_pct": 0.1414,
+   "wc_pct": 0.0,
+   "discount_rate": 0.12,
+   "terminal_growth": 0.05,
+   "net_debt": 203229.0,
+   "minority_interest": 188244.0,
+   "shares": 13532538722.0,
+   "debt_funding": 0.0,
+   "interest": 30016.0
+  },
+  "notes": [],
+  "from": {
+   "sales": "TTM to Sep 2026",
+   "balance_sheet": "as of Sep 2026",
+   "history": "3 year average for margins and investment",
+   "sales_growth_3y_pct": 6.402610690280297,
+   "discount_rate": "12% WACC and 13% cost of equity are starting points, not estimates: set your own."
+  }
+ },
+ "dcf_base": {
+  "value_per_share": -93.35083240784479,
+  "margin_of_safety": null,
+  "terminal_share": 0.5347171666017105,
+  "reason": "the history-based starting assumptions leave no free cash flow after capital expenditure; edit them in the Lab"
+ },
+ "per_share": {
+  "eps": {
+   "id": "eps",
+   "v": 60.675976390529634,
+   "unit": "INR",
+   "inputs": {"net_profit": 82110.0, "shares_cr": 1353.2538722},
+   "period": "TTM to Sep 2026",
+   "basis": "C",
+   "source": "nse_results, nse_xbrl, yahoo",
+   "status": "reported",
+   "reason": null,
+   "calculated_on": "2026-12-15"
+  },
+  "bvps": {
+   "id": "bvps",
+   "v": 697.8764438816435,
+   "unit": "INR",
+   "inputs": {"shareholders_funds": 944404.0, "shares_cr": 1353.2538722},
+   "period": "as of Sep 2026",
+   "basis": "C",
+   "source": "nse_results, nse_xbrl, yahoo",
+   "status": "reported",
+   "reason": null,
+   "calculated_on": "2026-12-15"
+  },
+  "dps": {
+   "id": "dps",
+   "v": 5.822263037157264,
+   "unit": "INR",
+   "inputs": {"dividend_amount": 7879.0, "shares_cr": 1353.2538722},
+   "period": "FY to Mar 2026",
+   "basis": "C",
+   "source": "nse_results, nse_xbrl, yahoo",
+   "status": "reported",
+   "reason": null,
+   "calculated_on": "2026-12-15"
+  },
+  "roe": {
+   "id": "roe",
+   "v": 9.014735815871468,
+   "unit": "pct",
+   "inputs": {"net_profit": 82110.0, "avg_shareholders_funds": 910842.0},
+   "period": "TTM to Sep 2026",
+   "basis": "C",
+   "source": "nse_results, nse_xbrl, yahoo",
+   "status": "reported",
+   "reason": null,
+   "calculated_on": "2026-12-15"
+  }
+ },
+ "methods": ["fcff", "fcfe", "reverse", "eps_multiple", "book_value", "ddm", "graham"],
+ "dcf_note": null,
+ "band_note": "Each month uses only results that had been filed by then, and the market value of that month. Bands are the average and 1 and 2 standard deviations either side.",
+ "disclaimer": "An estimate from the assumptions shown, not a target price. For education and research only."
+}

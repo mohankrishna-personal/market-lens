@@ -1,0 +1,179 @@
+{
+ "available": true,
+ "isin": "INE040A01034",
+ "is_lender": true,
+ "financial_kind": "bank",
+ "peer_industry": "Banks - Regional",
+ "as_of": "2026-12-14",
+ "pillars": [
+  {
+   "key": "performance",
+   "title": "Performance",
+   "what": "How the share and the business have done.",
+   "score": 4.565004887585532,
+   "light": "amber",
+   "inputs": [
+    {"key": "return_1y", "name": "1-year return", "weight": 1.0, "percentile": 18.181818181818183, "higher_is_better": true, "absolute": false, "value": -12.787800259144822, "peer_group": "Banks - Regional (lenders)", "peer_count": 34, "unit": "pct", "formula_id": "return_period", "reason": null},
+    {"key": "price_cagr_5y", "name": "5-year price CAGR", "weight": 1.0, "percentile": 12.903225806451612, "higher_is_better": true, "absolute": false, "value": 3.0973741539296773, "peer_group": "Banks - Regional (lenders)", "peer_count": 32, "unit": "pct", "formula_id": "cagr", "reason": null},
+    {"key": "sales_growth_3y", "name": "Sales growth, 3 years", "weight": 1.0, "percentile": 96.96969696969697, "higher_is_better": true, "absolute": false, "value": 27.453553237474114, "peer_group": "Banks - Regional (lenders)", "peer_count": 34, "unit": "pct", "formula_id": "cagr", "reason": null},
+    {"key": "profit_growth_3y", "name": "Profit growth, 3 years", "weight": 1.0, "percentile": 54.54545454545454, "higher_is_better": true, "absolute": false, "value": 18.234388083585284, "peer_group": "Banks - Regional (lenders)", "peer_count": 34, "unit": "pct", "formula_id": "cagr", "reason": null}
+   ],
+   "reason": null
+  },
+  {
+   "key": "growth",
+   "title": "Growth",
+   "what": "Recent growth and whether it is speeding up.",
+   "score": 1.3636363636363635,
+   "light": "red",
+   "inputs": [
+    {"key": "sales_growth_qtr_yoy", "name": "Latest quarter sales growth (YoY)", "weight": 1.0, "percentile": null, "higher_is_better": true, "absolute": false, "value": null, "peer_group": null, "peer_count": null, "unit": "pct", "formula_id": "growth_yoy", "reason": "not available for this company"},
+    {"key": "profit_growth_qtr_yoy", "name": "Latest quarter profit growth (YoY)", "weight": 1.0, "percentile": 0.0, "higher_is_better": true, "absolute": false, "value": 5.554935145000149, "peer_group": "Banks - Regional (lenders)", "peer_count": 6, "unit": "pct", "formula_id": "growth_yoy", "reason": null},
+    {"key": "sales_acceleration", "name": "Quarterly sales growth minus 3-year pace", "weight": 1.0, "percentile": null, "higher_is_better": true, "absolute": false, "value": null, "peer_group": null, "peer_count": null, "unit": "pct", "formula_id": null, "reason": "not available for this company"},
+    {"key": "eps_growth_3y", "name": "EPS growth, 3 years", "weight": 1.0, "percentile": 27.27272727272727, "higher_is_better": true, "absolute": false, "value": 6.213382095949949, "peer_group": "Banks - Regional (lenders)", "peer_count": 34, "unit": "pct", "formula_id": "cagr", "reason": null}
+   ],
+   "reason": null
+  },
+  {
+   "key": "profitability",
+   "title": "Profitability",
+   "what": "What the business earns on capital and sales.",
+   "score": 5.555555555555555,
+   "light": "amber",
+   "inputs": [
+    {"key": "roe", "name": "ROE", "weight": 1.0, "percentile": 66.66666666666666, "higher_is_better": true, "absolute": false, "value": 14.02086881687922, "peer_group": "Banks - Regional (lenders)", "peer_count": 34, "unit": "pct", "formula_id": "roe", "reason": null},
+    {"key": "npm", "name": "Net profit margin", "weight": 1.0, "percentile": 21.21212121212121, "higher_is_better": true, "absolute": false, "value": 22.25328678695531, "peer_group": "Banks - Regional (lenders)", "peer_count": 34, "unit": "pct", "formula_id": "npm", "reason": null},
+    {"key": "roa", "name": "ROA", "weight": 1.0, "percentile": 78.78787878787878, "higher_is_better": true, "absolute": false, "value": 1.6549030190741676, "peer_group": "Banks - Regional (lenders)", "peer_count": 34, "unit": "pct", "formula_id": "roa", "reason": null}
+   ],
+   "reason": null
+  },
+  {
+   "key": "valuation",
+   "title": "Valuation",
+   "what": "Price against earnings, book and cash flow: versus peers and its own history. Cheaper scores higher.",
+   "score": 3.232323232323232,
+   "light": "red",
+   "inputs": [
+    {"key": "pe", "name": "P/E vs peers", "weight": 1.0, "percentile": 18.181818181818173, "higher_is_better": false, "absolute": false, "value": 16.84051678401061, "peer_group": "Banks - Regional (lenders)", "peer_count": 34, "unit": "x", "formula_id": "pe", "reason": null},
+    {"key": "pb", "name": "P/B vs peers", "weight": 1.0, "percentile": 9.090909090909093, "higher_is_better": false, "absolute": false, "value": 2.2353445710264674, "peer_group": "Banks - Regional (lenders)", "peer_count": 34, "unit": "x", "formula_id": "pb", "reason": null},
+    {"key": "pe_vs_own", "name": "P/E vs its own 5-year median", "weight": 1.0, "percentile": 69.69696969696969, "higher_is_better": false, "absolute": false, "value": 0.8625229086642369, "peer_group": "Banks - Regional (lenders)", "peer_count": 34, "unit": "x", "formula_id": "pe_vs_own", "reason": null}
+   ],
+   "reason": null
+  },
+  {
+   "key": "health",
+   "title": "Financial health",
+   "what": "Borrowing, the ability to service it, and balance-sheet strength.",
+   "score": null,
+   "light": null,
+   "inputs": [
+    {"key": "nnpa_pct", "name": "Net NPA %", "weight": 1.0, "percentile": null, "higher_is_better": false, "absolute": false, "value": null, "peer_group": null, "peer_count": null, "unit": "pct", "formula_id": "nnpa_pct", "reason": "not available for this company"},
+    {"key": "cet1_pct", "name": "CET1 capital %", "weight": 1.0, "percentile": null, "higher_is_better": true, "absolute": false, "value": null, "peer_group": null, "peer_count": null, "unit": "pct", "formula_id": "cet1_pct", "reason": "not available for this company"},
+    {"key": "roa", "name": "ROA", "weight": 1.0, "percentile": 78.78787878787878, "higher_is_better": true, "absolute": false, "value": 1.6549030190741676, "peer_group": "Banks - Regional (lenders)", "peer_count": 34, "unit": "pct", "formula_id": "roa", "reason": null}
+   ],
+   "reason": "only 1 of 3 inputs are available"
+  },
+  {
+   "key": "entry",
+   "title": "Entry point",
+   "what": "Where the price sits against its own valuation history and its recent trend.",
+   "score": 7.991266383082622,
+   "light": "green",
+   "inputs": [
+    {"key": "pe_vs_own", "name": "Valuation zone (P/E vs own median)", "weight": 1.0, "percentile": 69.69696969696969, "higher_is_better": false, "absolute": false, "value": 0.8625229086642369, "peer_group": "Banks - Regional (lenders)", "peer_count": 34, "unit": "x", "formula_id": "pe_vs_own", "reason": null},
+    {"key": "above_dma_50", "name": "Price vs 50-day average", "weight": 1.0, "percentile": 90.9090909090909, "higher_is_better": true, "absolute": false, "value": 12.774153968296908, "peer_group": "Banks - Regional (lenders)", "peer_count": 34, "unit": "pct", "formula_id": null, "reason": null},
+    {"key": "above_dma_200", "name": "Price vs 200-day average", "weight": 1.0, "percentile": 75.75757575757575, "higher_is_better": true, "absolute": false, "value": 13.10393055547927, "peer_group": "Banks - Regional (lenders)", "peer_count": 34, "unit": "pct", "formula_id": null, "reason": null},
+    {"key": "rsi_fit", "name": "RSI closeness to 60", "weight": 1.0, "percentile": 83.28701895966852, "higher_is_better": true, "absolute": true, "value": 83.28701895966852, "peer_group": "absolute scale", "peer_count": null, "unit": "score", "formula_id": null, "reason": null}
+   ],
+   "reason": null
+  }
+ ],
+ "composite": {"score": 43.59162480602169, "groups": [{"key": "durability", "title": "Durability", "score": 34.5959595959596, "weight": 40.0, "from": ["profitability", "health", "growth"]}, {"key": "valuation", "title": "Valuation", "score": 32.32323232323232, "weight": 30.0, "from": ["valuation"]}, {"key": "momentum", "title": "Momentum", "score": 66.85423756889385, "weight": 30.0, "from": ["performance", "entry", "rs_rank"]}], "reason": null, "light": "amber"},
+ "weights": {"pillars": {"performance": {"return_1y": 1.0, "price_cagr_5y": 1.0, "sales_growth_3y": 1.0, "profit_growth_3y": 1.0}}, "composite": {"durability": 40.0, "valuation": 30.0, "momentum": 30.0}},
+ "default_weights": {"pillars": {"performance": {"return_1y": 1.0, "price_cagr_5y": 1.0, "sales_growth_3y": 1.0, "profit_growth_3y": 1.0}}, "composite": {"durability": 40.0, "valuation": 30.0, "momentum": 30.0}},
+ "rs_rank": 75.0,
+ "models": {
+  "piotroski": {
+   "id": "piotroski",
+   "score": null,
+   "max": 9,
+   "passed": null,
+   "evaluated": 0,
+   "components": [],
+   "reason": "not meaningful for banks, NBFCs and insurers",
+   "period": "FY to Mar 2026",
+   "basis": "C",
+   "source": "nse_xbrl, yahoo",
+   "name": "Piotroski F-score",
+   "meaning": "Nine pass/fail tests of profitability, balance-sheet strength and efficiency; 8 or 9 is strong.",
+   "formula": "One point each for: profit > 0; operating cash flow > 0; ROA up; cash flow > profit; borrowings/assets not up; current ratio up; no new shares; margin up; asset turnover up",
+   "notes": "ROA and turnover use opening assets. Gross margin is used when material costs are reported, else operating margin. Shown only when all nine tests can be evaluated. Not for financial companies."
+  },
+  "altman_z": {
+   "id": "altman_z",
+   "score": null,
+   "zone": null,
+   "components": [],
+   "reason": "not meaningful for banks, NBFCs and insurers",
+   "period": "FY to Mar 2026",
+   "basis": "C",
+   "source": "nse_xbrl, yahoo",
+   "name": "Altman Z-score",
+   "meaning": "A bankruptcy-risk gauge: above 2.99 safe, 1.81 to 2.99 grey, below 1.81 distress.",
+   "formula": "1.2 x working capital/assets + 1.4 x reserves/assets + 3.3 x EBIT/assets + 0.6 x market cap/total liabilities + 1.0 x sales/assets",
+   "notes": "The original 1968 model for listed manufacturers; reserves stand in for retained earnings. Not for financial companies."
+  },
+  "beneish_m": {
+   "id": "beneish_m",
+   "score": null,
+   "flag": null,
+   "components": [],
+   "reason": "not meaningful for banks, NBFCs and insurers",
+   "period": "FY to Mar 2026",
+   "basis": "C",
+   "source": "nse_xbrl, yahoo",
+   "name": "Beneish M-score",
+   "meaning": "A screen for possible earnings manipulation; above -1.78 deserves a closer look.",
+   "formula": "-4.84 + 0.920 DSRI + 0.528 GMI + 0.404 AQI + 0.892 SGI + 0.115 DEPI - 0.172 SGAI + 4.679 TATA - 0.327 LVGI",
+   "notes": "SGAI uses employee plus other expenses (selling and admin costs are not reported separately); LVGI uses total liabilities / assets. Not for financial companies."
+  }
+ },
+ "flags": [
+  {"id": "pledge_level", "title": "Promoter shares pledged", "triggered": false, "severity": "medium", "why": "0.0% of the promoters' shares are pledged or encumbered (below the 10% line).", "numbers": {"pledged_pct_of_promoter_holding": 0.0}, "period": "as of 2026-09-30", "group": "ownership"},
+  {"id": "pledge_rising", "title": "Promoter pledge rising", "triggered": null, "severity": "medium", "why": "only one pledge disclosure is loaded, so there is no trend yet", "numbers": {}, "period": null, "group": "ownership"},
+  {"id": "promoter_selling", "title": "Promoter holding falling", "triggered": false, "severity": "medium", "why": "Promoter holding moved from 0.00% to 0.00% over four quarters.", "numbers": {"year_ago_pct": 0.0, "latest_pct": 0.0, "change_points": -0.0}, "period": "2025-09-30 to 2026-09-30", "group": "ownership"},
+  {"id": "surveillance", "title": "On an exchange surveillance list (ASM/GSM)", "triggered": null, "severity": "medium", "why": "surveillance lists are loaded in Phase 4", "numbers": {}, "period": null, "group": "market"},
+  {"id": "interest_cover", "title": "Low interest coverage", "triggered": null, "severity": "medium", "why": "not applied to banks and NBFCs: borrowing and lending are their business", "numbers": {}, "period": null, "group": "statements"},
+  {"id": "debt_rising", "title": "Debt rising", "triggered": null, "severity": "medium", "why": "not applied to banks and NBFCs: borrowing and lending are their business", "numbers": {}, "period": null, "group": "statements"},
+  {"id": "cash_vs_profit", "title": "Profit not backed by operating cash", "triggered": null, "severity": "medium", "why": "not applied to banks and NBFCs: borrowing and lending are their business", "numbers": {}, "period": null, "group": "statements"},
+  {"id": "working_capital", "title": "Receivables or inventory outgrowing sales", "triggered": null, "severity": "medium", "why": "not applied to banks and NBFCs: borrowing and lending are their business", "numbers": {}, "period": null, "group": "statements"},
+  {"id": "asset_quality", "title": "Bad loans high or rising", "triggered": false, "severity": "medium", "why": "Gross NPA 1.15%, net NPA 0.38%; gross NPA was 1.33% a year earlier.", "numbers": {"gross_npa_pct": 1.15, "net_npa_pct": 0.38, "gross_npa_pct_year_ago": 1.33}, "period": "FY to Mar 2026", "group": "statements"},
+  {"id": "returns_falling", "title": "Falling ROCE or margins", "triggered": null, "severity": "medium", "why": "not applied to banks and NBFCs (see ROA and asset quality)", "numbers": {}, "period": null, "group": "statements"},
+  {"id": "dilution", "title": "Frequent equity dilution", "triggered": true, "severity": "medium", "why": "The share count (restated for splits and bonuses) changed +37.9% over 3 year(s); it rose by more than 2% in 1 of them.", "numbers": {"shares_start": 11159400000.0, "shares_latest": 15393400000.0, "change_pct": 37.941107944871575, "years_with_increase": 1.0}, "period": "FY to Mar 2023 to FY to Mar 2026", "group": "statements"},
+  {"id": "exceptional", "title": "Large exceptional items", "triggered": true, "severity": "medium", "why": "Exceptional items of -3,193 crore are 3% of profit before tax; reported in 3 of the last 5 years.", "numbers": {"exceptional_items": -3193.49, "pbt": 98947.96, "share_of_pbt_pct": 3.22744400187735, "years_with_exceptionals": 3.0}, "period": "FY to Mar 2026", "group": "statements"},
+  {"id": "models", "title": "Accounting-quality models", "triggered": null, "severity": "medium", "why": "Altman Z and Beneish M are not meaningful for financial companies", "numbers": {}, "period": null, "group": "statements"},
+  {"id": "auditor", "title": "Auditor resignation or change", "triggered": false, "severity": "low", "why": "No auditor announcements in the last two years.", "numbers": {"announcements": 0.0, "resignations": 0.0}, "period": null, "group": "events"},
+  {"id": "rating", "title": "Credit rating downgrade", "triggered": false, "severity": "high", "why": "No downgrade among 0 rating disclosure(s) in the last two years.", "numbers": {"disclosures": 0.0, "downgrades": 0.0}, "period": null, "group": "events"},
+  {"id": "related_party", "title": "Large related-party transactions", "triggered": null, "severity": "medium", "why": "needs annual-report data (document search arrives in Phase 6)", "numbers": {}, "period": null, "group": "events"},
+  {"id": "contingent", "title": "Contingent liabilities", "triggered": null, "severity": "medium", "why": "needs annual-report data (document search arrives in Phase 6)", "numbers": {}, "period": null, "group": "events"}
+ ],
+ "forensics": {
+  "score": 80.0,
+  "evaluated": 7,
+  "total": 17,
+  "fired": 2,
+  "reason": null,
+  "trend": [
+   {"period_end": "2022-03-31", "label": "Mar 2022", "score": null, "fired": 1, "evaluated": 3},
+   {"period_end": "2023-03-31", "label": "Mar 2023", "score": null, "fired": 0, "evaluated": 3},
+   {"period_end": "2024-03-31", "label": "Mar 2024", "score": null, "fired": 1, "evaluated": 3},
+   {"period_end": "2025-03-31", "label": "Mar 2025", "score": null, "fired": 1, "evaluated": 3},
+   {"period_end": "2026-03-31", "label": "Mar 2026", "score": null, "fired": 2, "evaluated": 3}
+  ],
+  "trend_note": "The yearly trend uses the statement-based checks only; ownership and event checks have no history here."
+ },
+ "basis": "C",
+ "source": "nse_xbrl, yahoo",
+ "status": "reported",
+ "notes": ["Scores are Market Lens's own transparent model: each pillar is the weighted average of percentile ranks among peers (same industry and type of business; the sector or the whole market when fewer than five peers have a figure).", "Scores are rebuilt with each end-of-day update. Change the weights in Settings."]
+}

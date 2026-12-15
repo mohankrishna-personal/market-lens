@@ -1,0 +1,139 @@
+{
+ "available": true,
+ "industry": "Tobacco",
+ "sector": "Consumer Defensive",
+ "industry_count": 2,
+ "columns": [
+  {
+   "key": "price",
+   "name": "Current Price",
+   "unit": "INR",
+   "description": "Latest closing price.",
+   "formula_id": null,
+   "higher_is_better": null
+  },
+  {
+   "key": "market_cap",
+   "name": "Market Cap",
+   "unit": "INR_CR",
+   "description": "Market value of the company in Rs crore.",
+   "formula_id": "market_cap",
+   "higher_is_better": null
+  },
+  {
+   "key": "pe",
+   "name": "P/E",
+   "unit": "x",
+   "description": "Price to earnings.",
+   "formula_id": "pe",
+   "higher_is_better": false
+  },
+  {
+   "key": "pb",
+   "name": "P/B",
+   "unit": "x",
+   "description": "Price to book value.",
+   "formula_id": "pb",
+   "higher_is_better": false
+  },
+  {
+   "key": "roce",
+   "name": "ROCE",
+   "unit": "pct",
+   "description": "Return on capital employed.",
+   "formula_id": "roce",
+   "higher_is_better": true
+  },
+  {
+   "key": "roe",
+   "name": "ROE",
+   "unit": "pct",
+   "description": "Return on equity.",
+   "formula_id": "roe",
+   "higher_is_better": true
+  },
+  {
+   "key": "sales_growth",
+   "name": "Sales growth",
+   "unit": "pct",
+   "description": "Sales growth over a year (TTM vs prior TTM, else latest year vs the year before).",
+   "formula_id": "growth_yoy",
+   "higher_is_better": true
+  },
+  {
+   "key": "profit_growth",
+   "name": "Profit growth",
+   "unit": "pct",
+   "description": "Net profit growth over a year.",
+   "formula_id": "growth_yoy",
+   "higher_is_better": true
+  },
+  {
+   "key": "opm",
+   "name": "OPM",
+   "unit": "pct",
+   "description": "Operating profit margin.",
+   "formula_id": "opm",
+   "higher_is_better": true
+  },
+  {
+   "key": "debt_to_equity",
+   "name": "Debt to equity",
+   "unit": "x",
+   "description": "Borrowings for each rupee of shareholders' funds.",
+   "formula_id": "debt_to_equity",
+   "higher_is_better": false
+  }
+ ],
+ "rows": [
+  {
+   "isin": "INE154A01025",
+   "symbol": "ITC",
+   "name": "ITC Limited",
+   "basis": "C",
+   "fund_status": "reported",
+   "price": 300.6,
+   "market_cap": 376667.34348492004,
+   "pe": 19.948815147633503,
+   "pb": 5.275325909304707,
+   "roce": 35.35544060536201,
+   "roe": 26.444306943866337,
+   "sales_growth": 4.768655968682962,
+   "profit_growth": -40.45618236934056,
+   "opm": 32.12818279451242,
+   "debt_to_equity": 0.006881907046496919,
+   "is_self": true
+  },
+  {
+   "isin": "INE260B01028",
+   "symbol": "GODFRYPHLP",
+   "name": "Godfrey Phillips India Limited",
+   "basis": "C",
+   "fund_status": "reported",
+   "price": 1713.9,
+   "market_cap": 26733.7138464,
+   "pe": 21.335084152461217,
+   "pb": 4.383840886288503,
+   "roce": 25.55130411694143,
+   "roe": 20.54756782284725,
+   "sales_growth": 13.877844423012803,
+   "profit_growth": 42.352359542176984,
+   "opm": 21.68209674890236,
+   "debt_to_equity": 0.03647281838694443,
+   "is_self": false
+  }
+ ],
+ "median": {
+  "price": 1007.25,
+  "market_cap": 201700.52866566,
+  "pe": 20.64194965004736,
+  "pb": 4.829583397796605,
+  "roce": 30.45337236115172,
+  "roe": 23.495937383356793,
+  "sales_growth": 9.323250195847884,
+  "profit_growth": 0.948088586418212,
+  "opm": 26.90513977170739,
+  "debt_to_equity": 0.021677362716720674
+ },
+ "note": "Peers share the industry 'Tobacco'; 2 companies in it. The median row covers all of them."
+}

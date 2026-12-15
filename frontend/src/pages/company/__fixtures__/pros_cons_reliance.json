@@ -1,0 +1,22 @@
+{
+ "available": true,
+ "pros": [
+  {
+   "rule": "Operating cash flow at least 90% of profit",
+   "text": "Profit is backed by cash: cash from operations is 2.34 times net profit.",
+   "numbers": {"cfo_to_pat": 2.3397028376568016},
+   "period": "TTM to Sep 2026"
+  }
+ ],
+ "cons": [
+  {
+   "rule": "Red flag: Receivables or inventory outgrowing sales",
+   "text": "Receivables grew 39% while sales grew 10%.",
+   "numbers": {"sales_growth_pct": 9.747524833288441, "receivables_growth_pct": 38.864224496094586, "inventory_growth_pct": 14.294614615711138},
+   "period": "FY to Mar 2026"
+  }
+ ],
+ "basis": "C",
+ "source": "nse_results, nse_xbrl, yahoo",
+ "note": "Each point comes from a fixed rule (shown on hover) applied to the figures quoted. They describe the numbers; they are not advice."
+}

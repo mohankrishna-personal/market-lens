@@ -1,0 +1,105 @@
+{
+ "method": "fcff",
+ "rows": [
+  {
+   "year": 1,
+   "growth": 0.064,
+   "revenue": 1290448.992,
+   "ebitda": 242217.27579840002,
+   "depreciation": 70329.47006400001,
+   "ebit": 171887.8057344,
+   "tax": 42387.53289410304,
+   "capex": 116140.40928,
+   "working_capital": 0.0,
+   "cash_flow": 83689.33362429695,
+   "discount_factor": 0.8928571428571428,
+   "present_value": 74722.619307408
+  },
+  {
+   "year": 2,
+   "growth": 0.064,
+   "revenue": 1373037.7274880002,
+   "ebitda": 257719.18144949764,
+   "depreciation": 74830.556148096,
+   "ebit": 182888.62530140165,
+   "tax": 45100.33499932565,
+   "capex": 123573.39547392001,
+   "working_capital": 0.0,
+   "cash_flow": 89045.450976252,
+   "discount_factor": 0.7971938775510203,
+   "present_value": 70986.48834203761
+  },
+  {
+   "year": 10,
+   "growth": 0.057,
+   "revenue": 2182138.3962934325,
+   "ebitda": 409587.3769842773,
+   "depreciation": 118926.54259799207,
+   "ebit": 290660.8343862852,
+   "tax": 71676.96175965793,
+   "capex": 196392.4556664089,
+   "working_capital": 0.0,
+   "cash_flow": 141517.95955821042,
+   "discount_factor": 0.32197323659069593,
+   "present_value": 45564.99547466822
+  }
+ ],
+ "pv_cash_flows": 594724.0388681601,
+ "terminal_value": 2122769.393373157,
+ "pv_terminal": 683474.9321200235,
+ "terminal_share": 0.5347171666017104,
+ "enterprise_value": 1278198.9709881837,
+ "equity_value": 886725.9709881837,
+ "value_per_share": 655.2547080812142,
+ "inputs": {
+  "base_revenue": 1212828.0,
+  "stages": [[5, 0.064], [5, 0.057]],
+  "ebitda_margin": 0.1877,
+  "tax_rate": 0.2466,
+  "depreciation_pct": 0.0545,
+  "capex_pct": 0.09,
+  "wc_pct": 0.0,
+  "discount_rate": 0.12,
+  "terminal_growth": 0.05,
+  "net_debt": 203229.0,
+  "minority_interest": 188244.0,
+  "shares": 13532538722.0,
+  "debt_funding": 0.0,
+  "interest": 30016.0
+ },
+ "price": 1283.7,
+ "margin_of_safety": -95.90855039547378,
+ "sensitivity": {
+  "discount_rates": [0.09999999999999999, 0.11, 0.12, 0.13, 0.13999999999999999],
+  "terminal_growths": [0.04, 0.045000000000000005, 0.05, 0.055, 0.060000000000000005],
+  "values": [
+   [891.5464951325562, 958.7441594219218, 1039.3813565691607, 1137.9379308602304, 1261.1336487240674],
+   [717.8944126893138, 762.8189981452051, 815.2310145104123, 877.1724883965655, 951.5022570599498],
+   [587.9133223874968, 619.3393023778983, 655.2547080812142, 696.695560815809, 745.0432223395038],
+   [487.029197373182, 509.78199780399024, 535.3788982886496, 564.3887188379301, 597.5427994656793],
+   [406.49894353234896, 423.4241905879574, 442.23002064974474, 463.24830130703634, 486.8938670464894]
+  ]
+ },
+ "scenarios": {
+  "bear": {
+   "value_per_share": 224.3848490702077,
+   "equity_value": 303649.66586727113,
+   "assumptions": {"growth_shift": -0.03, "margin_shift": -0.02, "discount_rate": 0.13}
+  },
+  "base": {
+   "value_per_share": 655.2547080812142,
+   "equity_value": 886725.9709881837,
+   "assumptions": {"growth_shift": 0.0, "margin_shift": 0.0, "discount_rate": 0.12}
+  },
+  "bull": {
+   "value_per_share": 1416.4207324019023,
+   "equity_value": 1916776.8407872343,
+   "assumptions": {"growth_shift": 0.03, "margin_shift": 0.02, "discount_rate": 0.11}
+  }
+ },
+ "data_as_of": "2026-12-14",
+ "basis": "C",
+ "source": "nse_results, nse_xbrl, yahoo",
+ "disclaimer": "An estimate from the assumptions shown, not a target price. For education and research only.",
+ "reverse": {"implied_growth": 0.19122543008640125, "years": 5, "reason": null}
+}

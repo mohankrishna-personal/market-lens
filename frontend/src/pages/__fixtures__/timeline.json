@@ -1,0 +1,115 @@
+{
+ "scope": "All companies",
+ "days": 30,
+ "items": [
+  {
+   "id": "nse:106886667",
+   "isin": "INE040A01034",
+   "symbol": "HDFCBANK",
+   "company": "HDFC Bank Limited",
+   "subject": "Change in Management",
+   "text": "HDFC Bank Limited has informed the Exchange about change in Management",
+   "category": "management",
+   "category_label": "Management change",
+   "at": "2026-12-14T20:06:30+05:30",
+   "link": "https://nsearchives.nseindia.in/corporate/HDFCBANK3_14122026200527_SE_Intimation-_N_Srinivasan.pdf"
+  },
+  {
+   "id": "nse:106886652",
+   "isin": "INE040A01034",
+   "symbol": "HDFCBANK",
+   "company": "HDFC Bank Limited",
+   "subject": "General Updates",
+   "text": "HDFC Bank Limited has informed the Exchange about  Grant Of Stock Options And Restricted Stock Units Under ESOP/RSU Scheme",
+   "category": "other",
+   "category_label": "Other",
+   "at": "2026-12-14T19:52:08+05:30",
+   "link": "https://nsearchives.nseindia.in/corporate/HDFCBANK3_14122026194937_SE_Intimation-ESOP_grant.pdf"
+  },
+  {
+   "id": "nse:106886511",
+   "isin": "INE467B01029",
+   "symbol": "TCS",
+   "company": "Tata Consultancy Services Limited",
+   "subject": "Updates",
+   "text": "TCS: Tata Consultancy Services Limited has informed the Exchange regarding 'Enterprise Cyber Resilience   TCS PoV'.",
+   "category": "other",
+   "category_label": "Other",
+   "at": "2026-12-14T18:13:50+05:30",
+   "link": "https://nsearchives.nseindia.in/corporate/TCS_CORPCS_14122026181337_SEInt14122026.pdf"
+  },
+  {
+   "id": "nse:106886046",
+   "isin": "INE467B01029",
+   "symbol": "TCS",
+   "company": "Tata Consultancy Services Limited",
+   "subject": "Updates",
+   "text": "Tata Consultancy Services Limited has informed the Exchange regarding 'Press Release - TCS launches 10th Gemini Experience Center globally and first in UK&I and Europe to help accelerate agentic AI transformation'.",
+   "category": "other",
+   "category_label": "Other",
+   "at": "2026-12-14T11:30:18+05:30",
+   "link": "https://nsearchives.nseindia.in/corporate/TCS_CORPCS_14122026112426_PR_14Dec26_Signed.pdf"
+  },
+  {
+   "id": "nse:106885285",
+   "isin": "INE542Z01036",
+   "symbol": "KAPSTON",
+   "company": "Kapston Services Limited",
+   "subject": "General Updates",
+   "text": "Kapston Services Limited has informed the Exchange about Disclosure under Regulation 29(2) of SEBI (Substantial Acquisition of Shares & Takeovers) Regulations, 2011 Disposal of shares",
+   "category": "other",
+   "category_label": "Other",
+   "at": "2026-12-11T19:43:18+05:30",
+   "link": "https://nsearchives.nseindia.in/corporate/KAPSTON_11122026194305_KSL_REG_29_2_.pdf"
+  },
+  {
+   "id": "nse:106885283",
+   "isin": "INE542Z01036",
+   "symbol": "KAPSTON",
+   "company": "Kapston Services Limited",
+   "subject": "General Updates",
+   "text": "Kapston Services Limited has informed the Exchange about Disclosure under Regulation 7 (2) read with Regulation 6(2) of SEBI (Prohibition of Insider Trading) Regulations, 2015 Continual Disclosures",
+   "category": "other",
+   "category_label": "Other",
+   "at": "2026-12-11T19:41:15+05:30",
+   "link": "https://nsearchives.nseindia.in/corporate/KAPSTON_11122026194053_KSL_REG_7__2_.pdf"
+  },
+  {
+   "id": "nse:106884613",
+   "isin": "INE002A01018",
+   "symbol": "RELIANCE",
+   "company": "Reliance Industries Limited",
+   "subject": "Press Release",
+   "text": "Reliance Industries Limited has informed the Exchange regarding a press release dated December 11, 2026, titled  Gas Migration Dispute Settlement Agreement with RIL restores Govt. with principal and interest at current exchange rate .",
+   "category": "presentation",
+   "category_label": "Presentation / press release",
+   "at": "2026-12-11T12:09:25+05:30",
+   "link": "https://nsearchives.nseindia.in/corporate/kavinavora_11122026120916_SE_11122026MR_signed.pdf"
+  },
+  {
+   "id": "nse:106884602",
+   "isin": "INE002A01018",
+   "symbol": "RELIANCE",
+   "company": "Reliance Industries Limited",
+   "subject": "General Updates",
+   "text": "Update to disclosure dated March 4, 2025 on the KG D6   Gas Migration Claims against RelianceIndustries Limited (RIL) by Government of India (GoI)",
+   "category": "other",
+   "category_label": "Other",
+   "at": "2026-12-11T11:57:20+05:30",
+   "link": "https://nsearchives.nseindia.in/corporate/kavinavora_11122026115709_SE_11122026Reg30_signed.pdf"
+  }
+ ],
+ "categories": [
+  {"key": "other", "label": "Other", "count": 39},
+  {"key": "capital", "label": "Capital and fund raising", "count": 6},
+  {"key": "management", "label": "Management change", "count": 5},
+  {"key": "concall", "label": "Analyst / concall", "count": 3},
+  {"key": "presentation", "label": "Presentation / press release", "count": 2},
+  {"key": "results", "label": "Results", "count": 1},
+  {"key": "corporate_action", "label": "Corporate action", "count": 1}
+ ],
+ "latest": "2026-12-14T20:06:30+05:30",
+ "source": "NSE corporate announcements",
+ "times": "Exchange broadcast time, IST.",
+ "note": null
+}

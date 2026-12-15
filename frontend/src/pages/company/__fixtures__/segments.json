@@ -1,0 +1,131 @@
+{
+  "available": true,
+  "isin": "INE002A01018",
+  "basis": "C",
+  "bases_available": ["C", "S"],
+  "annual": [
+    {
+      "dimension": "segment_revenue",
+      "title": "Segment revenue",
+      "periods": [
+        {"period_end": "2019-03-31", "label": "Mar 2019", "fiscal": "FY19"},
+        {"period_end": "2020-03-31", "label": "Mar 2020", "fiscal": "FY20"},
+        {"period_end": "2021-03-31", "label": "Mar 2021", "fiscal": "FY21"},
+        {"period_end": "2023-03-31", "label": "Mar 2023", "fiscal": "FY23"},
+        {"period_end": "2024-03-31", "label": "Mar 2024", "fiscal": "FY24"},
+        {"period_end": "2025-03-31", "label": "Mar 2025", "fiscal": "FY25"},
+        {"period_end": "2026-03-31", "label": "Mar 2026", "fiscal": "FY26"}
+      ],
+      "rows": [
+        {"name": "Oil to Chemicals (O2C)", "values": [null, null, 320008.0, 594649.0, 564749.0, 626921.0, 662401.0], "mix": [null, null, 51.87263640946587, 54.969088213217375, 50.90167554461959, 52.547623617726956, 50.40976900884529], "growth": [null, null, null, null, -5.028176285506239, 11.008784433438572, 5.659405252017399]},
+        {"name": "Retail", "values": [null, null, 153818.0, 260427.0, 306848.0, 330943.0, 371085.0], "mix": [null, null, 24.933580370588302, 24.073755671166623, 27.656671083110258, 27.739170011726216, 28.2401583521875], "growth": [null, null, null, null, 17.824956705717916, 7.852422046094483, 12.129581226978663]},
+        {"name": "Digital Services", "values": [46506.0, 68462.0, 90287.0, 119785.0, 132938.0, 154119.0, 176164.0], "mix": [6.037536950801072, 8.44033439810437, 14.635336377532578, 11.072871949032526, 11.981901594426269, 12.918034655627203, 13.406360418650065], "growth": [null, 47.2111125446179, 31.878998568548976, null, 10.98050674124473, 15.93299131926161, 14.303882065157444]},
+        {"name": "Others", "values": [22151.0, 42463.0, 48252.0, 89521.0, 80516.0, 55859.0, 80522.0], "mix": [2.8757038015996756, 5.235048925633284, 7.821549623851738, 8.27528129356214, 7.257028003857628, 4.682021670453869, 6.127852192448743], "growth": [null, 91.69789174303644, 13.633045239384876, null, -10.059092280023682, -30.6237269611009, 44.15224046259332]},
+        {"name": "Oil and Gas", "values": [5005.0, 3211.0, 2140.0, 16508.0, 24439.0, 25211.0, 23861.0], "mix": [0.6497628787416541, 0.39586798154177694, 0.34688958374870926, 1.5259921537306755, 2.202723773986246, 2.113150044465753, 1.815860027868402], "growth": [null, -35.84415584415584, -33.354095297415135, null, 48.043372910104196, 3.15888538810917, -5.354805442068939]},
+        {"name": "Petrochemicals", "values": [172065.0, 145264.0, null, null, null, null, null], "mix": [22.337951994142397, 17.908865297628367, null, null, null, null, null], "growth": [null, -15.576090430941795, null, null, null, null, null]},
+        {"name": "Refining", "values": [393988.0, 387522.0, null, null, null, null, null], "mix": [51.14860680712623, 47.775631249776545, null, null, null, null, null], "growth": [null, -1.641166736042722, null, null, null, null, null]},
+        {"name": "Organized Retail", "values": [130566.0, null, null, null, null, null, null], "mix": [16.95043756758897, null, null, null, null, null, null], "growth": [null, null, null, null, null, null, null]},
+        {"name": "Organised Retail", "values": [null, 162936.0, null, null, null, null, null], "mix": [null, 20.08755697305854, null, null, null, null, null], "growth": [null, null, null, null, null, null, null]},
+        {"name": "Financial Services", "values": [null, 1271.0, 2406.0, 898.0, null, null, null], "mix": [null, 0.15669517425711568, 0.3900076348128012, 0.08301071929065584, null, null, null], "growth": [null, null, 89.29976396538159, null, null, null, null]}
+      ],
+      "totals": [770281.0, 811129.0, 616911.0, 1081788.0, 1109490.0, 1193053.0, 1314033.0]
+    },
+    {
+      "dimension": "segment_result",
+      "title": "Segment result (profit before tax and finance costs)",
+      "periods": [
+        {"period_end": "2019-03-31", "label": "Mar 2019", "fiscal": "FY19"},
+        {"period_end": "2020-03-31", "label": "Mar 2020", "fiscal": "FY20"},
+        {"period_end": "2021-03-31", "label": "Mar 2021", "fiscal": "FY21"},
+        {"period_end": "2023-03-31", "label": "Mar 2023", "fiscal": "FY23"},
+        {"period_end": "2024-03-31", "label": "Mar 2024", "fiscal": "FY24"},
+        {"period_end": "2025-03-31", "label": "Mar 2025", "fiscal": "FY25"},
+        {"period_end": "2026-03-31", "label": "Mar 2026", "fiscal": "FY26"}
+      ],
+      "rows": [
+        {"name": "Oil to Chemicals (O2C)", "values": [null, null, 29773.0, 53883.0, 53617.0, 47257.0, 50758.0], "mix": [null, null, 47.66730707652898, 48.97118967554304, 44.5113193919822, 38.60424461254432, 37.13148692738738], "growth": [null, null, null, null, -0.49366219401295397, -11.861909469011694, 7.408426264891974]},
+        {"name": "Digital Services", "values": [8784.0, 14363.0, 21181.0, 29681.0, 33124.0, 39717.0, 48211.0], "mix": [13.2644740418592, 20.14615535669201, 33.911303234069806, 26.975370353539947, 27.49860946229775, 32.444818403123826, 35.26825557067404], "growth": [null, 63.5132058287796, 47.469191673048805, null, 11.600013476634883, 19.903997101799302, 21.38630813001989]},
+        {"name": "Retail", "values": [null, null, 7991.0, 13994.0, 17498.0, 19070.0, 20817.0], "mix": [null, null, 12.793788024335576, 12.718349541034263, 14.526345500884133, 15.57828352966164, 15.228459816529869], "growth": [null, null, null, null, 25.039302558239246, 8.983883872442565, 9.160985841636078]},
+        {"name": "Oil and Gas", "values": [-1379.0, -1407.0, -1477.0, 10933.0, 14831.0, 15840.0, 13464.0], "mix": [-2.082389538219927, -1.9735181081156898, -2.3647134165866155, 9.936380987003544, 12.312277410196169, 12.93969643994968, 9.849449150682526], "growth": [null, null, null, null, 35.65352602213483, 6.803317375766975, -15.0]},
+        {"name": "Others", "values": [1230.0, 2721.0, 3635.0, 1045.0, 1387.0, 530.0, 3448.0], "mix": [1.8573887831838363, 3.8165904564198954, 5.819724623759206, 0.9497409797328003, 1.151448234639747, 0.4329570147205385, 2.5223485347261847], "growth": [null, 121.21951219512195, 33.590591694230056, null, 32.72727272727273, -61.788031723143476, 550.5660377358491]},
+        {"name": "Organized Retail", "values": [5546.0, null, null, null, null, null, null], "mix": [8.374860318323215, null, null, null, null, null, null], "growth": [null, null, null, null, null, null, null]},
+        {"name": "Petrochemicals", "values": [32173.0, 25547.0, null, null, null, null, null], "mix": [48.58355229379964, 35.83330995595702, null, null, null, null, null], "growth": [null, -20.594908774438196, null, null, null, null, null]},
+        {"name": "Refining", "values": [19868.0, 21334.0, null, null, null, null, null], "mix": [30.00211410105403, 29.9239767722389, null, null, null, null, null], "growth": [null, 7.378699416146567, null, null, null, null, null]},
+        {"name": "Organised Retail", "values": [null, 8263.0, null, null, null, null, null], "mix": [null, 11.590035627121496, null, null, null, null, null], "growth": [null, null, null, null, null, null, null]},
+        {"name": "Financial Services", "values": [null, 473.0, 1357.0, 494.0, null, null, null], "mix": [null, 0.6634499396863691, 2.1725904578930515, 0.44896846314641464, null, null, null], "growth": [null, null, 186.89217758985203, null, null, null, null]}
+      ],
+      "totals": [66222.0, 71294.0, 62460.0, 110030.0, 120457.0, 122414.0, 136698.0]
+    }
+  ],
+  "quarterly": [
+    {
+      "dimension": "segment_revenue",
+      "title": "Segment revenue",
+      "periods": [
+        {"period_end": "2025-09-30", "label": "Sep 2025", "fiscal": "Q2 FY26"},
+        {"period_end": "2025-12-31", "label": "Dec 2025", "fiscal": "Q3 FY26"},
+        {"period_end": "2026-03-31", "label": "Mar 2026", "fiscal": "Q4 FY26"},
+        {"period_end": "2026-06-30", "label": "Jun 2026", "fiscal": "Q1 FY27"},
+        {"period_end": "2026-09-30", "label": "Sep 2026", "fiscal": "Q2 FY27"}
+      ],
+      "rows": [
+        {"name": "Oil to Chemicals (O2C)", "values": [160558.0, 162095.0, 184944.0, 201803.0, 231601.0], "mix": [50.651608120258054, 49.364875853100706, 50.92224709448799, 53.583509906694914, 57.44913070116907], "growth": [3.19964005656254, 8.3558942478024, 12.350786389896303, 30.360326606547634, 44.24756162881949]},
+        {"name": "Retail", "values": [90544.0, 97912.0, 98457.0, 90409.0, 91717.0], "mix": [28.564127640109156, 29.818401089045288, 27.10902587908775, 24.005745936157442, 22.75060090638263], "growth": [18.629544710121195, 8.368474062268264, 11.07889481819105, 7.409827496079456, 1.2955027389998233]},
+        {"name": "Digital Services", "values": [43617.0, 44653.0, 45945.0, 46900.0, 48486.0], "mix": [13.75995709576163, 13.598752592421146, 12.650438201597517, 12.453068659157653, 12.027057530739865], "growth": [14.61568782026015, 12.382654216897793, 12.442182031766231, 11.802426756299315, 11.16307861613591]},
+        {"name": "Others", "values": [16208.0, 17868.0, 27976.0, 31204.0, 25317.0], "mix": [5.113175702320299, 5.44157192845679, 7.702876463769552, 8.285406278045956, 6.279936796306999], "growth": [39.447646906994756, 46.02811376266754, 40.441767068273094, 68.94423389279913, 56.200641658440276]},
+        {"name": "Oil and Gas", "values": [6058.0, 5833.0, 5867.0, 6298.0, 6020.0], "mix": [1.9111314415508622, 1.7763985369760722, 1.6154123610571904, 1.6722692199440274, 1.4932740654014354], "growth": [-2.6358084217293474, -8.430141287284144, -8.89751552795031, 3.195149926265771, -0.6272697259821723]}
+      ],
+      "totals": [316985.0, 328361.0, 363189.0, 376614.0, 403141.0]
+    }
+  ],
+  "margin": {
+    "title": "Segment margin (result / revenue)",
+    "periods": [
+      {"period_end": "2019-03-31", "label": "Mar 2019", "fiscal": "FY19"},
+      {"period_end": "2020-03-31", "label": "Mar 2020", "fiscal": "FY20"},
+      {"period_end": "2021-03-31", "label": "Mar 2021", "fiscal": "FY21"},
+      {"period_end": "2023-03-31", "label": "Mar 2023", "fiscal": "FY23"},
+      {"period_end": "2024-03-31", "label": "Mar 2024", "fiscal": "FY24"},
+      {"period_end": "2025-03-31", "label": "Mar 2025", "fiscal": "FY25"},
+      {"period_end": "2026-03-31", "label": "Mar 2026", "fiscal": "FY26"}
+    ],
+    "rows": [
+      {"name": "Oil to Chemicals (O2C)", "values": [null, null, 9.303829904252394, 9.061311799061295, 9.493952180526216, 7.537951352722273, 7.662729977762715]},
+      {"name": "Retail", "values": [null, null, 5.195100703428728, 5.373482780203282, 5.702497653561372, 5.762321608252781, 5.609765956586766]},
+      {"name": "Digital Services", "values": [18.88788543413753, 20.979521486372, 23.459634277359974, 24.778561589514545, 24.916878544885584, 25.770346290853176, 27.36711246338639]},
+      {"name": "Others", "values": [5.552796713466661, 6.407931611049619, 7.533366492580619, 1.1673238681426703, 1.7226389785881067, 0.9488175584954976, 4.282059561362113]},
+      {"name": "Oil and Gas", "values": [-27.55244755244755, -43.818125194643414, -69.01869158878505, 66.22849527501818, 60.68578910757396, 62.82971718694221, 56.42680524705587]},
+      {"name": "Petrochemicals", "values": [18.6981663906082, 17.586600947240886, null, null, null, null, null]},
+      {"name": "Refining", "values": [5.042793181518219, 5.505235831772132, null, null, null, null, null]},
+      {"name": "Organized Retail", "values": [4.2476601871850255, null, null, null, null, null, null]},
+      {"name": "Organised Retail", "values": [null, 5.071316345068002, null, null, null, null, null]},
+      {"name": "Financial Services", "values": [null, 37.214791502753734, 56.40066500415628, 55.01113585746103, null, null, null]}
+    ]
+  },
+  "schedules": [
+    {
+      "dimension": "other_expenses",
+      "title": "Inside 'other expenses'",
+      "periods": [
+        {"period_end": "2019-03-31", "label": "Mar 2019", "fiscal": "FY19"},
+        {"period_end": "2020-03-31", "label": "Mar 2020", "fiscal": "FY20"},
+        {"period_end": "2021-03-31", "label": "Mar 2021", "fiscal": "FY21"},
+        {"period_end": "2023-03-31", "label": "Mar 2023", "fiscal": "FY23"},
+        {"period_end": "2024-03-31", "label": "Mar 2024", "fiscal": "FY24"},
+        {"period_end": "2025-03-31", "label": "Mar 2025", "fiscal": "FY25"},
+        {"period_end": "2026-03-31", "label": "Mar 2026", "fiscal": "FY26"}
+      ],
+      "rows": [
+        {"name": "Other Expenses", "values": [76242.0, 89211.0, 78669.0, 122386.0, 127809.0, 141001.0, 159289.0], "mix": [84.59396185382847, 85.68670579082344, 80.21637385159731, 90.08111171630037, 90.50539241026222, 90.12873616118227, 89.61658555796225], "growth": [null, 17.010309278350515, -11.816928405689882, null, 4.431062376415603, 10.321651839854782, 12.970120779285255]},
+        {"name": "Excise duty", "values": [null, 14902.0, 19402.0, 13476.0, 13408.0, 15443.0, 18456.0], "mix": [null, 14.313294209176568, 19.78362614840269, 9.918888283699637, 9.494607589737779, 9.871263838817725, 10.38341444203775], "growth": [null, null, 30.19728895450275, null, -0.5046007717423567, 15.177505966587113, 19.510457812601178]},
+        {"name": "Excise Duty and Service Tax", "values": [13885.0, null, null, null, null, null, null], "mix": [15.406038146171513, null, null, null, null, null, null], "growth": [null, null, null, null, null, null, null]}
+      ],
+      "totals": [90127.0, 104113.0, 98071.0, 135862.0, 141217.0, 156444.0, 177745.0]
+    }
+  ],
+  "kpis": {"periods": [], "rows": [], "status": "imported", "label": "My own KPI rows (typed in by me; not from a filing)"},
+  "unit": "Rs crore",
+  "source": "NSE results filings (XBRL)",
+  "status": "reported",
+  "notes": ["Segment names are the company's own; a renamed segment shows as a new row.", "Segment revenue includes sales between segments, so the rows can add up to more than reported sales.", "Operating KPIs such as volumes or store counts are not part of results filings; add your own rows below."]
+}

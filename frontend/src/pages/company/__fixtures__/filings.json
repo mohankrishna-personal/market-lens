@@ -1,0 +1,47 @@
+{
+  "isin": "INE002A01018",
+  "announcements": [
+    {"id": "nse:106884613", "subject": "Press Release", "text": "Reliance Industries Limited has informed the Exchange regarding a press release dated December 11, 2026, titled  Gas Migration Dispute Settlement Agreement with RIL restores Govt. with principal and interest at current exchange rate .", "category": "presentation", "category_label": "Presentation / press release", "at": "2026-12-11T12:09:25+05:30", "link": "https://nsearchives.nseindia.in/corporate/kavinavora_11122026120916_SE_11122026MR_signed.pdf", "source": "NSE corporate announcements"},
+    {"id": "nse:106884602", "subject": "General Updates", "text": "Update to disclosure dated March 4, 2025 on the KG D6   Gas Migration Claims against RelianceIndustries Limited (RIL) by Government of India (GoI)", "category": "other", "category_label": "Other", "at": "2026-12-11T11:57:20+05:30", "link": "https://nsearchives.nseindia.in/corporate/kavinavora_11122026115709_SE_11122026Reg30_signed.pdf", "source": "NSE corporate announcements"},
+    {"id": "nse:106875584", "subject": "Action(s) taken or orders passed", "text": "Reliance Industries Limited has informed the Exchange about Action(s) taken or orders passed", "category": "other", "category_label": "Other", "at": "2026-12-01T16:23:50+05:30", "link": "https://nsearchives.nseindia.in/corporate/Bparekh_01122026162251_RIL_SE_011226.pdf", "source": "NSE corporate announcements"},
+    {"id": "nse:106874756", "subject": "Updates", "text": "Change in the Corporate Office address of KFin Technologies Limited, Registrar and Transfer Agent (RTA) of the Company with effect from December 1, 2026.", "category": "other", "category_label": "Other", "at": "2026-11-30T22:53:10+05:30", "link": "https://nsearchives.nseindia.in/corporate/kavinavora_30112026225231_SE_30112026.pdf", "source": "NSE corporate announcements"},
+    {"id": "nse:106866520", "subject": "Updates", "text": "This is further to the disclosure dated November 13, 2026 made by the Company. We wish to inform you that the Company executives participated in the Institutional Investors' Meeting - Morgan Stanley 25th Annual Asia-Pacific Summit and no unpublished price sensitive information was shared/discussed in the said one-on-one meeting.", "category": "other", "category_label": "Other", "at": "2026-11-19T18:35:25+05:30", "link": "https://nsearchives.nseindia.in/corporate/kavinavora_19112026183441_SE_19112026.pdf", "source": "NSE corporate announcements"},
+    {"id": "nse:106837394", "subject": "Outcome of Board Meeting", "text": "In continuation of our letter dated October 27, 2026, we wish to inform you that the Board of Directors of the Company, at its meeting held today, has, inter alia:1. approved the unaudited Financial Results (Consolidated and Standalone) for the quarter and half year ended September 30, 2026; and2. passed an enabling resolution authorising the issuance of listed, secured / unsecured, redeemable non-convertible debentures up to Rs. 15,000 crore, in one or more tranches, on private placement basis.", "category": "results", "category_label": "Results", "at": "2026-10-30T19:40:11+05:30", "link": "https://nsearchives.nseindia.in/corporate/kavinavora_30102026193935_SE_30102026_Results.pdf", "source": "NSE corporate announcements"},
+    {"id": "nse:106747081", "subject": "News Verification", "text": "The Exchange has sought clarification from Reliance Industries Limited with respect to recent news item captioned SC slaps Rs 10 lakh fine on Reliance Industries for delaying NTPC gas supply suit.  The response from the Company is awaited.", "category": "surveillance", "category_label": "Clarification", "at": "2026-08-17T17:37:54+05:30", "link": null, "source": "NSE corporate announcements"},
+    {"id": "nse:106219243", "subject": "Action(s) initiated or orders passed", "text": "This is further to the Company s disclosure dated June 21, 2022 regarding order passed by theadjudicating officer of SEBI on June 20, 2022 finding the Company to have violated Principle no. 4 under Schedule A - Principles of Fair Disclosure for purposes of Code of Practices and Procedures for Fair Disclosure of UPSI read with Regulation 8(1) of the SEBI (Prohibition of Insider Trading) Regulations, 2015 (\"SEBI PIT Regulations\") read with Regulation 30(11) of the SEBI (Listing Obligations and Disclosure Requirements) Regulations, 2015 (\"SEBI LODR Regulations\") and imposing a penalty of Rs. 30 lakhs in the matter of disclosure of the Jio-Facebook Deal to the Stock Exchanges in the year 2020.The Hon ble SAT on May 2, 2025 dismissed the Company s appeal against the above SEBI order. The Company will examine the order passed by the Hon ble SAT and take appropriate action under legal advice. The order was uploaded on the website of Securities Appellate Tribunal on May 2, 2025 at around 5:00 p.m. (IST).The Company has complied with the letter and spirit of SEBI PIT Regulations and SEBI LODRRegulations with respect to the disclosure of the Jio-Facebook Deal.", "category": "other", "category_label": "Other", "at": "2025-05-03T14:49:46+05:30", "link": "https://nsearchives.nseindia.in/corporate/kavinavora_03052025144939_SE_03052025_.pdf", "source": "NSE corporate announcements"}
+  ],
+  "categories": [
+    {"key": "results", "label": "Results", "count": 11},
+    {"key": "dividend", "label": "Dividend", "count": 2},
+    {"key": "rating", "label": "Credit rating", "count": 15},
+    {"key": "concall", "label": "Analyst / concall", "count": 61},
+    {"key": "presentation", "label": "Presentation / press release", "count": 20},
+    {"key": "insider", "label": "Insider / takeover disclosure", "count": 10},
+    {"key": "capital", "label": "Capital and fund raising", "count": 4},
+    {"key": "management", "label": "Management change", "count": 5},
+    {"key": "corporate_action", "label": "Corporate action", "count": 22},
+    {"key": "surveillance", "label": "Clarification", "count": 6},
+    {"key": "other", "label": "Other", "count": 172}
+  ],
+  "results": [
+    {"basis": "C", "period_type": "Q", "period_end": "2026-09-30", "audited": "Un-Audited", "at": "2026-10-30T21:32:55+05:30", "link": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1750537_30102026093254_WEB.xml", "loaded": true, "format": "general", "source": "NSE financial results filings"},
+    {"basis": "S", "period_type": "Q", "period_end": "2026-09-30", "audited": "Un-Audited", "at": "2026-10-30T21:32:05+05:30", "link": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1750535_30102026093155_WEB.xml", "loaded": true, "format": "general", "source": "NSE financial results filings"},
+    {"basis": "C", "period_type": "Q", "period_end": "2026-06-30", "audited": "Un-Audited", "at": "2026-07-17T19:50:03+05:30", "link": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1695741_17072026075004_WEB.xml", "loaded": true, "format": "general", "source": "NSE financial results filings"},
+    {"basis": "S", "period_type": "Q", "period_end": "2026-06-30", "audited": "Un-Audited", "at": "2026-07-17T19:49:04+05:30", "link": "https://nsearchives.nseindia.com/corporate/xbrl/INTEGRATED_FILING_INDAS_1695739_17072026074906_WEB.xml", "loaded": true, "format": "general", "source": "NSE financial results filings"},
+    {"basis": "S", "period_type": "Q", "period_end": "2018-03-31", "audited": "Audited", "at": "2018-06-13T11:17:49+05:30", "link": null, "loaded": false, "format": "general", "source": "NSE financial results filings"}
+  ],
+  "ratings": [],
+  "board_meetings": [
+    {"date": "2026-10-30", "purpose": "Financial Results/Fund Raising The meeting of the Board of Directors of the Company is scheduled on October 30, 2026, inter alia, to consider and approve:", "source": "NSE daily bundle"},
+    {"date": "2026-07-17", "purpose": "Financial Results To consider and approve the financial results for the period ended June 30, 2026", "source": "NSE daily bundle"},
+    {"date": "2026-04-24", "purpose": "Financial Results/Dividend Pursuant to Regulation 29 and other applicable provisions of the Securities and Exchange Board of India (Listing Obligations and Disclosure Requirements) Regulations, 2015, please note that a meeting of the Board of Directors of the Company is scheduled to be held on Friday, April 24, 2026, inter alia, to:", "source": "NSE daily bundle"}
+  ],
+  "actions": [
+    {"ex_date": "2026-06-05", "record_date": "2026-06-05", "type": "dividend", "purpose": "DIV - RS 6 PER SH", "dividend": 6.0, "source": "NSE daily bundle"},
+    {"ex_date": "2025-08-14", "record_date": "2025-08-14", "type": "dividend", "purpose": "DIV - RS 5.5 PER SH", "dividend": 5.5, "source": "NSE daily bundle"},
+    {"ex_date": "2024-10-28", "record_date": "2024-10-28", "type": "bonus", "purpose": "BONUS 1:1", "dividend": null, "source": "NSE daily bundle"}
+  ],
+  "coverage": {"first": "2024-12-20T17:44:27+05:30", "last": "2026-12-11T12:09:25+05:30", "retrieved_at": "2026-12-14T22:36:08.738447Z", "total": 328},
+  "note": null,
+  "times": "Exchange broadcast time, IST."
+}

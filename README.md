@@ -1,0 +1,117 @@
+# Market Lens
+
+A local-first research app for Indian listed companies (NSE and BSE), running on this Mac.
+Research and analytics only: it never places orders, and nothing personal leaves the machine.
+
+*For education and research only. Not investment advice.*
+
+## What works today (Phases 1 and 2)
+
+| Area | State | Data behind it |
+|---|---|---|
+| Mac app (double-click, own icon, menu-bar item, quits cleanly) | working | — |
+| Prices, volume, **delivery %**, market cap, index values | working | Official NSE and BSE end-of-day files |
+| Split and bonus adjusted charts, indicators, measure tool, P/E and P/B bands on the chart | working | NSE corporate-action files; bands need statements loaded |
+| Security master by ISIN (NSE symbol, BSE code, ISIN changes linked) | working | NSE/BSE files |
+| Dashboard: indices, breadth, sector indices, movers | working | NSE files |
+| Financial statements, standalone and consolidated, with filing times | working | **NSE results filings (XBRL)** for companies loaded; else your imports; else Yahoo Finance fallback |
+| Segments, expense schedules, bank and NBFC layouts (NPA, CET1) | working | NSE results filings |
+| Shareholding by quarter, promoter pledge, named holders | working | NSE shareholding and pledge filings |
+| Scorecard (six pillars), composite score, Piotroski, Altman Z, Beneish M | working | Calculated from the above; needs statements loaded for the company and its peers |
+| Red flags with evidence, forensics score | working | Statements, ownership, announcements, ratings. Surveillance lists, related-party and contingent items are listed as "not checked" |
+| Valuation Lab: DCF (FCFF/FCFE), reverse DCF, sensitivity, scenarios, bands, comparables, Graham, DDM, residual income | working | Your assumptions on top of filed figures. Banks get no cash-flow DCF |
+| Sector pages: heatmap, rotation, medians, ranked companies | working | NSE industry lists (about 750 companies) |
+| Compare up to four companies side by side | working | The same figures as the screener |
+| Filings and announcements with links and times; News & Filings timeline | working | NSE announcements; headlines from RSS |
+| Screener: query language, presets, saved screens, custom ratios, Excel/CSV export | working | Whole market for price fields; companies with statements for fundamental, ownership and score fields |
+| Watchlists | working | — |
+| Import statements from CSV/Excel (including your own Screener.in exports) | working | Your files |
+| Data Management: sources, jobs, data-quality checks, quarantine | working | — |
+| Light / dark / system themes, accents, colour-blind-safe colours, ⌘K search | working | — |
+
+**Still needs a data source or a later phase** (the app says so on each page; nothing is faked):
+
+- Official statements for every company: run **Load results, shareholding and pledge from NSE filings** in
+  Data Management (a few hours for the Nifty 500, resumable), or press **Refresh** on any company.
+  Until then a company shows the Yahoo fallback or nothing.
+- Balance sheets and cash flows before about FY2019: not published as XBRL. Import a file for deeper history
+  (annual sales and profit go back to about FY2011 from the exchange).
+- BSE-only companies and insurers: no official statements yet (BSE refuses automated access; the insurance
+  format is not mapped). They use the fallback or your imports.
+- CASA and total capital adequacy for banks, operating KPIs (volumes, stores), related-party and contingent
+  items: not in results filings. Type your own KPI rows on the Segments tab.
+- Insider and takeover disclosures, bulk and block deals, ASM/GSM lists: Phases 3 and 4.
+- PEAD engine and backtests: Phase 3. Market Mood, flows, alerts: Phase 4. Portfolio and journal: Phase 5.
+  Documents and the AI assistant: Phase 6.
+- Consensus estimates: off unless you configure a licensed provider.
+- Live or intraday prices: off unless you connect a licensed or broker feed. Everything is labelled end-of-day.
+
+## Setup (once)
+
+```bash
+./scripts/setup.sh
+```
+
+```bash
+./scripts/build-macos.sh --install
+```
+
+Then open **Market Lens** from Applications. The first time, macOS may ask you to confirm:
+right-click the app, choose Open, then Open.
+
+On first launch the app downloads the latest end-of-day files by itself. To extend history,
+open **Data Management** and run **Backfill price history** (ten years takes about three hours at
+a polite one request a second; you can stop and resume). To load official statements, shareholding
+and pledge for many companies, run **Load results, shareholding and pledge from NSE filings**
+(about 25 minutes for 50 companies; it resumes where it stopped). **Load fundamentals from Yahoo Finance**
+remains as the fallback, and **Import statements** takes a file of your own.
+
+## Daily use
+
+- The app updates after 19:00 IST on trading days, and catches up at launch for any days the Mac was off.
+  The same update fetches the latest exchange announcements and re-reads the filings of companies you have
+  already loaded when they announce results.
+- **⌘K** finds a company by name, symbol, ISIN or brand. **?** lists the keyboard shortcuts.
+- On any company page, **Refresh** fetches that company's filings from NSE straight away (results, shareholding,
+  pledge, announcements; one to two minutes the first time) and recalculates its ratios and scores. **Hide graph / Show graph** (or the H key) toggles the
+  price graph shown above the tabs.
+- Hover any number to see its meaning, formula, inputs, period and source. "—" means the figure is not
+  available, and the tooltip says why.
+- The menu-bar item shows the Nifty 50 and your first watchlist (change the list in Settings).
+
+## Where things are
+
+| What | Where |
+|---|---|
+| Your data | `~/Library/Application Support/Market Lens/` (`duckdb/`, `sqlite/`, `cache/`, `logs/`) |
+| The code | this folder (`backend/`, `frontend/`, `macos-shell/`, `scripts/`, `fixtures/`, `docs/`) |
+| Project rules | `CLAUDE.md` |
+| The full specification | `docs/MASTER_PROMPT.md` |
+| How it is built | `docs/BLUEPRINT.md`, `docs/DECISIONS.md` |
+| Every formula | `docs/FORMULAS.md` (also in the app: Formula catalogue) |
+| Every data source | `docs/DATA_SOURCES.md` |
+| When something goes wrong | `docs/TROUBLESHOOTING.md` |
+
+## For development
+
+```bash
+./scripts/dev.sh
+```
+
+Runs the backend and the interface with hot reload and prints a link to open in a browser.
+Quit the installed app first: both use the same database.
+
+```bash
+./scripts/test.sh
+```
+
+Runs the backend lint, type check and tests, and the frontend type check and unit tests.
+The browser smoke test is `cd frontend && npx playwright test` while `dev.sh` is running
+(see `frontend/playwright.config.ts`).
+
+After changing code, rebuild the app with `./scripts/build-macos.sh --install`.
+
+## Continuing the build
+
+Each later phase is a fresh session in this folder using the matching prompt from Part B of
+`../Final-Master-Prompt.md`.

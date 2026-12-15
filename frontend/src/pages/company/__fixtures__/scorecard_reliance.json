@@ -1,0 +1,205 @@
+{
+ "available": true,
+ "isin": "INE002A01018",
+ "is_lender": false,
+ "financial_kind": null,
+ "peer_industry": "Oil & Gas Refining & Marketing",
+ "as_of": "2026-12-14",
+ "pillars": [
+  {
+   "key": "performance",
+   "title": "Performance",
+   "what": "How the share and the business have done.",
+   "score": 3.9285714285714284,
+   "light": "red",
+   "inputs": [
+    {"key": "return_1y", "name": "1-year return", "weight": 1.0, "percentile": 0.0, "higher_is_better": true, "absolute": false, "value": -16.67532130338828, "peer_group": "Oil & Gas Refining & Marketing", "peer_count": 9, "unit": "pct", "formula_id": "return_period", "reason": null},
+    {"key": "price_cagr_5y", "name": "5-year price CAGR", "weight": 1.0, "percentile": 0.0, "higher_is_better": true, "absolute": false, "value": 1.5261323113879843, "peer_group": "Oil & Gas Refining & Marketing", "peer_count": 9, "unit": "pct", "formula_id": "cagr", "reason": null},
+    {"key": "sales_growth_3y", "name": "Sales growth, 3 years", "weight": 1.0, "percentile": 100.0, "higher_is_better": true, "absolute": false, "value": 6.402610690280297, "peer_group": "Oil & Gas Refining & Marketing", "peer_count": 9, "unit": "pct", "formula_id": "cagr", "reason": null},
+    {"key": "profit_growth_3y", "name": "Profit growth, 3 years", "weight": 1.0, "percentile": 57.14285714285714, "higher_is_better": true, "absolute": false, "value": 6.58907750634663, "peer_group": "Oil & Gas Refining & Marketing", "peer_count": 8, "unit": "pct", "formula_id": "cagr", "reason": null}
+   ],
+   "reason": null
+  },
+  {
+   "key": "growth",
+   "title": "Growth",
+   "what": "Recent growth and whether it is speeding up.",
+   "score": 5.2896825396825395,
+   "light": "amber",
+   "inputs": [
+    {"key": "sales_growth_qtr_yoy", "name": "Latest quarter sales growth (YoY)", "weight": 1.0, "percentile": 60.0, "higher_is_better": true, "absolute": false, "value": 28.568393730349406, "peer_group": "Energy", "peer_count": 11, "unit": "pct", "formula_id": "growth_yoy", "reason": null},
+    {"key": "profit_growth_qtr_yoy", "name": "Latest quarter profit growth (YoY)", "weight": 1.0, "percentile": 44.44444444444444, "higher_is_better": true, "absolute": false, "value": 40.64409578860446, "peer_group": "Energy", "peer_count": 10, "unit": "pct", "formula_id": "growth_yoy", "reason": null},
+    {"key": "sales_acceleration", "name": "Quarterly sales growth minus 3-year pace", "weight": 1.0, "percentile": 50.0, "higher_is_better": true, "absolute": false, "value": 22.16578304006911, "peer_group": "Energy", "peer_count": 11, "unit": "pct", "formula_id": null, "reason": null},
+    {"key": "eps_growth_3y", "name": "EPS growth, 3 years", "weight": 1.0, "percentile": 57.14285714285714, "higher_is_better": true, "absolute": false, "value": 6.58907750634663, "peer_group": "Oil & Gas Refining & Marketing", "peer_count": 8, "unit": "pct", "formula_id": "cagr", "reason": null}
+   ],
+   "reason": null
+  },
+  {
+   "key": "profitability",
+   "title": "Profitability",
+   "what": "What the business earns on capital and sales.",
+   "score": 4.583333333333334,
+   "light": "amber",
+   "inputs": [
+    {"key": "roe", "name": "ROE", "weight": 1.0, "percentile": 12.5, "higher_is_better": true, "absolute": false, "value": 9.014735815871468, "peer_group": "Oil & Gas Refining & Marketing", "peer_count": 9, "unit": "pct", "formula_id": "roe", "reason": null},
+    {"key": "npm", "name": "Net profit margin", "weight": 1.0, "percentile": 50.0, "higher_is_better": true, "absolute": false, "value": 6.770127338748775, "peer_group": "Oil & Gas Refining & Marketing", "peer_count": 9, "unit": "pct", "formula_id": "npm", "reason": null},
+    {"key": "cfo_margin", "name": "Operating cash flow / sales", "weight": 1.0, "percentile": 75.0, "higher_is_better": true, "absolute": false, "value": 15.840086145768403, "peer_group": "Oil & Gas Refining & Marketing", "peer_count": 9, "unit": "pct", "formula_id": null, "reason": null}
+   ],
+   "reason": null
+  },
+  {
+   "key": "valuation",
+   "title": "Valuation",
+   "what": "Price against earnings, book and cash flow: versus peers and its own history. Cheaper scores higher.",
+   "score": 4.0,
+   "light": "amber",
+   "inputs": [
+    {"key": "pe", "name": "P/E vs peers", "weight": 1.0, "percentile": 25.0, "higher_is_better": false, "absolute": false, "value": 21.15664347513263, "peer_group": "Oil & Gas Refining & Marketing", "peer_count": 9, "unit": "x", "formula_id": "pe", "reason": null},
+    {"key": "pb", "name": "P/B vs peers", "weight": 1.0, "percentile": 37.5, "higher_is_better": false, "absolute": false, "value": 1.8394373549277006, "peer_group": "Oil & Gas Refining & Marketing", "peer_count": 9, "unit": "x", "formula_id": "pb", "reason": null},
+    {"key": "p_cfo", "name": "P/CFO vs peers", "weight": 1.0, "percentile": 50.0, "higher_is_better": false, "absolute": false, "value": 9.042448953184532, "peer_group": "Oil & Gas Refining & Marketing", "peer_count": 9, "unit": "x", "formula_id": "p_cfo", "reason": null},
+    {"key": "ev_ebitda", "name": "EV/EBITDA vs peers", "weight": 1.0, "percentile": 25.0, "higher_is_better": false, "absolute": false, "value": 13.631965185897881, "peer_group": "Oil & Gas Refining & Marketing", "peer_count": 9, "unit": "x", "formula_id": "ev_ebitda", "reason": null},
+    {"key": "pe_vs_own", "name": "P/E vs its own 5-year median", "weight": 1.0, "percentile": 62.5, "higher_is_better": false, "absolute": false, "value": 0.8738915976285669, "peer_group": "Oil & Gas Refining & Marketing", "peer_count": 9, "unit": "x", "formula_id": "pe_vs_own", "reason": null}
+   ],
+   "reason": null
+  },
+  {
+   "key": "health",
+   "title": "Financial health",
+   "what": "Borrowing, the ability to service it, and balance-sheet strength.",
+   "score": 3.75,
+   "light": "red",
+   "inputs": [
+    {"key": "debt_to_equity", "name": "Debt to equity", "weight": 1.0, "percentile": 62.5, "higher_is_better": false, "absolute": false, "value": 0.4076136907509922, "peer_group": "Oil & Gas Refining & Marketing", "peer_count": 9, "unit": "x", "formula_id": "debt_to_equity", "reason": null},
+    {"key": "interest_coverage", "name": "Interest coverage", "weight": 1.0, "percentile": 12.5, "higher_is_better": true, "absolute": false, "value": 5.202258795309168, "peer_group": "Oil & Gas Refining & Marketing", "peer_count": 9, "unit": "x", "formula_id": "interest_coverage", "reason": null},
+    {"key": "altman_z", "name": "Altman Z-score", "weight": 1.0, "percentile": null, "higher_is_better": true, "absolute": false, "value": 2.277261175402786, "peer_group": null, "peer_count": null, "unit": "x", "formula_id": "altman_z", "reason": "too few peers have this figure to rank it"}
+   ],
+   "reason": null
+  },
+  {
+   "key": "entry",
+   "title": "Entry point",
+   "what": "Where the price sits against its own valuation history and its recent trend.",
+   "score": 4.32298087297541,
+   "light": "amber",
+   "inputs": [
+    {"key": "pe_vs_own", "name": "Valuation zone (P/E vs own median)", "weight": 1.0, "percentile": 62.5, "higher_is_better": false, "absolute": false, "value": 0.8738915976285669, "peer_group": "Oil & Gas Refining & Marketing", "peer_count": 9, "unit": "x", "formula_id": "pe_vs_own", "reason": null},
+    {"key": "above_dma_50", "name": "Price vs 50-day average", "weight": 1.0, "percentile": 37.5, "higher_is_better": true, "absolute": false, "value": 0.4578002112924251, "peer_group": "Oil & Gas Refining & Marketing", "peer_count": 9, "unit": "pct", "formula_id": null, "reason": null},
+    {"key": "above_dma_200", "name": "Price vs 200-day average", "weight": 1.0, "percentile": 25.0, "higher_is_better": true, "absolute": false, "value": -2.40275343295292, "peer_group": "Oil & Gas Refining & Marketing", "peer_count": 9, "unit": "pct", "formula_id": null, "reason": null},
+    {"key": "rsi_fit", "name": "RSI closeness to 60", "weight": 1.0, "percentile": 47.919234919016404, "higher_is_better": true, "absolute": true, "value": 47.919234919016404, "peer_group": "absolute scale", "peer_count": null, "unit": "score", "formula_id": null, "reason": null}
+   ],
+   "reason": null
+  }
+ ],
+ "composite": {"score": 43.515573465568, "groups": [{"key": "durability", "title": "Durability", "score": 45.41005291005291, "weight": 40.0, "from": ["profitability", "health", "growth"]}, {"key": "valuation", "title": "Valuation", "score": 40.0, "weight": 30.0, "from": ["valuation"]}, {"key": "momentum", "title": "Momentum", "score": 44.50517433848946, "weight": 30.0, "from": ["performance", "entry", "rs_rank"]}], "reason": null, "light": "amber"},
+ "weights": {"pillars": {"performance": {"return_1y": 1.0, "price_cagr_5y": 1.0, "sales_growth_3y": 1.0, "profit_growth_3y": 1.0}}, "composite": {"durability": 40.0, "valuation": 30.0, "momentum": 30.0}},
+ "default_weights": {"pillars": {"performance": {"return_1y": 1.0, "price_cagr_5y": 1.0, "sales_growth_3y": 1.0, "profit_growth_3y": 1.0}}, "composite": {"durability": 40.0, "valuation": 30.0, "momentum": 30.0}},
+ "rs_rank": 51.0,
+ "models": {
+  "piotroski": {
+   "id": "piotroski",
+   "score": 7,
+   "max": 9,
+   "passed": 7,
+   "evaluated": 9,
+   "components": [
+    {"id": "f_roa", "name": "Profitable", "pass": true, "detail": "Net profit is positive", "inputs": {"net_profit": 80775.0}},
+    {"id": "f_cfo", "name": "Operating cash flow positive", "pass": true, "detail": "Cash from operations is positive", "inputs": {"cfo": 192113.0}},
+    {"id": "f_droa", "name": "Return on assets improved", "pass": true, "detail": "ROA higher than the year before", "inputs": {"roa": 0.04142050672753127, "roa_prev": 0.03966318638075702}},
+    {"id": "f_accrual", "name": "Cash flow exceeds profit", "pass": true, "detail": "Cash from operations is above net profit", "inputs": {"cfo": 192113.0, "net_profit": 80775.0}},
+    {"id": "f_dlever", "name": "Leverage fell", "pass": true, "detail": "Borrowings / total assets no higher than the year before", "inputs": {"leverage": 0.17189941877014334, "leverage_prev": 0.1782094546953753}},
+    {"id": "f_dliquid", "name": "Liquidity improved", "pass": false, "detail": "Current ratio higher than the year before", "inputs": {"current_ratio": 1.097911516589254, "current_ratio_prev": 1.1003510844387827}},
+    {"id": "f_eq", "name": "No new shares", "pass": true, "detail": "Share count (restated for splits and bonuses) did not rise", "inputs": {"shares": 13532000000.0, "shares_prev": 13532000000.0}},
+    {"id": "f_dmargin", "name": "Margin improved", "pass": true, "detail": "Higher gross margin (sales less materials, traded goods and stock change) than the year before", "inputs": {"margin": 0.35978525112138887, "margin_prev": 0.3575493604969106}},
+    {"id": "f_dturn", "name": "Asset turnover improved", "pass": false, "detail": "Sales / assets higher than the year before", "inputs": {"turnover": 0.5515939780146976, "turnover_prev": 0.5581684592018388}}
+   ],
+   "reason": null,
+   "period": "FY to Mar 2026",
+   "basis": "C",
+   "source": "nse_results, nse_xbrl, yahoo",
+   "name": "Piotroski F-score",
+   "meaning": "Nine pass/fail tests of profitability, balance-sheet strength and efficiency; 8 or 9 is strong.",
+   "formula": "One point each for: profit > 0; operating cash flow > 0; ROA up; cash flow > profit; borrowings/assets not up; current ratio up; no new shares; margin up; asset turnover up",
+   "notes": "ROA and turnover use opening assets. Gross margin is used when material costs are reported, else operating margin. Shown only when all nine tests can be evaluated. Not for financial companies."
+  },
+  "altman_z": {
+   "id": "altman_z",
+   "score": 2.277261175402786,
+   "zone": "grey",
+   "components": [
+    {"id": "z_wc", "name": "Working capital / total assets", "pass": null, "detail": "weight 1.2", "inputs": {"value": 0.024330391985822767, "weight": 1.2}},
+    {"id": "z_re", "name": "Reserves / total assets", "pass": null, "detail": "weight 1.4 (reserves stand in for retained earnings)", "inputs": {"value": 0.4088341428925597, "weight": 1.4}},
+    {"id": "z_ebit", "name": "EBIT / total assets", "pass": null, "detail": "weight 3.3", "inputs": {"value": 0.06896847769197573, "weight": 3.3}},
+    {"id": "z_mve", "name": "Market cap / total liabilities", "pass": null, "detail": "weight 0.6", "inputs": {"value": 1.5904177850458219, "weight": 0.6}},
+    {"id": "z_sales", "name": "Sales / total assets", "pass": null, "detail": "weight 1.0", "inputs": {"value": 0.49385025755920187, "weight": 1.0}}
+   ],
+   "reason": null,
+   "period": "FY to Mar 2026",
+   "basis": "C",
+   "source": "nse_results, nse_xbrl, yahoo",
+   "name": "Altman Z-score",
+   "meaning": "A bankruptcy-risk gauge: above 2.99 safe, 1.81 to 2.99 grey, below 1.81 distress.",
+   "formula": "1.2 x working capital/assets + 1.4 x reserves/assets + 3.3 x EBIT/assets + 0.6 x market cap/total liabilities + 1.0 x sales/assets",
+   "notes": "The original 1968 model for listed manufacturers; reserves stand in for retained earnings. Not for financial companies."
+  },
+  "beneish_m": {
+   "id": "beneish_m",
+   "score": -2.440866767682915,
+   "flag": false,
+   "components": [
+    {"id": "m_dsri", "name": "Days sales in receivables index", "pass": null, "detail": "weight +0.920", "inputs": {"value": 1.2653062081084356, "weight": 0.92}},
+    {"id": "m_gmi", "name": "Gross margin index", "pass": null, "detail": "weight +0.528", "inputs": {"value": 0.9937854855986749, "weight": 0.528}},
+    {"id": "m_aqi", "name": "Asset quality index", "pass": null, "detail": "weight +0.404", "inputs": {"value": 0.9104622090168956, "weight": 0.404}},
+    {"id": "m_sgi", "name": "Sales growth index", "pass": null, "detail": "weight +0.892", "inputs": {"value": 1.0974752483328845, "weight": 0.892}},
+    {"id": "m_depi", "name": "Depreciation index", "pass": null, "detail": "weight +0.115", "inputs": {"value": 1.0348185634545308, "weight": 0.115}},
+    {"id": "m_sgai", "name": "Employee and other expenses index", "pass": null, "detail": "weight -0.172", "inputs": {"value": 1.0247580791096464, "weight": -0.172}},
+    {"id": "m_tata", "name": "Total accruals to total assets", "pass": null, "detail": "weight +4.679", "inputs": {"value": -0.051116089874847344, "weight": 4.679}},
+    {"id": "m_lvgi", "name": "Leverage index", "pass": null, "detail": "weight -0.327", "inputs": {"value": 1.0398025387172365, "weight": -0.327}}
+   ],
+   "reason": null,
+   "period": "FY to Mar 2026",
+   "basis": "C",
+   "source": "nse_results, nse_xbrl, yahoo",
+   "name": "Beneish M-score",
+   "meaning": "A screen for possible earnings manipulation; above -1.78 deserves a closer look.",
+   "formula": "-4.84 + 0.920 DSRI + 0.528 GMI + 0.404 AQI + 0.892 SGI + 0.115 DEPI - 0.172 SGAI + 4.679 TATA - 0.327 LVGI",
+   "notes": "SGAI uses employee plus other expenses (selling and admin costs are not reported separately); LVGI uses total liabilities / assets. Not for financial companies."
+  }
+ },
+ "flags": [
+  {"id": "pledge_level", "title": "Promoter shares pledged", "triggered": false, "severity": "medium", "why": "3.3% of the promoters' shares are pledged or encumbered (below the 10% line).", "numbers": {"pledged_pct_of_promoter_holding": 3.26337734557473}, "period": "as of 2026-09-30", "group": "ownership"},
+  {"id": "pledge_rising", "title": "Promoter pledge rising", "triggered": false, "severity": "medium", "why": "Pledged share of promoter holding moved from 0.0% to 3.3%.", "numbers": {"earlier_pct": 0.0, "latest_pct": 3.26337734557473, "change_points": 3.26337734557473}, "period": "2025-06-30 to 2026-09-30", "group": "ownership"},
+  {"id": "promoter_selling", "title": "Promoter holding falling", "triggered": false, "severity": "medium", "why": "Promoter holding moved from 50.01% to 50.44% over four quarters.", "numbers": {"year_ago_pct": 50.01, "latest_pct": 50.44, "change_points": 0.4299999999999997}, "period": "2025-09-30 to 2026-09-30", "group": "ownership"},
+  {"id": "surveillance", "title": "On an exchange surveillance list (ASM/GSM)", "triggered": null, "severity": "medium", "why": "surveillance lists are loaded in Phase 4", "numbers": {}, "period": null, "group": "market"},
+  {"id": "interest_cover", "title": "Low interest coverage", "triggered": false, "severity": "medium", "why": "EBIT covers interest 5.6 times (was 5.4 times a year earlier).", "numbers": {"ebit": 150223.0, "interest": 27061.0, "coverage": 5.551273049776431, "coverage_year_ago": 5.368412377930693}, "period": "FY to Mar 2026", "group": "statements"},
+  {"id": "debt_rising", "title": "Debt rising", "triggered": false, "severity": "medium", "why": "Borrowings moved from 347,530 to 374,421 crore; debt to equity is 0.41 (was 0.41).", "numbers": {"borrowings": 374421.0, "borrowings_year_ago": 347530.0, "debt_to_equity": 0.4141687775848147, "debt_to_equity_year_ago": 0.4121560721062619}, "period": "FY to Mar 2026", "group": "statements"},
+  {"id": "cash_vs_profit", "title": "Profit not backed by operating cash", "triggered": false, "severity": "medium", "why": "Over three years, cash from operations was 529,604 crore against net profit of 220,044 crore.", "numbers": {"cfo_3y": 529604.0, "net_profit_3y": 220044.0, "ratio": 2.406809547181473}, "period": "3 years to Mar 2026", "group": "statements"},
+  {"id": "working_capital", "title": "Receivables or inventory outgrowing sales", "triggered": true, "severity": "medium", "why": "Receivables grew 39% while sales grew 10%.", "numbers": {"sales_growth_pct": 9.747524833288441, "receivables_growth_pct": 38.864224496094586, "inventory_growth_pct": 14.294614615711138}, "period": "FY to Mar 2026", "group": "statements"},
+  {"id": "returns_falling", "title": "Falling ROCE or margins", "triggered": false, "severity": "medium", "why": "ROCE and operating margin have not fallen by 5 points over three years.", "numbers": {"roce": 10.663782727813837, "roce_3y_ago": 9.161481979709658, "opm": 16.635972761289423, "opm_3y_ago": 16.004139117346664}, "period": "FY to Mar 2023 to FY to Mar 2026", "group": "statements"},
+  {"id": "dilution", "title": "Frequent equity dilution", "triggered": false, "severity": "medium", "why": "The share count (restated for splits and bonuses) changed +0.0% over 3 year(s); it rose by more than 2% in 0 of them.", "numbers": {"shares_start": 13532000000.0, "shares_latest": 13532000000.0, "change_pct": 0.0, "years_with_increase": 0.0}, "period": "FY to Mar 2023 to FY to Mar 2026", "group": "statements"},
+  {"id": "exceptional", "title": "Large exceptional items", "triggered": false, "severity": "medium", "why": "Exceptional items of 0 crore are 0% of profit before tax; reported in 1 of the last 5 years.", "numbers": {"exceptional_items": 0.0, "pbt": 123162.0, "share_of_pbt_pct": 0.0, "years_with_exceptionals": 1.0}, "period": "FY to Mar 2026", "group": "statements"},
+  {"id": "models", "title": "Accounting-quality models", "triggered": false, "severity": "medium", "why": "Altman Z and Beneish M show nothing unusual.", "numbers": {"altman_z": 2.277261175402786, "beneish_m": -2.440866767682915}, "period": "FY to Mar 2026", "group": "statements"},
+  {"id": "auditor", "title": "Auditor resignation or change", "triggered": false, "severity": "low", "why": "No auditor announcements in the last two years.", "numbers": {"announcements": 0.0, "resignations": 0.0}, "period": null, "group": "events"},
+  {"id": "rating", "title": "Credit rating downgrade", "triggered": false, "severity": "high", "why": "No downgrade among 0 rating disclosure(s) in the last two years.", "numbers": {"disclosures": 0.0, "downgrades": 0.0}, "period": null, "group": "events"},
+  {"id": "related_party", "title": "Large related-party transactions", "triggered": null, "severity": "medium", "why": "needs annual-report data (document search arrives in Phase 6)", "numbers": {}, "period": null, "group": "events"},
+  {"id": "contingent", "title": "Contingent liabilities", "triggered": null, "severity": "medium", "why": "needs annual-report data (document search arrives in Phase 6)", "numbers": {}, "period": null, "group": "events"}
+ ],
+ "forensics": {
+  "score": 90.0,
+  "evaluated": 13,
+  "total": 16,
+  "fired": 1,
+  "reason": null,
+  "trend": [
+   {"period_end": "2021-03-31", "label": "Mar 2021", "score": null, "fired": 0, "evaluated": 3},
+   {"period_end": "2023-03-31", "label": "Mar 2023", "score": 90.0, "fired": 1, "evaluated": 4},
+   {"period_end": "2024-03-31", "label": "Mar 2024", "score": 100.0, "fired": 0, "evaluated": 7},
+   {"period_end": "2025-03-31", "label": "Mar 2025", "score": 100.0, "fired": 0, "evaluated": 8},
+   {"period_end": "2026-03-31", "label": "Mar 2026", "score": 90.0, "fired": 1, "evaluated": 8}
+  ],
+  "trend_note": "The yearly trend uses the statement-based checks only; ownership and event checks have no history here."
+ },
+ "basis": "C",
+ "source": "nse_results, nse_xbrl, yahoo",
+ "status": "reported",
+ "notes": ["Scores are Market Lens's own transparent model: each pillar is the weighted average of percentile ranks among peers (same industry and type of business; the sector or the whole market when fewer than five peers have a figure).", "Scores are rebuilt with each end-of-day update. Change the weights in Settings."]
+}

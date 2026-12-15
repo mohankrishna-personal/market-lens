@@ -1,0 +1,909 @@
+{
+ "available": true,
+ "isin": "INE040A01034",
+ "basis": "C",
+ "bases_available": [
+  "C"
+ ],
+ "view": "annual",
+ "layout": "bank",
+ "periods": [
+  {
+   "period_end": "2023-03-31",
+   "label": "Mar 2023",
+   "fiscal": "FY23",
+   "type": "A",
+   "sources": [
+    "yahoo"
+   ],
+   "filed_at": "2023-05-30T00:00:00",
+   "filed_at_basis": "estimated_lag"
+  },
+  {
+   "period_end": "2024-03-31",
+   "label": "Mar 2024",
+   "fiscal": "FY24",
+   "type": "A",
+   "sources": [
+    "yahoo"
+   ],
+   "filed_at": "2024-05-30T00:00:00",
+   "filed_at_basis": "estimated_lag"
+  },
+  {
+   "period_end": "2025-03-31",
+   "label": "Mar 2025",
+   "fiscal": "FY25",
+   "type": "A",
+   "sources": [
+    "yahoo"
+   ],
+   "filed_at": "2025-05-30T00:00:00",
+   "filed_at_basis": "estimated_lag"
+  },
+  {
+   "period_end": "2026-03-31",
+   "label": "Mar 2026",
+   "fiscal": "FY26",
+   "type": "A",
+   "sources": [
+    "yahoo"
+   ],
+   "filed_at": "2026-05-30T00:00:00",
+   "filed_at_basis": "estimated_lag"
+  }
+ ],
+ "statements": [
+  {
+   "key": "pl",
+   "title": "Profit and loss",
+   "rows": [
+    {
+     "key": "interest_earned",
+     "label": "Interest earned",
+     "indent": 0,
+     "kind": "total",
+     "unit": "INR_CR",
+     "values": [
+      168952.67,
+      278192.62,
+      322796.26,
+      336026.5
+     ],
+     "yoy": [
+      null,
+      64.6571,
+      16.0334,
+      4.0986
+     ],
+     "cagr": {
+      "3": 25.75815474941672,
+      "5": null,
+      "10": null
+     },
+     "common": [
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ]
+    },
+    {
+     "key": "interest_expended",
+     "label": "Interest expended",
+     "indent": 0,
+     "kind": "line",
+     "unit": "INR_CR",
+     "values": [
+      77553.82,
+      153392.28,
+      182347.7,
+      186049.55
+     ],
+     "yoy": [
+      null,
+      97.7882,
+      18.8767,
+      2.0301
+     ],
+     "cagr": {
+      "3": 33.867496998162515,
+      "5": null,
+      "10": null
+     },
+     "common": [
+      45.9027,
+      55.1389,
+      56.49,
+      55.3675
+     ]
+    },
+    {
+     "key": "nii",
+     "label": "Net interest income",
+     "indent": 0,
+     "kind": "total",
+     "unit": "INR_CR",
+     "values": [
+      91398.85,
+      124800.34,
+      140448.56,
+      149976.95
+     ],
+     "yoy": [
+      null,
+      36.5448,
+      12.5386,
+      6.7843
+     ],
+     "cagr": {
+      "3": 17.94909020407949,
+      "5": null,
+      "10": null
+     },
+     "common": [
+      54.0973,
+      44.8611,
+      43.51,
+      44.6325
+     ]
+    },
+    {
+     "key": "other_income",
+     "label": "Other income",
+     "indent": 0,
+     "kind": "line",
+     "unit": "INR_CR",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "yoy": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "cagr": {
+      "3": null,
+      "5": null,
+      "10": null
+     },
+     "common": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "key": "operating_expenses",
+     "label": "Operating expenses",
+     "indent": 0,
+     "kind": "line",
+     "unit": "INR_CR",
+     "values": [
+      40021.98,
+      95176.26,
+      112487.65,
+      119864.02
+     ],
+     "yoy": [
+      null,
+      137.81,
+      18.1888,
+      6.5575
+     ],
+     "cagr": {
+      "3": 44.14406191656519,
+      "5": null,
+      "10": null
+     },
+     "common": [
+      23.6883,
+      34.2124,
+      34.8479,
+      35.671
+     ]
+    },
+    {
+     "key": "employee_cost",
+     "label": "Employee cost",
+     "indent": 1,
+     "kind": "line",
+     "unit": "INR_CR",
+     "values": [
+      19972.68,
+      28877.6,
+      29925.17,
+      31859.47
+     ],
+     "yoy": [
+      null,
+      44.5855,
+      3.6276,
+      6.4638
+     ],
+     "cagr": {
+      "3": 16.842471376913416,
+      "5": null,
+      "10": null
+     },
+     "common": [
+      11.8215,
+      10.3804,
+      9.2706,
+      9.4812
+     ]
+    },
+    {
+     "key": "provisions",
+     "label": "Provisions and contingencies",
+     "indent": 0,
+     "kind": "line",
+     "unit": "INR_CR",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "yoy": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "cagr": {
+      "3": null,
+      "5": null,
+      "10": null
+     },
+     "common": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "key": "pbt",
+     "label": "Profit before tax",
+     "indent": 0,
+     "kind": "total",
+     "unit": "INR_CR",
+     "values": [
+      66238.18,
+      70545.9,
+      86154.62,
+      93902.79
+     ],
+     "yoy": [
+      null,
+      6.5034,
+      22.1256,
+      8.9933
+     ],
+     "cagr": {
+      "3": 12.337141396413465,
+      "5": null,
+      "10": null
+     },
+     "common": [
+      39.2052,
+      25.3587,
+      26.6901,
+      27.9451
+     ]
+    },
+    {
+     "key": "tax",
+     "label": "Tax",
+     "indent": 0,
+     "kind": "line",
+     "unit": "INR_CR",
+     "values": [
+      16611.74,
+      7782.71,
+      17501.49,
+      21193.15
+     ],
+     "yoy": [
+      null,
+      -53.1493,
+      124.8766,
+      21.0934
+     ],
+     "cagr": {
+      "3": 8.457634718324902,
+      "5": null,
+      "10": null
+     },
+     "common": [
+      9.8322,
+      2.7976,
+      5.4218,
+      6.307
+     ]
+    },
+    {
+     "key": "pat",
+     "label": "Net profit",
+     "indent": 0,
+     "kind": "total",
+     "unit": "INR_CR",
+     "values": [
+      49544.69,
+      62265.66,
+      67350.83,
+      70479.34
+     ],
+     "yoy": [
+      null,
+      25.6757,
+      8.1669,
+      4.6451
+     ],
+     "cagr": {
+      "3": 12.466083352511493,
+      "5": null,
+      "10": null
+     },
+     "common": [
+      29.3246,
+      22.3822,
+      20.8648,
+      20.9743
+     ]
+    },
+    {
+     "key": "eps",
+     "label": "EPS (Rs, adjusted)",
+     "indent": 0,
+     "kind": "derived",
+     "unit": "INR",
+     "values": [
+      22.1985,
+      20.4905,
+      22.0037,
+      45.7858
+     ],
+     "yoy": [
+      null,
+      -7.6941,
+      7.3851,
+      108.0821
+     ],
+     "cagr": {
+      "3": 27.292481371286172,
+      "5": null,
+      "10": null
+     }
+    }
+   ],
+   "common_base": "sales"
+  },
+  {
+   "key": "bs",
+   "title": "Balance sheet",
+   "rows": [
+    {
+     "key": "equity_capital",
+     "label": "Equity share capital",
+     "indent": 0,
+     "kind": "line",
+     "unit": "INR_CR",
+     "values": [
+      557.97,
+      759.69,
+      1530.44,
+      1539.34
+     ],
+     "yoy": [
+      null,
+      36.1525,
+      101.4559,
+      0.5815
+     ],
+     "common": [
+      0.0217,
+      0.0172,
+      0.0318,
+      0.0293
+     ]
+    },
+    {
+     "key": "reserves",
+     "label": "Reserves",
+     "indent": 0,
+     "kind": "line",
+     "unit": "INR_CR",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "yoy": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "common": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "key": "deposits",
+     "label": "Deposits",
+     "indent": 0,
+     "kind": "line",
+     "unit": "INR_CR",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "yoy": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "common": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "key": "borrowings",
+     "label": "Borrowings",
+     "indent": 0,
+     "kind": "line",
+     "unit": "INR_CR",
+     "values": [
+      315179.28,
+      809355.21,
+      732610.61,
+      664364.04
+     ],
+     "yoy": [
+      null,
+      156.792,
+      -9.4822,
+      -9.3155
+     ],
+     "common": [
+      12.2373,
+      18.345,
+      15.2033,
+      12.6254
+     ]
+    },
+    {
+     "key": "other_liabilities",
+     "label": "Other liabilities",
+     "indent": 0,
+     "kind": "line",
+     "unit": "INR_CR",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "yoy": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "common": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "key": "total_liabilities",
+     "label": "Total liabilities",
+     "indent": 0,
+     "kind": "total",
+     "unit": "INR_CR",
+     "values": [
+      2575562.4,
+      4411857.3,
+      4818767.11,
+      5262119.32
+     ],
+     "yoy": [
+      null,
+      71.2969,
+      9.2231,
+      9.2005
+     ],
+     "common": [
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ]
+    },
+    {
+     "key": "advances",
+     "label": "Advances",
+     "indent": 0,
+     "kind": "line",
+     "unit": "INR_CR",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "yoy": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "common": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "key": "investments",
+     "label": "Investments",
+     "indent": 0,
+     "kind": "line",
+     "unit": "INR_CR",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "yoy": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "common": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "key": "cash",
+     "label": "Cash and bank",
+     "indent": 0,
+     "kind": "line",
+     "unit": "INR_CR",
+     "values": [
+      236392.02,
+      342597.33,
+      322232.31,
+      365067.39
+     ],
+     "yoy": [
+      null,
+      44.9276,
+      -5.9443,
+      13.2932
+     ],
+     "common": [
+      9.1783,
+      7.7654,
+      6.687,
+      6.9376
+     ]
+    },
+    {
+     "key": "net_block",
+     "label": "Net block (fixed assets)",
+     "indent": 0,
+     "kind": "line",
+     "unit": "INR_CR",
+     "values": [
+      17755.9,
+      26833.29,
+      31473.53,
+      33980.78
+     ],
+     "yoy": [
+      null,
+      51.1232,
+      17.2928,
+      7.9662
+     ],
+     "common": [
+      0.6894,
+      0.6082,
+      0.6531,
+      0.6458
+     ]
+    },
+    {
+     "key": "other_assets",
+     "label": "Other assets",
+     "indent": 0,
+     "kind": "line",
+     "unit": "INR_CR",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "yoy": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "common": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "key": "total_assets",
+     "label": "Total assets",
+     "indent": 0,
+     "kind": "total",
+     "unit": "INR_CR",
+     "values": [
+      2575562.4,
+      4411857.3,
+      4818767.11,
+      5262119.32
+     ],
+     "yoy": [
+      null,
+      71.2969,
+      9.2231,
+      9.2005
+     ],
+     "common": [
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ]
+    },
+    {
+     "key": "gnpa",
+     "label": "Gross NPA",
+     "indent": 0,
+     "kind": "line",
+     "unit": "INR_CR",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "yoy": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "common": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "key": "nnpa",
+     "label": "Net NPA",
+     "indent": 0,
+     "kind": "line",
+     "unit": "INR_CR",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "yoy": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "common": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "key": "gnpa_pct",
+     "label": "Gross NPA %",
+     "indent": 0,
+     "kind": "pct",
+     "unit": "pct",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "key": "nnpa_pct",
+     "label": "Net NPA %",
+     "indent": 0,
+     "kind": "pct",
+     "unit": "pct",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "key": "casa_pct",
+     "label": "CASA ratio %",
+     "indent": 0,
+     "kind": "pct",
+     "unit": "pct",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "key": "car_pct",
+     "label": "Capital adequacy %",
+     "indent": 0,
+     "kind": "pct",
+     "unit": "pct",
+     "values": [
+      null,
+      null,
+      null,
+      null
+     ]
+    }
+   ],
+   "common_base": "total assets"
+  },
+  {
+   "key": "cf",
+   "title": "Cash flow",
+   "rows": [
+    {
+     "key": "cfo",
+     "label": "Cash from operating activity",
+     "indent": 0,
+     "kind": "line",
+     "unit": "INR_CR",
+     "values": [
+      47720.06,
+      102232.24,
+      119561.74,
+      111855.99
+     ],
+     "yoy": [
+      null,
+      114.2333,
+      16.9511,
+      -6.445
+     ],
+     "cagr": {
+      "3": 32.837110949350915,
+      "5": null,
+      "10": null
+     }
+    },
+    {
+     "key": "cfi",
+     "label": "Cash from investing activity",
+     "indent": 0,
+     "kind": "line",
+     "unit": "INR_CR",
+     "values": [
+      -439278.3,
+      -367256.42,
+      -371605.66,
+      -357717.11
+     ],
+     "yoy": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "cagr": {
+      "3": null,
+      "5": null,
+      "10": null
+     }
+    },
+    {
+     "key": "cff",
+     "label": "Cash from financing activity",
+     "indent": 0,
+     "kind": "line",
+     "unit": "INR_CR",
+     "values": [
+      417391.04,
+      334733.87,
+      241934.9,
+      297241.85
+     ],
+     "yoy": [
+      null,
+      -19.8033,
+      -27.7232,
+      22.8603
+     ],
+     "cagr": {
+      "3": -10.699146189082176,
+      "5": null,
+      "10": null
+     }
+    },
+    {
+     "key": "net_cash_flow",
+     "label": "Net cash flow",
+     "indent": 0,
+     "kind": "total",
+     "unit": "INR_CR",
+     "values": [
+      25832.8,
+      69709.69,
+      -10109.02,
+      51380.73
+     ],
+     "yoy": [
+      null,
+      169.8495,
+      -114.5016,
+      null
+     ],
+     "cagr": {
+      "3": 25.760116078570316,
+      "5": null,
+      "10": null
+     }
+    }
+   ],
+   "common_base": "total assets"
+  }
+ ],
+ "unit": "Rs crore",
+ "source": "yahoo",
+ "status": "reported",
+ "ttm_label": null,
+ "notes": [
+  "Yahoo Finance does not state consolidated or standalone; its figures are treated as consolidated.",
+  "Filing dates marked 'estimated' assume the regulatory deadline (45 days after a quarter, 60 after a year)."
+ ]
+}

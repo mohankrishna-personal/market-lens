@@ -1,0 +1,449 @@
+"""The formula catalogue: the single description of every number Market Lens calculates.
+
+It feeds three things at once so they cannot drift apart: the UI tooltips, the screener
+field list, and docs/FORMULAS.md (rendered by scripts/gen-formulas.sh).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Formula:
+    id: str
+    name: str
+    meaning: str            # one plain-English sentence
+    formula: str
+    unit: str               # pct | x | INR_CR | INR | days | score | count | text
+    category: str
+    higher_is_better: bool | None = None
+    notes: str = ""
+
+
+FORMULAS: dict[str, Formula] = {}
+
+
+def reg(id: str, name: str, meaning: str, formula: str, unit: str, category: str,
+        hib: bool | None = None, notes: str = "") -> None:
+    FORMULAS[id] = Formula(id, name, meaning, formula, unit, category, hib, notes)
+
+
+# --------------------------------------------------------------------------- line items
+# key -> (label, statement, unit). Monetary values are INR crore.
+LINE_ITEMS: dict[str, tuple[str, str, str]] = {
+    # Profit & loss
+    "revenue": ("Sales", "pl", "INR_CR"),
+    "raw_material_cost": ("Raw material cost", "pl", "INR_CR"),
+    "purchases_stock_in_trade": ("Purchase of traded goods", "pl", "INR_CR"),
+    "change_in_inventory": ("Change in inventory", "pl", "INR_CR"),
+    "employee_cost": ("Employee cost", "pl", "INR_CR"),
+    "power_fuel_cost": ("Power and fuel", "pl", "INR_CR"),
+    "other_mfg_cost": ("Other manufacturing expenses", "pl", "INR_CR"),
+    "selling_admin_cost": ("Selling and admin", "pl", "INR_CR"),
+    "other_expenses": ("Other expenses", "pl", "INR_CR"),
+    "total_expenses": ("Operating expenses", "pl", "INR_CR"),
+    "operating_profit": ("Operating profit", "pl", "INR_CR"),
+    "other_income": ("Other income", "pl", "INR_CR"),
+    "ebitda": ("EBITDA", "pl", "INR_CR"),
+    "depreciation": ("Depreciation", "pl", "INR_CR"),
+    "ebit": ("EBIT", "pl", "INR_CR"),
+    "operating_income": ("Operating income (after depreciation)", "pl", "INR_CR"),
+    "interest": ("Interest", "pl", "INR_CR"),
+    "exceptional_items": ("Exceptional items", "pl", "INR_CR"),
+    "pbt": ("Profit before tax", "pl", "INR_CR"),
+    "tax": ("Tax", "pl", "INR_CR"),
+    "pat": ("Net profit", "pl", "INR_CR"),
+    "pat_total": ("Profit for the period (before minority share)", "pl", "INR_CR"),
+    "minority_pat": ("Minority share of profit", "pl", "INR_CR"),
+    "associates_share": ("Share of associates and joint ventures", "pl", "INR_CR"),
+    "eps_basic": ("EPS (basic, reported)", "pl", "INR"),
+    "eps_diluted": ("EPS (diluted, reported)", "pl", "INR"),
+    "dividend_amount": ("Dividend amount", "pl", "INR_CR"),
+    # Banks / NBFCs
+    "interest_earned": ("Interest earned", "pl", "INR_CR"),
+    "interest_expended": ("Interest expended", "pl", "INR_CR"),
+    "nii": ("Net interest income", "pl", "INR_CR"),
+    "operating_expenses": ("Operating expenses", "pl", "INR_CR"),
+    "provisions": ("Provisions and contingencies", "pl", "INR_CR"),
+    "gnpa": ("Gross NPA", "bs", "INR_CR"),
+    "nnpa": ("Net NPA", "bs", "INR_CR"),
+    "gnpa_pct": ("Gross NPA %", "bs", "PCT"),
+    "nnpa_pct": ("Net NPA %", "bs", "PCT"),
+    "casa_pct": ("CASA ratio %", "bs", "PCT"),
+    "car_pct": ("Capital adequacy %", "bs", "PCT"),
+    "cet1_pct": ("CET1 capital ratio %", "bs", "PCT"),
+    "deposits": ("Deposits", "bs", "INR_CR"),
+    "advances": ("Advances", "bs", "INR_CR"),
+    # Balance sheet
+    "equity_capital": ("Equity share capital", "bs", "INR_CR"),
+    "reserves": ("Reserves", "bs", "INR_CR"),
+    "equity": ("Shareholders' funds", "bs", "INR_CR"),
+    "minority_interest": ("Minority interest", "bs", "INR_CR"),
+    "borrowings": ("Borrowings", "bs", "INR_CR"),
+    "other_liabilities": ("Other liabilities", "bs", "INR_CR"),
+    "payables": ("Trade payables", "bs", "INR_CR"),
+    "current_liabilities": ("Current liabilities", "bs", "INR_CR"),
+    "total_liabilities": ("Total liabilities", "bs", "INR_CR"),
+    "net_block": ("Net block (fixed assets)", "bs", "INR_CR"),
+    "cwip": ("Capital work in progress", "bs", "INR_CR"),
+    "investments": ("Investments", "bs", "INR_CR"),
+    "other_assets": ("Other assets", "bs", "INR_CR"),
+    "receivables": ("Receivables", "bs", "INR_CR"),
+    "inventory": ("Inventory", "bs", "INR_CR"),
+    "cash": ("Cash and bank", "bs", "INR_CR"),
+    "current_assets": ("Current assets", "bs", "INR_CR"),
+    "total_assets": ("Total assets", "bs", "INR_CR"),
+    "shares_outstanding": ("Number of equity shares", "bs", "COUNT"),
+    "face_value": ("Face value", "bs", "INR"),
+    # Cash flow
+    "cfo": ("Cash from operating activity", "cf", "INR_CR"),
+    "cfi": ("Cash from investing activity", "cf", "INR_CR"),
+    "cff": ("Cash from financing activity", "cf", "INR_CR"),
+    "net_cash_flow": ("Net cash flow", "cf", "INR_CR"),
+    "capex": ("Capital expenditure", "cf", "INR_CR"),
+    "dividends_paid": ("Dividends paid", "cf", "INR_CR"),
+}
+
+FLOW_STATEMENTS = {"pl", "cf"}       # summed for TTM
+STOCK_STATEMENTS = {"bs"}            # latest value for TTM
+
+
+def statement_of(line_item: str) -> str:
+    return LINE_ITEMS[line_item][1] if line_item in LINE_ITEMS else "pl"
+
+
+# Display layouts. (key, indent, kind) where kind: line | total | derived | pct
+LAYOUT_GENERAL = {
+    "pl": [
+        ("revenue", 0, "total"),
+        ("total_expenses", 0, "line"),
+        ("raw_material_cost", 1, "line"), ("purchases_stock_in_trade", 1, "line"), ("change_in_inventory", 1, "line"),
+        ("employee_cost", 1, "line"),
+        ("power_fuel_cost", 1, "line"), ("other_mfg_cost", 1, "line"), ("selling_admin_cost", 1, "line"),
+        ("other_expenses", 1, "line"),
+        ("operating_profit", 0, "total"),
+        ("opm", 0, "pct"),
+        ("other_income", 0, "line"),
+        ("interest", 0, "line"),
+        ("depreciation", 0, "line"),
+        ("pbt", 0, "total"),
+        ("exceptional_items", 1, "line"),
+        ("tax", 0, "line"),
+        ("tax_rate", 0, "pct"),
+        ("pat", 0, "total"),
+        ("minority_pat", 1, "line"),
+        ("eps", 0, "derived"),
+        ("dividend_payout", 0, "pct"),
+    ],
+    "bs": [
+        ("equity_capital", 0, "line"), ("reserves", 0, "line"), ("borrowings", 0, "line"),
+        ("other_liabilities", 0, "line"), ("payables", 1, "line"),
+        ("total_liabilities", 0, "total"),
+        ("net_block", 0, "line"), ("cwip", 0, "line"), ("investments", 0, "line"),
+        ("other_assets", 0, "line"),
+        ("receivables", 1, "line"), ("inventory", 1, "line"), ("cash", 1, "line"),
+        ("total_assets", 0, "total"),
+    ],
+    "cf": [
+        ("cfo", 0, "line"), ("cfi", 0, "line"), ("cff", 0, "line"), ("net_cash_flow", 0, "total"),
+        ("capex", 0, "line"), ("fcf", 0, "derived"),
+    ],
+}
+
+LAYOUT_BANK = {
+    "pl": [
+        ("interest_earned", 0, "total"), ("interest_expended", 0, "line"), ("nii", 0, "total"),
+        ("other_income", 0, "line"), ("operating_expenses", 0, "line"), ("employee_cost", 1, "line"),
+        ("provisions", 0, "line"), ("pbt", 0, "total"), ("tax", 0, "line"), ("pat", 0, "total"),
+        ("eps", 0, "derived"),
+    ],
+    "bs": [
+        ("equity_capital", 0, "line"), ("reserves", 0, "line"), ("deposits", 0, "line"),
+        ("borrowings", 0, "line"), ("other_liabilities", 0, "line"), ("total_liabilities", 0, "total"),
+        ("advances", 0, "line"), ("investments", 0, "line"), ("cash", 0, "line"),
+        ("net_block", 0, "line"), ("other_assets", 0, "line"), ("total_assets", 0, "total"),
+        ("gnpa", 0, "line"), ("nnpa", 0, "line"), ("gnpa_pct", 0, "pct"), ("nnpa_pct", 0, "pct"),
+        ("casa_pct", 0, "pct"), ("car_pct", 0, "pct"), ("cet1_pct", 0, "pct"),
+    ],
+    "cf": [
+        ("cfo", 0, "line"), ("cfi", 0, "line"), ("cff", 0, "line"), ("net_cash_flow", 0, "total"),
+    ],
+}
+
+DERIVED_ROW_LABELS = {
+    "opm": "OPM %", "tax_rate": "Tax %", "eps": "EPS (Rs, adjusted)", "dividend_payout": "Dividend payout %",
+    "fcf": "Free cash flow",
+}
+
+# --------------------------------------------------------------------------- formulas
+# Size and valuation
+reg("market_cap", "Market cap", "What the whole company is worth at the latest share price.",
+    "Latest close x shares outstanding (as published by NSE; otherwise price x latest reported shares)", "INR_CR", "size")
+reg("enterprise_value", "Enterprise value", "The price of the whole business including its debt, net of its cash.",
+    "Market cap + borrowings + minority interest - cash and bank", "INR_CR", "size")
+reg("pe", "P/E", "How many rupees you pay for one rupee of yearly profit.",
+    "Market cap / net profit (TTM). Not shown when profit is zero or negative.", "x", "valuation", False)
+reg("pb", "P/B", "Price compared with the accounting net worth per share.",
+    "Market cap / shareholders' funds (latest)", "x", "valuation", False)
+reg("ps", "Price/Sales", "Price compared with yearly sales.", "Market cap / sales (TTM)", "x", "valuation", False)
+reg("ev_ebitda", "EV/EBITDA", "Enterprise value compared with operating cash profit before interest, tax and depreciation.",
+    "Enterprise value / EBITDA (TTM). Not shown when EBITDA is zero or negative.", "x", "valuation", False)
+reg("ev_sales", "EV/Sales", "Enterprise value compared with yearly sales.", "Enterprise value / sales (TTM)", "x", "valuation", False)
+reg("p_cfo", "Price/CFO", "Price compared with cash generated from operations.",
+    "Market cap / cash from operating activity (latest year)", "x", "valuation", False)
+reg("p_fcf", "Price/FCF", "Price compared with free cash flow.",
+    "Market cap / free cash flow (latest year). Not shown when free cash flow is zero or negative.", "x", "valuation", False)
+reg("peg", "PEG", "P/E relative to profit growth; below 1 means growth is cheap relative to price.",
+    "P/E / 3-year EPS CAGR in %. Not shown when growth is zero or negative.", "x", "valuation", False)
+reg("earnings_yield", "Earnings yield", "Operating profit you get per rupee of enterprise value.",
+    "EBIT (TTM) / enterprise value x 100", "pct", "valuation", True)
+reg("dividend_yield", "Dividend yield", "Yearly dividend as a percentage of the share price.",
+    "Dividend per share (latest year) / price x 100", "pct", "valuation", True)
+reg("dividend_payout", "Dividend payout", "Share of profit paid out as dividends.",
+    "Dividends / net profit x 100", "pct", "cash", None)
+
+# Per share
+reg("eps", "EPS", "Profit earned for each share.",
+    "Net profit (TTM) / shares outstanding. Historical values are restated for later splits and bonuses.", "INR", "per_share", True)
+reg("bvps", "Book value per share", "Accounting net worth for each share.",
+    "Shareholders' funds / shares outstanding", "INR", "per_share", True)
+reg("dps", "Dividend per share", "Dividend paid for each share.", "Dividend amount / shares outstanding", "INR", "per_share", True)
+reg("sales_per_share", "Sales per share", "Yearly sales for each share.", "Sales (TTM) / shares outstanding", "INR", "per_share", True)
+
+# Returns
+reg("roe", "ROE", "Profit earned on shareholders' money.",
+    "Net profit / average shareholders' funds x 100 (average of opening and closing)", "pct", "returns", True)
+reg("roce", "ROCE", "Operating profit earned on all the long-term money in the business.",
+    "EBIT / average capital employed x 100, where capital employed = shareholders' funds + minority interest + borrowings",
+    "pct", "returns", True)
+reg("roic", "ROIC", "After-tax operating profit earned on capital actually invested in operations.",
+    "EBIT x (1 - tax rate) / average invested capital x 100, where invested capital = shareholders' funds + minority interest + borrowings - cash",
+    "pct", "returns", True, "Tax rate = tax / PBT, limited to 0-50%; 25% is assumed (and flagged) when it cannot be measured.")
+reg("roa", "ROA", "Profit earned on every rupee of assets.", "Net profit / average total assets x 100", "pct", "returns", True)
+
+# Margins
+reg("opm", "OPM", "Operating profit kept from each rupee of sales.", "Operating profit / sales x 100", "pct", "margins", True,
+    "Operating profit = sales - operating expenses, before other income, interest and depreciation.")
+reg("ebitda_margin", "EBITDA margin", "EBITDA as a share of sales.", "EBITDA / sales x 100", "pct", "margins", True,
+    "EBITDA = operating profit + other income (= PBT + interest + depreciation, before exceptional items).")
+reg("ebit_margin", "EBIT margin", "Profit before interest and tax as a share of sales.", "EBIT / sales x 100", "pct", "margins", True)
+reg("npm", "Net profit margin", "Net profit kept from each rupee of sales.", "Net profit / sales x 100", "pct", "margins", True)
+reg("tax_rate", "Effective tax rate", "Share of pre-tax profit paid as tax.", "Tax / profit before tax x 100", "pct", "margins", None)
+reg("pat_ex_exceptional", "Net profit excl. exceptionals", "Net profit with one-off items removed.",
+    "Net profit - exceptional items x (1 - tax rate)", "INR_CR", "margins", True)
+
+# Efficiency
+reg("asset_turnover", "Asset turnover", "Sales generated per rupee of assets.", "Sales / average total assets", "x", "efficiency", True)
+reg("fixed_asset_turnover", "Fixed asset turnover", "Sales generated per rupee of fixed assets.", "Sales / average net block", "x", "efficiency", True)
+reg("debtor_days", "Debtor days", "Days of sales waiting to be collected.", "Receivables / sales x 365", "days", "efficiency", False)
+reg("inventory_days", "Inventory days", "Days of sales held as stock.", "Inventory / sales x 365", "days", "efficiency", False,
+    "Sales is used as the base (cost of goods sold is not available for every source).")
+reg("payable_days", "Creditor days", "Days of sales owed to suppliers.", "Trade payables / sales x 365", "days", "efficiency", None)
+reg("cash_conversion_cycle", "Cash conversion cycle", "Days between paying suppliers and collecting from customers.",
+    "Debtor days + inventory days - creditor days", "days", "efficiency", False)
+
+# Leverage and liquidity
+reg("debt_to_equity", "Debt to equity", "Borrowed money for each rupee of shareholders' money.",
+    "Borrowings / shareholders' funds", "x", "leverage", False)
+reg("net_debt", "Net debt", "Borrowings left after using all cash.", "Borrowings - cash and bank", "INR_CR", "leverage", False)
+reg("net_debt_to_ebitda", "Net debt/EBITDA", "Years of EBITDA needed to repay net debt.", "(Borrowings - cash) / EBITDA (TTM)", "x", "leverage", False)
+reg("interest_coverage", "Interest coverage", "How many times operating profit covers the interest bill.",
+    "EBIT / interest", "x", "leverage", True)
+reg("current_ratio", "Current ratio", "Short-term assets for each rupee of short-term dues.", "Current assets / current liabilities", "x", "liquidity", True)
+reg("quick_ratio", "Quick ratio", "Like the current ratio, but ignoring stock that may be slow to sell.",
+    "(Current assets - inventory) / current liabilities", "x", "liquidity", True)
+
+# Cash
+reg("fcf", "Free cash flow", "Cash left after running the business and paying for capital expenditure.",
+    "Cash from operating activity - capital expenditure", "INR_CR", "cash", True)
+reg("cfo_to_pat", "CFO/PAT", "How much of reported profit turned up as cash.",
+    "Cash from operating activity / net profit. Not shown when profit is zero or negative.", "x", "cash", True)
+reg("cfo_to_ebitda", "CFO/EBITDA", "Operating cash flow relative to EBITDA.", "Cash from operating activity / EBITDA", "x", "cash", True)
+reg("fcf_margin", "FCF margin", "Free cash flow as a share of sales.", "Free cash flow / sales x 100", "pct", "cash", True)
+
+# DuPont (5-stage)
+reg("dupont_tax_burden", "Tax burden", "Share of pre-tax profit kept after tax.", "Net profit / profit before tax", "x", "dupont", True)
+reg("dupont_interest_burden", "Interest burden", "Share of operating profit left after interest.", "Profit before tax / EBIT", "x", "dupont", True)
+reg("dupont_ebit_margin", "EBIT margin (DuPont)", "Operating profit per rupee of sales.", "EBIT / sales", "x", "dupont", True)
+reg("dupont_asset_turnover", "Asset turnover (DuPont)", "Sales per rupee of assets.", "Sales / average total assets", "x", "dupont", True)
+reg("dupont_leverage", "Equity multiplier", "Assets carried for each rupee of shareholders' money.",
+    "Average total assets / average shareholders' funds", "x", "dupont", None)
+reg("dupont_roe", "ROE (DuPont)", "ROE rebuilt from its five drivers.",
+    "Tax burden x interest burden x EBIT margin x asset turnover x equity multiplier x 100", "pct", "dupont", True)
+
+# Growth
+reg("growth_yoy", "YoY growth", "Change compared with the same period a year earlier.",
+    "(This period - same period last year) / same period last year x 100. Not shown when the base is zero or negative.", "pct", "growth", True)
+reg("growth_qoq", "QoQ growth", "Change compared with the previous quarter.",
+    "(This quarter - previous quarter) / previous quarter x 100. Not shown when the base is zero or negative.", "pct", "growth", True)
+reg("cagr", "CAGR", "The steady yearly growth rate that links the start and end values.",
+    "(End / start)^(1 / years) - 1, x 100. Needs both values to be positive.", "pct", "growth", True)
+reg("ttm", "TTM", "The latest twelve months.",
+    "P&L and cash-flow items: sum of the last four quarters. Balance-sheet items: latest reported value.", "INR_CR", "growth", None)
+
+# Banks and NBFCs
+reg("nim", "Net interest margin", "Interest spread earned on the balance sheet.",
+    "Net interest income / average total assets x 100", "pct", "bank", True,
+    "Average total assets stands in for average interest-earning assets, which filings do not always give.")
+reg("cost_to_income", "Cost to income", "Operating cost for each rupee of income.",
+    "Operating expenses / (net interest income + other income) x 100", "pct", "bank", False)
+reg("credit_cost", "Credit cost", "Provisions as a share of loans.", "Provisions / average advances x 100", "pct", "bank", False)
+reg("p_abv", "P/ABV", "Price compared with book value after removing net bad loans.",
+    "Market cap / (shareholders' funds - net NPA)", "x", "bank", False)
+reg("gnpa_pct", "Gross NPA %", "Bad loans as a share of all loans, before provisions.", "As reported", "pct", "bank", False)
+reg("nnpa_pct", "Net NPA %", "Bad loans as a share of all loans, after provisions.", "As reported", "pct", "bank", False)
+reg("casa_pct", "CASA ratio", "Share of deposits in low-cost current and savings accounts.", "As reported", "pct", "bank", True)
+reg("car_pct", "Capital adequacy", "Capital held against risk-weighted assets.", "As reported", "pct", "bank", True)
+
+# Technicals
+reg("sma", "Simple moving average", "Average closing price over the last N sessions.", "Sum of last N closes / N", "INR", "technical")
+reg("ema", "Exponential moving average", "Moving average that weights recent prices more.",
+    "EMA today = close x k + EMA yesterday x (1 - k), k = 2 / (N + 1); seeded with the first close", "INR", "technical")
+reg("rsi", "RSI (14)", "Momentum gauge from 0 to 100; above 70 is often called overbought, below 30 oversold.",
+    "100 - 100 / (1 + average gain / average loss), Wilder smoothing over 14 sessions", "score", "technical")
+reg("macd", "MACD (12, 26, 9)", "Trend gauge from the gap between a fast and a slow moving average.",
+    "MACD = EMA12 - EMA26; signal = EMA9 of MACD; histogram = MACD - signal", "INR", "technical")
+reg("bollinger", "Bollinger Bands (20, 2)", "A band two standard deviations either side of the 20-day average.",
+    "SMA20 +/- 2 x standard deviation of the last 20 closes (population)", "INR", "technical")
+reg("atr", "ATR (14)", "Average daily trading range, including gaps.",
+    "Wilder average over 14 sessions of max(high - low, |high - previous close|, |low - previous close|)", "INR", "technical")
+reg("adx", "ADX (14)", "Strength of a trend regardless of direction; above 25 is usually called trending.",
+    "Wilder-smoothed average of DX = |+DI - -DI| / (+DI + -DI) x 100", "score", "technical")
+reg("supertrend", "Supertrend (10, 3)", "A trailing line that flips between support and resistance.",
+    "Bands = (high + low) / 2 +/- 3 x ATR10; the line follows the lower band in an uptrend and the upper band in a downtrend", "INR", "technical")
+reg("vwap", "VWAP (rolling 20)", "Average price weighted by volume over the last 20 sessions.",
+    "Sum(typical price x volume) / sum(volume) over 20 sessions, typical price = (high + low + close) / 3", "INR", "technical")
+reg("return_period", "Return", "Price change over the period, adjusted for splits and bonuses.",
+    "Close today / close N sessions ago - 1, x 100 (1W = 5, 1M = 21, 3M = 63, 6M = 126, 1Y = 252 sessions)", "pct", "technical", True)
+reg("dist_52w_high", "Distance from 52-week high", "How far the price sits below its highest close of the last year.",
+    "(Close / highest high of last 252 sessions - 1) x 100", "pct", "technical", True)
+reg("rs_rank", "Relative strength rank", "Where the stock's one-year price performance ranks in the market, 1 (weakest) to 99 (strongest).",
+    "Percentile rank across all stocks of 0.4 x 3M return + 0.2 x 6M return + 0.2 x 9M return + 0.2 x 12M return", "score", "technical", True,
+    "Our own transparent formula; needs about a year of price history.")
+reg("beta", "Beta vs Nifty 50", "How much the stock tends to move when the Nifty 50 moves 1%.",
+    "Covariance(stock daily returns, Nifty 50 daily returns) / variance(Nifty 50 daily returns), last 252 sessions", "x", "technical")
+reg("volatility", "Volatility (1Y)", "How much the price swings, annualised.",
+    "Standard deviation of daily log returns over 252 sessions x sqrt(252) x 100", "pct", "technical", False)
+reg("avg_traded_value", "Average traded value", "Average rupee value traded per day.", "Mean of daily turnover over the period", "INR_CR", "technical", True)
+reg("delivery_pct", "Delivery %", "Share of traded shares that were actually delivered rather than squared off intraday.",
+    "Delivered quantity / traded quantity x 100 (as published by NSE); period values are the average of daily figures", "pct", "technical")
+reg("volume_ratio", "Volume vs 20-day average", "Today's volume compared with its recent average.", "Volume / average volume of the previous 20 sessions", "x", "technical")
+
+
+# Ownership
+reg("promoter_holding", "Promoter holding", "Share of the company held by its promoters and promoter group.",
+    "Promoter and promoter-group shares / all shares x 100, as filed in the latest shareholding pattern", "pct", "ownership", None)
+reg("fii_holding", "FII holding", "Share held by foreign institutional (portfolio) investors.",
+    "Foreign institutional shares / all shares x 100, as filed", "pct", "ownership", None)
+reg("dii_holding", "DII holding", "Share held by domestic institutions: mutual funds, insurers, banks, pension funds.",
+    "Domestic institutional shares / all shares x 100, as filed", "pct", "ownership", None)
+reg("public_holding", "Public holding", "Share held by everyone other than the promoters.",
+    "Public shares / all shares x 100, as filed", "pct", "ownership", None)
+reg("holding_change", "Change in holding", "How a holder group's stake moved since the previous quarter.",
+    "Holding % this quarter - holding % previous quarter (percentage points)", "pct", "ownership", None)
+reg("pledged_pct", "Pledged percentage", "Share of the promoters' own holding that is pledged or otherwise encumbered.",
+    "Promoter shares pledged or encumbered / promoter shares x 100", "pct", "ownership", False,
+    "From the exchange's pledge disclosure, else the shareholding pattern. Shares pledged in the depository by other holders are not counted.")
+reg("cet1_pct", "CET1 ratio", "A bank's core equity capital against its risk-weighted assets.", "As reported", "pct", "bank", True)
+
+# Standard models
+reg("piotroski", "Piotroski F-score", "Nine pass/fail tests of profitability, balance-sheet strength and efficiency; 8 or 9 is strong.",
+    "One point each for: profit > 0; operating cash flow > 0; ROA up; cash flow > profit; borrowings/assets not up; "
+    "current ratio up; no new shares; margin up; asset turnover up", "score", "models", True,
+    "ROA and turnover use opening assets. Gross margin is used when material costs are reported, else operating margin. "
+    "Shown only when all nine tests can be evaluated. Not for financial companies.")
+reg("altman_z", "Altman Z-score", "A bankruptcy-risk gauge: above 2.99 safe, 1.81 to 2.99 grey, below 1.81 distress.",
+    "1.2 x working capital/assets + 1.4 x reserves/assets + 3.3 x EBIT/assets + 0.6 x market cap/total liabilities + 1.0 x sales/assets",
+    "x", "models", True, "The original 1968 model for listed manufacturers; reserves stand in for retained earnings. Not for financial companies.")
+reg("beneish_m", "Beneish M-score", "A screen for possible earnings manipulation; above -1.78 deserves a closer look.",
+    "-4.84 + 0.920 DSRI + 0.528 GMI + 0.404 AQI + 0.892 SGI + 0.115 DEPI - 0.172 SGAI + 4.679 TATA - 0.327 LVGI", "x", "models", False,
+    "SGAI uses employee plus other expenses (selling and admin costs are not reported separately); LVGI uses total liabilities / assets. "
+    "Not for financial companies.")
+
+# Scorecard (our own transparent model)
+reg("scorecard_pillar", "Scorecard pillar", "How the company ranks among its peers on one theme, from 0 (worst) to 10 (best).",
+    "Weighted average of the pillar's inputs' percentile ranks among peers / 10. Needs at least half of the inputs.", "score", "scores", True,
+    "Peers: same industry and same type of business; the sector, then the whole market, when fewer than five peers have the figure. "
+    "Weights are editable in Settings. Green from 7, amber from 4, red below.")
+reg("composite_score", "Composite score", "One 0-100 number combining durability, valuation and momentum.",
+    "Weighted mean of durability (profitability, financial health, growth), valuation, and momentum (performance, entry point, "
+    "relative strength rank); default weights 40 / 30 / 30", "score", "scores", True,
+    "A missing group is left out and the others re-weighted; at least two groups are needed.")
+reg("rsi_fit", "RSI closeness to 60", "Scores an RSI near 60 (a steady uptrend that is not overheated) highest.",
+    "max(0, 100 - |RSI - 60| x 2.5)", "score", "scores", True)
+reg("pe_vs_own", "P/E to own median", "Today's P/E relative to what the company itself has usually traded at.",
+    "P/E (TTM) / median of the P/E at each of the last five financial year-ends (needs at least three)", "x", "valuation", False)
+reg("forensics_score", "Forensics score", "A 0-100 checklist score; each red flag that fires costs points.",
+    "100 - sum of penalties (high 20, medium 10, low 5) over the checks that could be evaluated; needs at least four", "score", "scores", True,
+    "Checks that cannot be run (data not loaded) are listed as unchecked and do not count for or against.")
+
+# Valuation models
+reg("dcf_fcff", "DCF (free cash flow to the firm)", "What the business's future cash flows are worth today, per share.",
+    "Sum of [EBIT x (1 - tax) + depreciation - capex - change in working capital] / (1 + WACC)^t, plus a terminal value "
+    "= final cash flow x (1 + g) / (WACC - g); less net debt and minority interest; divided by shares", "INR", "valuation_models", None,
+    "Not used for banks, NBFCs and insurers. An estimate from the stated assumptions, never a target price.")
+reg("dcf_fcfe", "DCF (free cash flow to equity)", "The value of cash flows left for shareholders after interest and reinvestment.",
+    "Sum of [(EBIT - interest) x (1 - tax) + depreciation - capex - change in working capital + new borrowing] / (1 + cost of equity)^t, "
+    "plus terminal value; divided by shares", "INR", "valuation_models", None)
+reg("reverse_dcf", "Reverse DCF", "The sales growth the current share price already assumes.",
+    "The first-stage growth rate at which the DCF value per share equals today's price (found by bisection)", "pct", "valuation_models", None)
+reg("margin_of_safety", "Margin of safety", "How far the price sits below the estimated value.",
+    "(Estimated value - price) / estimated value x 100; negative when the price is above the estimate", "pct", "valuation_models", True)
+reg("graham_number", "Graham number", "Benjamin Graham's ceiling price for a defensive investor.",
+    "sqrt(22.5 x EPS x book value per share); needs both to be positive", "INR", "valuation_models", None)
+reg("eps_multiple", "EPS growth and exit multiple", "Grow earnings, apply an exit P/E, and discount back to today.",
+    "EPS x (1 + growth)^years x exit P/E / (1 + discount rate)^years", "INR", "valuation_models", None)
+reg("book_value_model", "Book value model", "Compound book value at the retained ROE, apply an exit P/B, add dividends.",
+    "Present value of dividends + book value after n years x exit P/B / (1 + discount rate)^n, book growing at ROE x (1 - payout)",
+    "INR", "valuation_models", None)
+reg("ddm", "Dividend discount model", "The present value of all future dividends.",
+    "Gordon growth: next dividend / (cost of equity - growth); two-stage: high-growth dividends discounted, then Gordon growth",
+    "INR", "valuation_models", None)
+reg("residual_income", "Residual income", "Book value plus the value of profits earned above the cost of equity (used for lenders).",
+    "Book value + sum of book x (ROE - cost of equity) / (1 + cost of equity)^t + terminal value", "INR", "valuation_models", None)
+reg("justified_pb", "P/B justified by ROE", "The price-to-book multiple a lender's ROE supports.",
+    "(ROE - growth) / (cost of equity - growth)", "x", "valuation_models", None)
+reg("valuation_band", "Valuation band", "Where today's multiple sits against its own history.",
+    "Average and +/-1 and +/-2 standard deviations of the month-end multiple, each month using only results filed by then", "x",
+    "valuation_models", None)
+
+
+def formula(id: str) -> Formula:
+    return FORMULAS[id]
+
+
+def as_dicts() -> list[dict]:
+    return [f.__dict__ for f in FORMULAS.values()]
+
+
+CATEGORY_TITLES = {
+    "size": "Size", "valuation": "Valuation", "per_share": "Per share", "returns": "Return ratios",
+    "margins": "Margins", "efficiency": "Efficiency", "leverage": "Leverage", "liquidity": "Liquidity",
+    "cash": "Cash flow", "dupont": "DuPont analysis (5-stage)", "growth": "Growth and periods",
+    "bank": "Banks and NBFCs", "technical": "Technicals", "ownership": "Ownership",
+    "models": "Standard models", "scores": "Scorecard and forensics (Market Lens's own model)",
+    "valuation_models": "Valuation Lab",
+}
+
+
+def render_markdown() -> str:
+    lines = [
+        "# Formula catalogue", "",
+        "Generated from `backend/marketlens/calc/catalogue.py` by `scripts/gen-formulas.sh`. Do not edit by hand.",
+        "", "Conventions:", "",
+        "- Monetary values are in INR crore unless stated. Missing inputs give \"—\", never 0.",
+        "- TTM: P&L and cash-flow items are the sum of the last four quarters; balance-sheet items use the latest value.",
+        "- Averages of opening and closing balances are used where a flow is compared with a balance.",
+        "- Prices are adjusted for splits and bonuses; dividends are not reinvested (price return).",
+        "",
+    ]
+    for cat, title in CATEGORY_TITLES.items():
+        items = [f for f in FORMULAS.values() if f.category == cat]
+        if not items:
+            continue
+        lines += [f"## {title}", "", "| Metric | Meaning | Formula | Unit |", "|---|---|---|---|"]
+        for f in items:
+            note = f" *{f.notes}*" if f.notes else ""
+            lines.append(f"| **{f.name}** (`{f.id}`) | {f.meaning} | {f.formula}{note} | {f.unit} |")
+        lines.append("")
+    return "\n".join(lines)

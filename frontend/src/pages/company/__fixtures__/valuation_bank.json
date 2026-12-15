@@ -1,0 +1,211 @@
+{
+ "available": true,
+ "isin": "INE040A01034",
+ "name": "HDFC Bank Limited",
+ "symbol": "HDFCBANK",
+ "price": 875.0,
+ "data_as_of": "2026-12-14",
+ "basis": "C",
+ "bases_available": ["C", "S"],
+ "source": "nse_xbrl, yahoo",
+ "status": "reported",
+ "is_lender": true,
+ "is_financial": true,
+ "financial_kind": "bank",
+ "bands": [
+  {
+   "key": "pe",
+   "title": "P/E",
+   "points": [
+    {"d": "2022-10-31", "v": 19.97331259483085},
+    {"d": "2023-02-28", "v": 20.320766142137245},
+    {"d": "2023-06-30", "v": 20.638908792313256},
+    {"d": "2023-10-31", "v": 15.123433810779265},
+    {"d": "2024-02-29", "v": 18.044636158322312},
+    {"d": "2024-06-28", "v": 19.997109570827906},
+    {"d": "2024-10-31", "v": 19.13970044400508},
+    {"d": "2025-02-28", "v": 19.041329955608635},
+    {"d": "2025-06-30", "v": 21.817984961691756},
+    {"d": "2025-10-31", "v": 21.089127229004212},
+    {"d": "2026-02-27", "v": 18.441243125211315},
+    {"d": "2026-06-30", "v": 16.1643132016799},
+    {"d": "2026-10-30", "v": 13.333840031957202}
+   ],
+   "current": 16.84051678401061,
+   "count": 51,
+   "mean": 18.578318370158623,
+   "median": 19.041329955608635,
+   "sd": 2.3856521171552134,
+   "low2": 13.807014135848195,
+   "low1": 16.19266625300341,
+   "high1": 20.963970487313837,
+   "high2": 23.34962260446905,
+   "percentile": 25.49019607843137,
+   "zone": "within 1 SD of its average",
+   "reason": null,
+   "formula_id": "pe"
+  },
+  {
+   "key": "pb",
+   "title": "P/B",
+   "points": [
+    {"d": "2022-10-31", "v": 3.1780787858749617},
+    {"d": "2023-02-28", "v": 3.3965756837613337},
+    {"d": "2023-06-30", "v": 3.2598376822037025},
+    {"d": "2023-10-31", "v": 2.8289351932371964},
+    {"d": "2024-02-29", "v": 3.6578845571086496},
+    {"d": "2024-06-28", "v": 2.8233095831037924},
+    {"d": "2024-10-31", "v": 2.7668668012163726},
+    {"d": "2025-02-28", "v": 2.768511683576581},
+    {"d": "2025-06-30", "v": 2.9628952316439383},
+    {"d": "2025-10-31", "v": 2.8128431188091017},
+    {"d": "2026-02-27", "v": 2.5332121777036587},
+    {"d": "2026-06-30", "v": 2.1132884672727945},
+    {"d": "2026-10-30", "v": 1.7698819643510133}
+   ],
+   "current": 2.2353445710264674,
+   "count": 51,
+   "mean": 2.7922693552810145,
+   "median": 2.8289351932371964,
+   "sd": 0.46662756718731035,
+   "low2": 1.8590142209063938,
+   "low1": 2.325641788093704,
+   "high1": 3.258896922468325,
+   "high2": 3.725524489655635,
+   "percentile": 19.607843137254903,
+   "zone": "below its average (more than 1 SD)",
+   "reason": null,
+   "formula_id": "pb"
+  }
+ ],
+ "quick": [
+  {
+   "id": "graham",
+   "title": "Graham number",
+   "value": 676.4712844731489,
+   "reason": null,
+   "margin_of_safety": -29.34769295957178,
+   "assumptions": "sqrt(22.5 x EPS x book value per share)",
+   "formula_id": "graham_number"
+  },
+  {
+   "id": "own_pe",
+   "title": "EPS x own 5-year median P/E",
+   "value": 1014.4658086300408,
+   "reason": null,
+   "margin_of_safety": 13.747709133576299,
+   "assumptions": "TTM EPS x 19.5 (median P/E at the last five year-ends)",
+   "formula_id": "pe_vs_own"
+  },
+  {
+   "id": "pb_roe",
+   "title": "P/B justified by ROE",
+   "value": 441.38945719365887,
+   "reason": null,
+   "margin_of_safety": -98.2376302241617,
+   "assumptions": "(ROE 14.0% - growth 5%) / (cost of equity 13% - growth 5%) x book value per share",
+   "formula_id": "justified_pb"
+  },
+  {
+   "id": "residual_income",
+   "title": "Residual income",
+   "value": 447.96757632190986,
+   "reason": null,
+   "margin_of_safety": -95.32663662497401,
+   "assumptions": "ROE 14.0% held for 10 years, cost of equity 13%, payout 20%, no growth afterwards",
+   "formula_id": "residual_income"
+  },
+  {
+   "id": "ddm",
+   "title": "Dividend discount (Gordon growth)",
+   "value": 176.28025747305952,
+   "reason": null,
+   "margin_of_safety": -396.3686873067588,
+   "assumptions": "Latest dividend per share growing 5% a year, cost of equity 13%",
+   "formula_id": "ddm"
+  }
+ ],
+ "peg": {"v": 2.7103623314889513, "reason": null, "growth_pct": 6.213382095949949},
+ "comparables": {
+  "available": true,
+  "industry": "Banks - Regional",
+  "rows": [
+   {
+    "multiple": "P/E",
+    "peer_median": 9.30483725347254,
+    "peers": 33,
+    "own": 16.84051678401061,
+    "implied_value": 483.4609710147801,
+    "margin_of_safety": -80.98668816293136,
+    "reason": null
+   },
+   {
+    "multiple": "P/B",
+    "peer_median": 1.1133289419416574,
+    "peers": 33,
+    "own": 2.2353445710264674,
+    "implied_value": 435.7998479633124,
+    "margin_of_safety": -100.7802444377313,
+    "reason": null
+   }
+  ],
+  "reason": null,
+  "note": "Peer medians are for the industry 'Banks - Regional' and the same type of business, excluding the company itself."
+ },
+ "prefill": null,
+ "dcf_base": null,
+ "per_share": {
+  "eps": {
+   "id": "eps",
+   "v": 51.958025470499635,
+   "unit": "INR",
+   "inputs": {"net_profit": 80102.13, "shares_cr": 1541.6700168},
+   "period": "TTM to Sep 2026",
+   "basis": "C",
+   "source": "nse_xbrl, yahoo",
+   "status": "reported",
+   "reason": null,
+   "calculated_on": "2026-12-15"
+  },
+  "bvps": {
+   "id": "bvps",
+   "v": 391.43853316457654,
+   "unit": "INR",
+   "inputs": {"shareholders_funds": 603469.05, "shares_cr": 1541.6700168},
+   "period": "as of Sep 2026",
+   "basis": "C",
+   "source": "nse_xbrl, yahoo",
+   "status": "reported",
+   "reason": null,
+   "calculated_on": "2026-12-15"
+  },
+  "dps": {
+   "id": "dps",
+   "v": 13.430876759852154,
+   "unit": "INR",
+   "inputs": {"dividend_amount": 20705.98, "shares_cr": 1541.6700168},
+   "period": "FY to Mar 2026",
+   "basis": "C",
+   "source": "nse_xbrl, yahoo",
+   "status": "reported",
+   "reason": null,
+   "calculated_on": "2026-12-15"
+  },
+  "roe": {
+   "id": "roe",
+   "v": 14.02086881687922,
+   "unit": "pct",
+   "inputs": {"net_profit": 80102.13, "avg_shareholders_funds": 571306.4650000001},
+   "period": "TTM to Sep 2026",
+   "basis": "C",
+   "source": "nse_xbrl, yahoo",
+   "status": "reported",
+   "reason": null,
+   "calculated_on": "2026-12-15"
+  }
+ },
+ "methods": ["residual_income", "pb_roe", "ddm"],
+ "dcf_note": "No free-cash-flow DCF is offered for banks, NBFCs and insurers: lending and borrowing are their operations, so 'free cash flow' has no clean meaning. They are valued on book value and returns instead.",
+ "band_note": "Each month uses only results that had been filed by then, and the market value of that month. Bands are the average and 1 and 2 standard deviations either side.",
+ "disclaimer": "An estimate from the assumptions shown, not a target price. For education and research only."
+}
