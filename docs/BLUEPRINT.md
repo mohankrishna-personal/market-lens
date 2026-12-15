@@ -21,26 +21,31 @@ app/  (also reachable as ~/Downloads/Mohan/Investment/Market Lens, a symlink)
 │   │   ├── db/               duck.py, sqlite.py, schema_duck.sql, schema_sqlite.sql
 │   │   ├── providers/        base.py (adapter interfaces), http.py (polite client),
 │   │   │                     nse.py, bse.py, yahoo.py, nse_filings.py (filings feeds),
-│   │   │                     xbrl.py (our XBRL reader: results + shareholding), rss.py (news)
+│   │   │                     xbrl.py (our XBRL reader: results + shareholding), rss.py (news),
+│   │   │                     nse_market.py (Phase 4 market reports + MoSPI IIP)
 │   │   ├── ingest/           fetch.py (download stage), daily.py (load one day, security master,
 │   │   │                     ISIN changes, adjustment factors), store.py (upserts, revision
 │   │   │                     log, quarantine), fundamentals_import.py, yahoo_fundamentals.py,
 │   │   │                     filings.py (results, shareholding, pledge, announcements),
-│   │   │                     jobs.py (runner, schedule, catch-up), quality.py
+│   │   │                     jobs.py (runner, schedule, catch-up), quality.py,
+│   │   │                     market.py (Market Pulse feeds, derivatives history, revision log)
 │   │   ├── calc/             the ONE calculation library: core.py (safe maths, Metric),
 │   │   │                     periods.py (FY, TTM), ratios.py, technicals.py, adjust.py,
 │   │   │                     models.py (Piotroski, Altman, Beneish), scores.py (scorecard),
 │   │   │                     flags.py (red flags, forensics), valuation.py (DCF and others),
 │   │   │                     pead.py (Day 0, SUE, surprise, AR/CAR, stage, PEAD Score),
 │   │   │                     backtest.py (Indian costs, portfolio engine, statistics),
+│   │   │                     mood.py (Market Mood gauge maths),
 │   │   │                     catalogue.py (formulas + line items + statement layouts)
 │   │   ├── screener/         lang.py (parser + SQL compiler), fields.py, engine.py, presets.py
 │   │   ├── services/         snapshot.py (screener table), fundamentals.py, company.py,
 │   │   │                     search.py, export.py, refresh.py, segments.py, ownership.py,
 │   │   │                     scores.py, valuation.py, sectors.py, timeline.py, overview.py,
 │   │   │                     pead.py (event database, scanner, study, calendar, price breaks),
-│   │   │                     backtests.py (signals, runs, saved strategies)
-│   │   └── api/routes.py     every route
+│   │   │                     backtests.py (signals, runs, saved strategies),
+│   │   │                     pulse.py (breadth, delivery, mood, widget payloads), alerts.py (rule engine,
+│   │   │                     notification queue), trackers.py (macro/commodity/production series)
+│   │   └── api/routes.py, api/routes_pulse.py (Phase 4: pulse, workspaces, trackers, alerts)
 │   └── tests/
 ├── frontend/                 React + TS + Vite + Tailwind + shadcn/ui + TanStack
 │   └── src/ (pages/, components/, components/ui/, lib/api.ts, lib/types.ts, lib/format.ts,
@@ -101,10 +106,13 @@ Swift → JS event: `window.__mlNativeEvent({type, ...})`
 The bridge answers only the main frame of the app's own origin. Native menu shortcuts
 (⌘Q ⌘H ⌘M ⌘W ⌘R ⌘P ⌘, ⌘0 ⌘+ ⌘− ⌃⌘F and the Edit keys) never reach the web UI; ⌘, sends `navigate` to `/settings`.
 
-Events: `{type:"navigate", path}` (menu-bar click) · `{type:"command-palette"}` (menu-bar search).
+Events: `{type:"navigate", path}` (menu-bar click or a clicked notification) · `{type:"command-palette"}` (menu-bar search).
 
 **Menu-bar item:** the shell polls `GET /api/native/menubar` (with the token) every 60 s:
-`{title, as_of, freshness, watchlist, colorblind, items:[{isin, symbol, name, price, change_pct}]}`. It never fetches prices itself.
+`{title, as_of, freshness, watchlist, colorblind, items:[{isin, symbol, name, price, change_pct}], mood:{date, score, zone, readings},
+alerts:{unread, recent:[{id, title, path}]}, notifications:[{ids, title, body, subtitle, path}]}`. It never fetches prices itself.
+It shows each queued notification once (`UNUserNotificationCenter`, else `osascript`) and then calls
+`POST /api/native/notifications/ack {ids, via}`, also when macOS refused it, so nothing repeats (decision 68).
 
 ## 3. Stores
 
@@ -142,6 +150,16 @@ Events: `{type:"navigate", path}` (menu-bar click) · `{type:"command-palette"}`
 | `pead_event_figures` | the reported comparables behind each event, by basis | `event_id, basis, line_item` |
 | `pead_event_returns` | stock return and AR vs Nifty 500, sector index and market model, Day -20..+120 | `event_id, rel_day` |
 | `pead_meta` | when the events were built, calculation version | `key` |
+| `participant_oi` | participant-wise F&O open interest (contracts) | `date, participant` |
+| `option_oi_daily` | index option and futures open interest per underlying | `date, underlying` |
+| `fii_dii_cash` | FII/DII cash buy, sell, net (Rs crore, provisional) | `date, category, scope` |
+| `surveillance`, `surveillance_meta` | ASM/GSM stays (first_seen .. last_seen) and each list's latest date | `list, symbol, first_seen` |
+| `deals` | bulk, block and short deals as published | `id` |
+| `insider_trades`, `sast_disclosures` | PIT and SAST disclosures with broadcast time and link | `id` |
+| `ipo_issues`, `market_holidays`, `upcoming_actions` | IPO status, holiday calendar, forward corporate actions | |
+| `market_revisions` | every changed stored market value (flows, OI, tracker points, holidays, surveillance stage) | append-only |
+| `market_daily`, `mood_readings`, `mood_daily`, `pulse_meta` | derived: breadth, delivery, highs/lows; the seven readings with sub-scores; the gauge; build time and each feed's last success or error | rebuilt by `services/pulse.build` |
+| `tracker_series`, `tracker_points` | tracker definitions and links; official and imported points | `id`; `series_id, date` |
 | `demo.*` | demonstration dataset in its own schema, never joined with real data | |
 
 Every fact row carries `source`, `retrieved_at`, period, `unit`, `basis` (C/S) and
@@ -155,7 +173,8 @@ Prices are stored **unadjusted**; adjusted series are computed on read from `adj
 **SQLite** (`sqlite/app.sqlite`), my own data. Schema: `backend/marketlens/db/schema_sqlite.sql`.
 `settings`, `watchlists`, `watchlist_items`, `saved_screens`, `saved_screen_versions`,
 `custom_ratios`, `brands`, `import_mappings`, `notes`, `valuation_snapshots`, `custom_kpis`,
-`strategies`, `strategy_versions`, `backtest_runs` (later phases add portfolios, journal, alerts). Score weights live in
+`strategies`, `strategy_versions`, `backtest_runs`, `workspaces` (Market Pulse layouts), `alerts`, `alert_state`
+(what each rule saw last), `alert_events` (inbox and notification queue) (later phases add portfolios and the journal). Score weights live in
 `settings` (`score_weights`, `pead_weights`, `pead_preset`).
 
 ## 4. API route map (all JSON, all under the token guard except `/health`)
@@ -203,6 +222,14 @@ Prices are stored **unadjusted**; adjusted series are computed on read from `adj
 | `GET /api/backtests/defaults` | strategy templates, cost defaults with notes |
 | CRUD `/api/backtests/strategies` (+ `/{id}/versions`) | saved strategies; every edit is a version |
 | `POST /api/backtests/run`; `GET /api/backtests/runs`, `GET`, `DELETE /api/backtests/runs/{id}` | run a specification or a saved version; stored, reproducible reports |
+| `GET /api/pulse/mood?days=` | the gauge, its seven readings (raw, sub-score, state, reason) and history |
+| `GET /api/pulse/{flows,breadth,delivery,mcap,surveillance,deals,insider,ipos,calendar,announcements,holidays,feeds,overview}` | Market Pulse widgets (`watchlist=` filters the stock-level ones) |
+| `POST /api/pulse/refresh` | run the Market Pulse update now |
+| `GET /api/company/{id}/market` | a company's deals, insider and SAST disclosures, surveillance history |
+| CRUD `/api/workspaces` | saved Market Pulse layouts |
+| `GET /api/trackers`, `GET`, `PUT`, `DELETE /api/trackers/{id}`, `POST /api/trackers/import/preview`, `/import/commit`, `GET /api/trackers/industries` | trackers, linked stocks, imports |
+| `GET /api/alerts/rules`; CRUD `/api/alerts`; `GET /api/alerts/events`; `POST /api/alerts/events/read`, `/api/alerts/check`, `/api/alerts/test-notification` | alert rules, inbox, check now |
+| `POST /api/native/notifications/ack` | the Mac shell has shown these notifications |
 
 `{id}` accepts an ISIN, an NSE symbol or a BSE scrip code.
 
@@ -236,4 +263,5 @@ documentation cannot drift from the code.
 | 1 | shell, security master, prices + delivery + adjustments, indices, imports, company page (header, chart, financials, ratios, peers), calculation library, screener, watchlists |
 | 2 | NSE results XBRL (S and C, segments, schedules, bank and NBFC formats), filing timestamps, shareholding and pledge, announcements, ratings, news headlines; scorecard, composite, Piotroski/Altman/Beneish, red flags and forensics; Valuation Lab; sector pages; filings timeline |
 | 3 | PEAD event database (filing and announcement times, Day 0, point-in-time SUE and operating surprise, price reaction, AR vs Nifty 500 / sector / market model), scanner with built-in screens, preset, stages and PEAD Score, event study (AAR/CAR with bands, windows, deciles), results calendar; backtest engine with Indian costs, delistings, price-break guard and in/out-of-sample split; PEAD and momentum strategies, saved versions and runs |
-| 4–6 | as in the master prompt; sidebar entries for later phases say so plainly rather than showing mock screens |
+| 4 | Market Pulse workspaces (17 widgets, saved layouts), Market Mood gauge (seven readings, history), FII/DII cash, participant-wise OI, breadth and delivery history, ASM/GSM with history and the red flag, bulk/block/short deals, insider and SAST disclosures, IPO and event calendar, trackers (market, MoSPI IIP, imports with stock links), alert engine (24 rules), Mac notifications and menu-bar mood and alerts |
+| 5–6 | as in the master prompt; sidebar entries for later phases say so plainly rather than showing mock screens (Technicals moved to 6, decision 72) |

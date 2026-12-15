@@ -1,6 +1,6 @@
 # Data-source register
 
-All URLs live in `backend/marketlens/endpoints.toml`. Last verified: **15 December 2026**.
+All URLs live in `backend/marketlens/endpoints.toml`. Last verified: **16 December 2026** (Phase 4 sources).
 Use is polite: a browser-like User-Agent, about one request a second per host, exponential
 back-off, a local raw cache, incremental updates only. A 403 is respected.
 
@@ -46,6 +46,24 @@ No new source: the PEAD engine and backtests are built from what Phases 1 and 2 
 | Results calendar | NSE board-meeting notices (daily bundle) | Already stored since Phase 1. |
 | Consensus estimates | none | The consensus-surprise column stays hidden; nothing is estimated. |
 
+## In use (Phase 4)
+
+| Data | Source | `endpoints.toml` key | History | Label in the app | Notes |
+|---|---|---|---|---|---|
+| Participant-wise open interest (Client, DII, FII, Pro): index and stock futures and options | NSE archives `fao_participant_oi_DDMMYYYY.csv` | `nse.market.participant_oi` | years back; the app loads two years on first launch | end-of-day | A file whose participants do not add up to its TOTAL (beyond rounding) or whose date differs is quarantined. Feeds the FII futures reading of the mood gauge. |
+| Index option and futures open interest (put-call ratio) | NSE F&O bhavcopy, UDiFF from 8 Jul 2024, legacy before | `nse.market.fo_udiff`, `fo_legacy` | as above | end-of-day | Only open interest per index is kept; the file is not stored. |
+| FII/FPI and DII cash-market buying and selling | NSE report (NSE + BSE + MSEI; and NSE alone) | `nse.market.fii_dii_all`, `fii_dii_nse` | latest day only: history builds up from 15 Dec 2026 | end-of-day, provisional | Revisions are logged. |
+| ASM (long and short term) and GSM lists | NSE surveillance reports | `nse.market.asm`, `gsm` | today's lists; stays tracked from 15 Dec 2026 | end-of-day | Feeds the ASM/GSM red flag and alerts. |
+| Bulk, block and short-selling deals | NSE large-deals snapshot | `nse.market.large_deals` | latest day only: builds up from 14-15 Dec 2026 | end-of-day | Client names as disclosed. |
+| Insider trades (SEBI PIT) | NSE disclosures, per company | `nse.market.insider_company` | two years per company fetched | end-of-day | Fetched on Refresh and for watchlist companies each evening. |
+| Takeover disclosures (SAST Regulation 29) | NSE disclosures | `nse.market.sast` | last seven days each evening, accumulating | end-of-day | |
+| IPOs: open, upcoming, recently closed | NSE public issues | `nse.market.ipo_current`, `ipo_upcoming`, `ipo_past` | current, plus closed in the last 120 days | end-of-day | The past-issues list (about 0.5 MB) is fetched at most every three days. |
+| Trading holidays | NSE holiday master | `nse.market.holidays` | current year | end-of-day | Also used so that holidays do not count as missed trading days. |
+| Corporate actions ahead (ex-dates for the next 60 days) | NSE corporate-actions listing | `nse.market.corporate_actions_upcoming` | forward calendar | end-of-day | Shown on the calendar only; price adjustment still comes from the daily bundle (decision 59). |
+| Index of Industrial Production (general index, growth) | MoSPI official API | `mospi.iip_monthly` | base 2022-23, April 2023 onwards | official statistics | Fetched at most weekly. |
+| Breadth, delivery %, 52-week highs and lows, Market Mood | Calculated from the NSE files above and the bhavcopy | — | 2016 onwards (delivery from 2020) | end-of-day | See the formula catalogue, section Market Pulse. |
+| Macro, commodity and production series I import | CSV / Excel | — | whatever the file holds | imported | Re-imports log changed values. |
+
 ## Tried and not used
 
 | Source | Result on 15 Dec 2026 | What we do instead |
@@ -55,12 +73,13 @@ No new source: the PEAD engine and backtests are built from what Phases 1 and 2 
 | `api.bseindia.com/.../AnnSubCategoryGetData` (BSE announcements and results) | 403 to automated requests | NSE filings; BSE-only companies keep the fallback or my imports. |
 | `moneycontrol.com/rss` | 403 to automated requests | The other three news feeds. |
 | `nse-xbrl-parser` (PyPI) | Assessed from its documentation; not run | Our own parser (decision 26). |
+| `nseindia.com/api/historical/bulk-deals`, `historical/block-deals` | 503 to automated requests (16 Dec 2026) | The daily large-deals snapshot, stored each evening. |
+| `nseindia.com/api/corporates-pit` without a symbol (market-wide insider trades) | Returns no rows (16 Dec 2026) | The same listing per company. |
+| MoSPI API, CPI (base 2024) | Not offered; the 2012-base series ends in December 2025 | CPI is import-only. |
 
 ## Planned
 
 | Phase | Data | Intended source |
 |---|---|---|
-| 4 | Insider (PIT) and takeover (SAST) disclosures, bulk and block deals | NSE filings feeds |
-| 4 | FII/DII cash, participant-wise F&O OI, F&O bhavcopy, ASM/GSM, deals, holidays | NSE daily reports |
 | any | Consensus estimates | None by default. Only a licensed `EstimatesProvider` that I configure; otherwise the features stay off. |
 | any | Intraday or live quotes | Only a licensed or broker feed (read-only, keys in the Keychain). |

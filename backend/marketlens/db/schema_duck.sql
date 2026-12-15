@@ -543,5 +543,251 @@ CREATE TABLE IF NOT EXISTS pead_meta (
     value VARCHAR
 );
 
+-- ---------------------------------------------------------------------------- Market Pulse (Phase 4)
+-- Source facts from NSE's market reports. Every row carries its source and retrieval time; a changed
+-- stored value is written to market_revisions first (provisional figures are sometimes revised).
+
+-- Participant-wise open interest in equity derivatives (number of contracts), one row per participant.
+CREATE TABLE IF NOT EXISTS participant_oi (
+    date               DATE,
+    participant        VARCHAR,          -- Client | DII | FII | Pro | TOTAL (as published)
+    fut_idx_long       BIGINT,
+    fut_idx_short      BIGINT,
+    fut_stk_long       BIGINT,
+    fut_stk_short      BIGINT,
+    opt_idx_call_long  BIGINT,
+    opt_idx_put_long   BIGINT,
+    opt_idx_call_short BIGINT,
+    opt_idx_put_short  BIGINT,
+    opt_stk_call_long  BIGINT,
+    opt_stk_put_long   BIGINT,
+    opt_stk_call_short BIGINT,
+    opt_stk_put_short  BIGINT,
+    total_long         BIGINT,
+    total_short        BIGINT,
+    unit               VARCHAR DEFAULT 'contracts',
+    source             VARCHAR,
+    retrieved_at       TIMESTAMP,
+    status             VARCHAR DEFAULT 'reported',
+    PRIMARY KEY (date, participant)
+);
+
+-- Open interest of index derivatives per underlying, summed from the F&O bhavcopy (the file itself is not kept).
+CREATE TABLE IF NOT EXISTS option_oi_daily (
+    date          DATE,
+    underlying    VARCHAR,               -- NIFTY | BANKNIFTY | FINNIFTY | MIDCPNIFTY | NIFTYNXT50 ...
+    call_oi       DOUBLE,                -- all expiries
+    put_oi        DOUBLE,
+    near_expiry   DATE,
+    near_call_oi  DOUBLE,
+    near_put_oi   DOUBLE,
+    fut_oi        DOUBLE,
+    unit          VARCHAR,               -- as published by the file (open interest quantity)
+    source        VARCHAR,
+    retrieved_at  TIMESTAMP,
+    status        VARCHAR DEFAULT 'reported',
+    PRIMARY KEY (date, underlying)
+);
+
+-- FII/FPI and DII buying and selling in the cash market (Rs crore), NSE's provisional daily report.
+CREATE TABLE IF NOT EXISTS fii_dii_cash (
+    date         DATE,
+    category     VARCHAR,                -- FII | DII
+    scope        VARCHAR,                -- all_exchanges (NSE + BSE + MSEI) | nse
+    buy_value    DECIMAL(18, 2),
+    sell_value   DECIMAL(18, 2),
+    net_value    DECIMAL(18, 2),
+    unit         VARCHAR DEFAULT 'INR_CR',
+    source       VARCHAR,
+    retrieved_at TIMESTAMP,
+    status       VARCHAR DEFAULT 'provisional',
+    PRIMARY KEY (date, category, scope)
+);
+
+-- Surveillance lists (ASM long and short term, GSM). One row per stay on a list: first_seen .. last_seen.
+CREATE TABLE IF NOT EXISTS surveillance (
+    list         VARCHAR,                -- ASM-LT | ASM-ST | GSM
+    symbol       VARCHAR,
+    isin         VARCHAR,
+    company      VARCHAR,
+    stage        VARCHAR,
+    code         VARCHAR,
+    description  VARCHAR,
+    first_seen   DATE,
+    last_seen    DATE,
+    source       VARCHAR,
+    retrieved_at TIMESTAMP,
+    PRIMARY KEY (list, symbol, first_seen)
+);
+
+CREATE TABLE IF NOT EXISTS surveillance_meta (
+    list         VARCHAR PRIMARY KEY,
+    as_of        DATE,
+    members      INTEGER,
+    retrieved_at TIMESTAMP
+);
+
+-- Bulk, block and short-selling deals as published (client names as disclosed by the exchange).
+CREATE TABLE IF NOT EXISTS deals (
+    id           VARCHAR PRIMARY KEY,    -- hash of the published row
+    date         DATE,
+    kind         VARCHAR,                -- bulk | block | short
+    symbol       VARCHAR,
+    isin         VARCHAR,
+    security     VARCHAR,
+    client       VARCHAR,
+    side         VARCHAR,                -- BUY | SELL | NULL (short deals)
+    quantity     BIGINT,
+    price        DOUBLE,                 -- weighted average trade price
+    remarks      VARCHAR,
+    source       VARCHAR,
+    retrieved_at TIMESTAMP
+);
+
+-- Insider trading (SEBI PIT) disclosures, fetched per company.
+CREATE TABLE IF NOT EXISTS insider_trades (
+    id            VARCHAR PRIMARY KEY,   -- nse:pid:did
+    isin          VARCHAR,
+    symbol        VARCHAR,
+    company       VARCHAR,
+    person        VARCHAR,
+    category      VARCHAR,               -- Promoter | Director | KMP | Immediate relative | Other ...
+    security_type VARCHAR,
+    trade_type    VARCHAR,               -- Buy | Sell | Pledge | Revoke | ... as disclosed
+    mode          VARCHAR,
+    quantity      DOUBLE,
+    value         DOUBLE,                -- rupees
+    before_pct    DOUBLE,
+    after_pct     DOUBLE,
+    from_date     DATE,
+    to_date       DATE,
+    intimated_on  DATE,
+    broadcast_at  TIMESTAMP,             -- IST wall clock
+    link          VARCHAR,
+    source        VARCHAR,
+    retrieved_at  TIMESTAMP
+);
+
+-- Takeover-code (SAST Regulation 29) disclosures, market-wide.
+CREATE TABLE IF NOT EXISTS sast_disclosures (
+    id           VARCHAR PRIMARY KEY,    -- nse:application number
+    isin         VARCHAR,
+    symbol       VARCHAR,
+    company      VARCHAR,
+    acquirer     VARCHAR,
+    regulation   VARCHAR,
+    deal_type    VARCHAR,                -- Acquisition | Sale
+    promoter     BOOLEAN,
+    shares_after DOUBLE,
+    pct_after    DOUBLE,
+    period       VARCHAR,                -- as disclosed
+    broadcast_at TIMESTAMP,
+    link         VARCHAR,
+    source       VARCHAR,
+    retrieved_at TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS ipo_issues (
+    symbol           VARCHAR,
+    company          VARCHAR,
+    stage            VARCHAR,            -- open | upcoming | closed
+    segment          VARCHAR,            -- Mainboard | SME
+    issue_type       VARCHAR,
+    price_band       VARCHAR,            -- as published, e.g. "Rs.112 to Rs.118"
+    issue_size       DOUBLE,             -- shares offered
+    open_date        DATE,
+    close_date       DATE,
+    listing_date     DATE,
+    subscribed_times DOUBLE,             -- bids / shares offered, while open
+    security_type    VARCHAR,
+    source           VARCHAR,
+    retrieved_at     TIMESTAMP,
+    PRIMARY KEY (symbol, open_date)
+);
+
+CREATE TABLE IF NOT EXISTS market_holidays (
+    segment      VARCHAR,                -- CM (equities) | FO ...
+    date         DATE,
+    description  VARCHAR,
+    source       VARCHAR,
+    retrieved_at TIMESTAMP,
+    PRIMARY KEY (segment, date)
+);
+
+-- Corporate actions announced ahead (forward calendar). Kept apart from corporate_actions, which drives price adjustment.
+CREATE TABLE IF NOT EXISTS upcoming_actions (
+    symbol       VARCHAR,
+    isin         VARCHAR,
+    company      VARCHAR,
+    subject      VARCHAR,
+    ex_date      DATE,
+    record_date  DATE,
+    source       VARCHAR,
+    retrieved_at TIMESTAMP,
+    PRIMARY KEY (symbol, ex_date, subject)
+);
+
+CREATE SEQUENCE IF NOT EXISTS market_revision_seq;
+CREATE TABLE IF NOT EXISTS market_revisions (
+    id         BIGINT PRIMARY KEY DEFAULT nextval('market_revision_seq'),
+    dataset    VARCHAR,
+    row_key    VARCHAR,
+    field      VARCHAR,
+    old_value  VARCHAR,
+    new_value  VARCHAR,
+    source     VARCHAR,
+    revised_at TIMESTAMP
+);
+
+-- Derived Market Pulse tables, rebuilt by services/pulse.py (job `market_pulse`). Calculations, not source facts.
+CREATE TABLE IF NOT EXISTS mood_readings (
+    date     DATE,
+    reading  VARCHAR,
+    raw      DOUBLE,
+    score    DOUBLE,                     -- 0-100 percentile rank over the reading's last 250 sessions (NULL until it has them)
+    window_n INTEGER,
+    PRIMARY KEY (date, reading)
+);
+
+CREATE TABLE IF NOT EXISTS mood_daily (
+    date     DATE PRIMARY KEY,
+    score    DOUBLE,
+    zone     VARCHAR,
+    readings INTEGER,
+    missing  VARCHAR                     -- comma-separated reading keys left out that day
+);
+
+CREATE TABLE IF NOT EXISTS pulse_meta (
+    key   VARCHAR PRIMARY KEY,
+    value VARCHAR
+);
+
+-- Macro, commodity and production trackers. Series from the market tables are read on the fly;
+-- imported and official-statistics series keep their points here.
+CREATE TABLE IF NOT EXISTS tracker_series (
+    id          VARCHAR PRIMARY KEY,
+    name        VARCHAR,
+    category    VARCHAR,                 -- macro | commodity | production
+    unit        VARCHAR,
+    frequency   VARCHAR,                 -- daily | monthly | quarterly | irregular
+    origin      VARCHAR,                 -- market | official | imported
+    source      VARCHAR,
+    status      VARCHAR,                 -- reported | imported
+    description VARCHAR,
+    links       VARCHAR,                 -- JSON {"industries": [...], "symbols": [...]}
+    created_at  TIMESTAMP,
+    updated_at  TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS tracker_points (
+    series_id    VARCHAR,
+    date         DATE,                   -- the period's end date (a month's last day for monthly data)
+    value        DOUBLE,
+    source       VARCHAR,
+    retrieved_at TIMESTAMP,
+    status       VARCHAR,
+    PRIMARY KEY (series_id, date)
+);
+
 -- Demonstration data lives in its own schema and is never joined with the tables above.
 CREATE SCHEMA IF NOT EXISTS demo;

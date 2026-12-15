@@ -104,6 +104,7 @@ class EventContext:
     ratings: dict[str, list[dict]] = field(default_factory=dict)
     with_announcements: set[str] = field(default_factory=set)
     with_ratings: set[str] = field(default_factory=set)
+    surveillance: dict[str, list[str]] | None = None      # ISIN -> lists it is on today; None: lists not fetched
 
     @classmethod
     def load(cls, isin: str | None = None) -> EventContext:
@@ -145,6 +146,11 @@ class EventContext:
             ctx.ratings.setdefault(r["isin"], []).append({"action": r["action"], "agency": r["agency"], "rating": r["rating"],
                                                           "date": r["rated_on"].isoformat() if r["rated_on"] else None})
             ctx.with_ratings.add(r["isin"])
+        if duck.scalar("SELECT count(*) FROM surveillance_meta"):
+            ctx.surveillance = {}
+            for r in duck.rows("SELECT s.isin, s.list, s.stage FROM surveillance s JOIN surveillance_meta m ON m.list = s.list "
+                               f"AND m.as_of = s.last_seen WHERE s.isin IS NOT NULL {and_}", params):
+                ctx.surveillance.setdefault(r["isin"], []).append(f"{r['list']} {r['stage'] or ''}".strip())
         return ctx
 
 
@@ -157,6 +163,9 @@ def flag_inputs(isin: str, years: list[tuple[date, dict]], kind: str | None, mar
         x.promoter = ctx.promoter.get(isin, [])
         x.auditor_events = ctx.auditor.get(isin, []) if isin in ctx.with_announcements else None
         x.rating_actions = ctx.ratings.get(isin, []) if (isin in ctx.with_ratings or isin in ctx.with_announcements) else None
+        if ctx.surveillance is not None:
+            x.surveillance = bool(ctx.surveillance.get(isin))
+            x.surveillance_lists = ctx.surveillance.get(isin, [])
     return x
 
 

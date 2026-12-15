@@ -222,7 +222,10 @@ export function SectorsOverview() {
             <span><span className="num">{data.companies.toLocaleString("en-IN")}</span> companies in <span className="num">{data.sectors.length}</span> sectors, at the last close.</span>
           </span>
         }
-        right={<Segmented label="Return shown" size="md" value={mode} onChange={setMode} options={MODES} />}
+        right={<>
+          <Button asChild title="Macro, commodity and production series linked to stocks"><Link to="/sectors" search={{ view: "trackers" }}>Trackers</Link></Button>
+          <Segmented label="Return shown" size="md" value={mode} onChange={setMode} options={MODES} />
+        </>}
       />
 
       <div className="grid grid-cols-1 items-start gap-3 2xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">

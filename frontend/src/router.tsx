@@ -6,10 +6,12 @@ import { Compare } from "@/pages/Compare";
 import { Dashboard } from "@/pages/Dashboard";
 import { DataManagement } from "@/pages/DataManagement";
 import { Formulas } from "@/pages/Formulas";
+import { Alerts } from "@/pages/alerts/Alerts";
 import { Backtests } from "@/pages/backtests/Backtests";
 import { NewsFilings } from "@/pages/NewsFilings";
 import { PeadResearch } from "@/pages/pead/PeadResearch";
 import { Planned } from "@/pages/Planned";
+import { MarketPulse } from "@/pages/pulse/MarketPulse";
 import { Screener } from "@/pages/Screener";
 import { Sectors } from "@/pages/Sectors";
 import { SettingsPage } from "@/pages/Settings";
@@ -22,7 +24,7 @@ const rootRoute = createRootRoute({
   errorComponent: ({ error, reset }) => <ErrorState error={error} retry={reset} />,
 });
 
-const plannedPaths = ["/pulse", "/technicals", "/portfolio", "/journal", "/documents", "/alerts"];
+const plannedPaths = ["/technicals", "/portfolio", "/journal", "/documents"];
 
 export interface ScreenerSearch {
   q?: string;
@@ -42,6 +44,8 @@ export interface ValuationSearch {
 /** /sectors?name=Information%20Technology : one sector's page; without it, the overview. */
 export interface SectorSearch {
   name?: string;
+  view?: string;
+  series?: string;
 }
 /** /compare?ids=RELIANCE,TCS : up to four companies side by side (ISINs, NSE symbols or BSE codes, comma-separated). */
 export interface CompareSearch {
@@ -98,7 +102,11 @@ const routes = [
     getParentRoute: () => rootRoute,
     path: "/sectors",
     component: Sectors,
-    validateSearch: (s: Record<string, unknown>): SectorSearch => ({ name: typeof s.name === "string" ? s.name : undefined }),
+    validateSearch: (s: Record<string, unknown>): SectorSearch => ({
+      name: typeof s.name === "string" ? s.name : undefined,
+      view: s.view === "trackers" ? "trackers" : undefined,
+      series: typeof s.series === "string" ? s.series : undefined,
+    }),
   }),
   createRoute({
     getParentRoute: () => rootRoute,
@@ -135,6 +143,8 @@ const routes = [
       run: s.run !== undefined && Number.isFinite(Number(s.run)) ? Number(s.run) : undefined,
     }),
   }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/pulse", component: MarketPulse }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/alerts", component: Alerts }),
   createRoute({ getParentRoute: () => rootRoute, path: "/data", component: DataManagement }),
   createRoute({ getParentRoute: () => rootRoute, path: "/settings", component: SettingsPage }),
   createRoute({ getParentRoute: () => rootRoute, path: "/formulas", component: Formulas }),

@@ -47,6 +47,19 @@ Logs are in `~/Library/Application Support/Market Lens/logs/` (`backend.log`, `s
 | "Too few trades" or "incomplete quarters" warnings | Most loaded companies have about three years of quarterly filings | Load more companies' filings (Data Management) and rebuild the events |
 | Momentum backtest takes about 10 seconds | It ranks every NSE stock on every rebalance date | Normal |
 
+## Market Pulse and alerts (Phase 4)
+
+| What you see | Why | What to do |
+|---|---|---|
+| Right after an update, "The backend did not become ready within 90 seconds" | The rebuilt app is new to macOS, which may be asking for permission to read the project in your Downloads folder, or the previous copy was still closing | If macOS asks, click Allow. Then press **Retry** (it starts in a few seconds) |
+| The mood gauge says readings are "building history" | The derivatives readings need 250 sessions; the two-year download runs by itself on first launch (about 20 minutes) | Wait, or run **Market Pulse history** in Data Management. Progress shows there |
+| A widget says "Switched off: the source did not answer" | NSE refused or did not answer that report on the last try | Nothing to fix; it tries again each evening, or press **Refresh data**. The other widgets are unaffected |
+| FII/DII flows or deals show only a few days | NSE publishes these for the latest day only; history builds up from 15 Dec 2026 | Expected |
+| No insider trades for a company | Insider trades are fetched per company | Press **Refresh** on its page; watchlist companies are fetched each evening |
+| An alert never fires | Results-based rules start from the next result; event rules count only items published after the rule was created; a rule fires once per condition | Check the rule's "checked" time and any error on the Alerts → Rules list; **Check now** runs them |
+| No Mac notification, but the alert is in the inbox | Notifications are off in Settings or for that rule, macOS has not been allowed to show them, or it fired over three days ago | **Test notification** on the Alerts page; check System Settings → Notifications |
+| A tracker import skips rows | Rows without a date or a number are skipped (never stored as zero) | Check the date column and value column chosen in the import dialog |
+
 ## Useful commands
 
 ```bash
@@ -59,6 +72,12 @@ cd backend && uv run python -m marketlens.cli fetch --years 10
 
 ```bash
 tail -50 "$HOME/Library/Application Support/Market Lens/logs/backend.log"
+```
+
+Fetch today's Market Pulse reports and two years of derivatives history from the command line (quit the app first):
+
+```bash
+cd backend && uv run python -m marketlens.cli pulse --history-years 2
 ```
 
 Rebuild the PEAD events from the command line (quit the app first; it shares the database):

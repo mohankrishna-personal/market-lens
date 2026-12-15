@@ -47,3 +47,12 @@ pre-XBRL annual result from the results viewer (`detail_a2015.json`).
 | `nse_bc_rows.csv` | Rows of NSE's daily corporate-action file (`Bc*.csv` in the PR bundle), with the file's date in front: HAL's split listed for 29 then 28 Sep 2023, Britannia's and TVS Motor's bonus debentures / preference shares, Tide Water Oil's combined bonus + split next to the separate rows, Kritika Wires and Inox Wind ex-dates that moved, the HDFC Gold ETF split postponed from 2020 to 2021, City Union Bank's two bonus texts, Kaushalya Infrastructure's consolidation during a suspension, Asian Hotels (East)'s bonus on the day of a demerger |
 | `nse_closes.csv` | Unadjusted NSE closes around those dates (from the bhavcopies) |
 | `nse_mcap_face_values.csv` | Shriram Finance's face value from NSE's daily market-cap file, Dec 2024 to Jan 2025 (its 1:5 split never appears in the Bc file) |
+
+## nse/market (Phase 4)
+
+Real NSE responses saved on 15-16 Dec 2026 for the Market Pulse parsers: participant-wise open interest
+(2026 and a 2023 file in the older header style), FII/DII cash, ASM and GSM lists, the large-deals snapshot,
+the holiday calendar, IPO listings (the past-issues list cut to its first 60 entries), forward corporate
+actions, one company's insider trades (RELIANCE) and SAST disclosures. The two F&O bhavcopies keep the real
+header and only the real NIFTY and BANKNIFTY rows plus 40 RELIANCE rows (the full files are about 1 MB each);
+no value was changed.

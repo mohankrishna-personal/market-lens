@@ -1,0 +1,187 @@
+{
+ "lists": [
+  {
+   "list": "ASM-LT",
+   "label": "Long-term ASM",
+   "as_of": "2026-12-15",
+   "members": 117,
+   "added": 0
+  },
+  {
+   "list": "ASM-ST",
+   "label": "Short-term ASM",
+   "as_of": "2026-12-15",
+   "members": 39,
+   "added": 0
+  },
+  {
+   "list": "GSM",
+   "label": "Graded surveillance (GSM)",
+   "as_of": "2026-12-15",
+   "members": 76,
+   "added": 0
+  }
+ ],
+ "members": [
+  {
+   "list": "ASM-LT",
+   "symbol": "AAATECH",
+   "isin": "INE0D0U01013",
+   "company": "AAA Technologies Limited",
+   "stage": "Stage I",
+   "code": "LTASM - I (13)",
+   "description": "Long Term Additional Surveillance Measure (LTASM) - Stage I",
+   "first_seen": "2026-12-15",
+   "last_seen": "2026-12-15",
+   "new": false,
+   "since_tracking_began": true
+  },
+  {
+   "list": "ASM-LT",
+   "symbol": "AAREYDRUGS",
+   "isin": "INE198H01019",
+   "company": "Aarey Drugs & Pharmaceuticals Limited",
+   "stage": "Stage I",
+   "code": "LTASM - I (13)",
+   "description": "Long Term Additional Surveillance Measure (LTASM) - Stage I",
+   "first_seen": "2026-12-15",
+   "last_seen": "2026-12-15",
+   "new": false,
+   "since_tracking_began": true
+  },
+  {
+   "list": "ASM-LT",
+   "symbol": "AASTHA",
+   "isin": "INE2FMX01012",
+   "company": "Aastha Spintex Limited",
+   "stage": "Stage I",
+   "code": "LTASM - I (13)",
+   "description": "Long Term Additional Surveillance Measure (LTASM) - Stage I",
+   "first_seen": "2026-12-15",
+   "last_seen": "2026-12-15",
+   "new": false,
+   "since_tracking_began": true
+  },
+  {
+   "list": "ASM-LT",
+   "symbol": "AATMAJ",
+   "isin": "INE0OB201016",
+   "company": "AATMAJ HEALTHCARE LIMITED",
+   "stage": "Stage I",
+   "code": "LTASM - I (13)",
+   "description": "Long Term Additional Surveillance Measure (LTASM) - Stage I",
+   "first_seen": "2026-12-15",
+   "last_seen": "2026-12-15",
+   "new": false,
+   "since_tracking_began": true
+  },
+  {
+   "list": "ASM-LT",
+   "symbol": "AERONEU",
+   "isin": "INE035801013",
+   "company": "Aeroflex Neu Limited",
+   "stage": "Stage I",
+   "code": "LTASM - I (13)",
+   "description": "Long Term Additional Surveillance Measure (LTASM) - Stage I",
+   "first_seen": "2026-12-15",
+   "last_seen": "2026-12-15",
+   "new": false,
+   "since_tracking_began": true
+  },
+  {
+   "list": "ASM-LT",
+   "symbol": "AHCL",
+   "isin": "INE0Y8W01025",
+   "company": "Anlon Healthcare Limited",
+   "stage": "Stage I",
+   "code": "LTASM - I (13)",
+   "description": "Long Term Additional Surveillance Measure (LTASM) - Stage I",
+   "first_seen": "2026-12-15",
+   "last_seen": "2026-12-15",
+   "new": false,
+   "since_tracking_began": true
+  },
+  {
+   "list": "ASM-LT",
+   "symbol": "AKG",
+   "isin": "INE00Y801016",
+   "company": "Akg Exim Limited",
+   "stage": "Stage I",
+   "code": "LTASM - I (13)",
+   "description": "Long Term Additional Surveillance Measure (LTASM) - Stage I",
+   "first_seen": "2026-12-15",
+   "last_seen": "2026-12-15",
+   "new": false,
+   "since_tracking_began": true
+  },
+  {
+   "list": "ASM-LT",
+   "symbol": "ALPINETEX",
+   "isin": "INE1JCQ01037",
+   "company": "Alpine Texworld Limited",
+   "stage": "Stage I",
+   "code": "LTASM - I (13)",
+   "description": "Long Term Additional Surveillance Measure (LTASM) - Stage I",
+   "first_seen": "2026-12-15",
+   "last_seen": "2026-12-15",
+   "new": false,
+   "since_tracking_began": true
+  },
+  {
+   "list": "ASM-LT",
+   "symbol": "ANTELOPUS",
+   "isin": "INE818A01017",
+   "company": "Antelopus Selan Energy Limited",
+   "stage": "Stage I",
+   "code": "LTASM - I (13)",
+   "description": "Long Term Additional Surveillance Measure (LTASM) - Stage I",
+   "first_seen": "2026-12-15",
+   "last_seen": "2026-12-15",
+   "new": false,
+   "since_tracking_began": true
+  },
+  {
+   "list": "ASM-LT",
+   "symbol": "ATALREAL",
+   "isin": "INE0ALR01029",
+   "company": "Atal Realtech Limited",
+   "stage": "Stage I",
+   "code": "LTASM - I (13)",
+   "description": "Long Term Additional Surveillance Measure (LTASM) - Stage I",
+   "first_seen": "2026-12-15",
+   "last_seen": "2026-12-15",
+   "new": false,
+   "since_tracking_began": true
+  },
+  {
+   "list": "ASM-LT",
+   "symbol": "ATHERENERG",
+   "isin": "INE0LEZ01016",
+   "company": "Ather Energy Limited",
+   "stage": "Stage I",
+   "code": "LTASM - I (13)",
+   "description": "Long Term Additional Surveillance Measure (LTASM) - Stage I",
+   "first_seen": "2026-12-15",
+   "last_seen": "2026-12-15",
+   "new": false,
+   "since_tracking_began": true
+  },
+  {
+   "list": "ASM-LT",
+   "symbol": "AVADHSUGAR",
+   "isin": "INE349W01017",
+   "company": "Avadh Sugar & Energy Limited",
+   "stage": "Stage I",
+   "code": "LTASM - I (13)",
+   "description": "Long Term Additional Surveillance Measure (LTASM) - Stage I",
+   "first_seen": "2026-12-15",
+   "last_seen": "2026-12-15",
+   "new": false,
+   "since_tracking_began": true
+  }
+ ],
+ "removed_30d": [],
+ "source": "NSE surveillance reports",
+ "tracked_from": "2026-12-15",
+ "note": "Additions and removals are tracked from 15 Dec 2026, when the app first read the lists."
+}

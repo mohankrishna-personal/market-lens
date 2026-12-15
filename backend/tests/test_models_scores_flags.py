@@ -137,10 +137,15 @@ def test_clean_company_fires_nothing_and_says_what_was_not_checked():
     by = _by(fl)
     assert not [f for f in fl if f.triggered]
     assert by["interest_cover"].numbers["coverage"] == pytest.approx(8.5)        # EBIT 170 / interest 20
-    assert by["surveillance"].triggered is None and "Phase 4" in by["surveillance"].why
+    assert by["surveillance"].triggered is None and "not been fetched" in by["surveillance"].why
     assert by["related_party"].triggered is None and by["contingent"].triggered is None
     score = flags.forensics_score(fl)
     assert score["score"] == 100.0 and score["fired"] == 0 and score["evaluated"] < score["total"]
+    # Once the exchange's lists are loaded, the check runs: a listed stock raises a high flag naming the list.
+    listed = _by(flags.evaluate(flags.FlagInputs(annual=years, surveillance=True, surveillance_lists=["ASM-LT Stage I"])))
+    assert listed["surveillance"].triggered is True and listed["surveillance"].severity == "high"
+    assert "ASM-LT Stage I" in listed["surveillance"].why
+    assert _by(flags.evaluate(flags.FlagInputs(annual=years, surveillance=False)))["surveillance"].triggered is False
 
 
 def test_each_rule_fires_on_its_evidence():

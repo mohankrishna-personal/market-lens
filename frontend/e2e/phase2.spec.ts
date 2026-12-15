@@ -41,8 +41,9 @@ test("scorecard lists pillars, models and what could not be checked", async ({ p
   await expect(page.getByText(/Piotroski/).first()).toBeVisible();
   await expect(page.getByText(/Altman/).first()).toBeVisible();
   await expect(page.getByText(/Beneish/).first()).toBeVisible();
-  // Honesty: checks that cannot be run yet are listed, not hidden.
-  await expect(page.getByText(/surveillance lists are loaded in Phase 4/i).first()).toBeVisible();
+  // The ASM/GSM check runs since Phase 4; checks that still cannot be run are listed, not hidden.
+  await expect(page.getByText(/exchange surveillance list/i).first()).toBeVisible();
+  await expect(page.getByText(/related-party/i).first()).toBeVisible();
   await clean(page);
 });
 

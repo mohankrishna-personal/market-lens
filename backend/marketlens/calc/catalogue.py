@@ -462,6 +462,47 @@ reg("pead_score", "PEAD Score", "A 0-100 blend of surprise, growth, quality, rea
     "the weight)", "score", "pead", True,
     notes="Percentiles compare with every company's latest result in the last 130 sessions.")
 
+# --------------------------------------------------------------------------- Market Pulse (Phase 4)
+P4 = "pulse"
+reg("mood_gauge", "Market Mood gauge", "A 0-100 reading of fear and greed in the market, from seven readings each judged against "
+    "its own recent history.", "Mean of the available sub-scores (equal weights; at least 4 of 7). Zones: 0-25 Extreme Fear, "
+    "25-50 Fear, 50-75 Greed, 75-100 Extreme Greed (a boundary belongs to the zone above)", "score", P4, None,
+    "Our own model, not any platform's. A reading missing on a day is left out and the rest are re-weighted; the gauge says which.")
+reg("mood_subscore", "Mood sub-score", "Where today's value of one reading sits within its own last 250 sessions.",
+    "(count of the last 250 values below today's + half the count equal to it, today included) / 250 x 100; "
+    "100 minus that for India VIX", "score", P4, None, "Needs a full 250-session window; until then the reading is left out.")
+reg("mood_fii_futures_long", "FII net long % in index futures", "How much of foreign institutions' index-futures position is long.",
+    "FII index futures long contracts / (long + short) x 100", "pct", P4, None, "NSE participant-wise open interest.")
+reg("mood_vix", "India VIX", "The market's expected volatility over the next 30 days, from Nifty option prices.",
+    "As published by NSE (inverted in the gauge: higher VIX = more fear)", "index", P4, None)
+reg("mood_ema_spread", "Nifty 30/90-day EMA spread", "How far the short-term trend of the Nifty 50 is above or below its longer trend.",
+    "(EMA30(close) / EMA90(close) - 1) x 100, EMA smoothing 2 / (n + 1)", "pct", P4, None)
+reg("mood_breadth_50dma", "% of Nifty 500 above the 50-day average", "Share of Nifty 500 stocks closing above their own "
+    "50-session simple average.", "count(close > SMA50) / count(stocks with 50 sessions) x 100", "pct", P4, None,
+    "Uses today's Nifty 500 list for past dates (mild survivorship bias). Split/bonus adjusted closes.")
+reg("mood_net_highs", "52-week highs minus lows", "Stocks making a new 52-week high minus those making a new 52-week low that day.",
+    "count(high > highest high of the previous 251 sessions) - count(low < lowest low of the previous 251 sessions)", "count", P4,
+    None, "NSE ordinary shares (EQ, BE, BZ) with at least 240 earlier sessions; adjusted prices.")
+reg("mood_nifty_vs_gold", "Nifty vs gold, 20-session relative return", "Whether equities have beaten gold over the last month.",
+    "compounded 20-session return of the Nifty 50 - the same for GOLDBEES, in percentage points", "pct", P4, None,
+    "A daily move of 25% or more in either series is treated as a data break (GOLDBEES' 2019 unit split) and leaves that window out.")
+reg("mood_pcr", "Nifty put-call ratio (open interest)", "Open interest in Nifty puts relative to Nifty calls, all expiries.",
+    "sum of NIFTY put open interest / sum of NIFTY call open interest (F&O bhavcopy)", "x", P4, None,
+    "Counted as greed when high: in India's writer-led options market, high put open interest mostly reflects put writing.")
+reg("market_ad_ratio", "Advance/decline ratio", "Stocks that rose for every stock that fell.", "advances / declines "
+    "(close vs the previous session's adjusted close)", "x", P4, None, "NSE ordinary shares (EQ, BE, BZ).")
+reg("market_delivery_pct", "Market delivery %", "The share of the day's traded value that ended in delivery.",
+    "sum(delivery quantity x close) / sum(traded quantity x close) x 100 over EQ-series shares", "pct", P4, None,
+    "BE/BZ series are left out because their trades must be delivered.")
+reg("fii_dii_net", "FII / DII net cash flow", "What foreign and domestic institutions bought minus what they sold in the cash market.",
+    "buy value - sell value, Rs crore (NSE provisional report, NSE + BSE + MSEI)", "INR_CR", P4, None)
+reg("mcap_buckets", "Large, mid and small caps", "SEBI's size classes.", "rank by market value: 1-100 large, 101-250 mid, "
+    "251 and below small", "text", P4, None)
+reg("tracker_correlation", "Tracker correlation", "How a stock's monthly returns have moved with a tracked series.",
+    "Pearson correlation of month-end % changes (points for % series), last 36 months, at least 12", "x", P4, None,
+    "Describes co-movement only; it is not presented as a cause.")
+
+
 # --------------------------------------------------------------------------- backtests (Phase 3)
 reg("bt_costs", "Transaction costs (delivery)", "What a round trip costs in India, all charges included.",
     "Brokerage (% capped per order) + STT 0.1% each side + stamp duty 0.015% on buys + NSE charge 0.00297% + SEBI fee "
@@ -496,7 +537,7 @@ CATEGORY_TITLES = {
     "bank": "Banks and NBFCs", "technical": "Technicals", "ownership": "Ownership",
     "models": "Standard models", "scores": "Scorecard and forensics (Market Lens's own model)",
     "valuation_models": "Valuation Lab", "pead": "PEAD research (post-earnings drift)",
-    "backtest": "Backtests",
+    "backtest": "Backtests", "pulse": "Market Pulse (Phase 4)",
 }
 
 

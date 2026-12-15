@@ -81,3 +81,29 @@ google_company = "https://news.google.com/rss/search?q={query}&hl=en-IN&gl=IN&ce
 [news.feeds]
 "Economic Times: Stocks" = "https://economictimes.indiatimes.com/markets/stocks/rssfeeds/2146842.cms"
 "Business Standard: Markets" = "https://www.business-standard.com/rss/markets-106.rss"
+
+# Market Pulse (Phase 4), verified 2026-12-16. Archive files have history; the website JSON
+# listings give the latest day (history builds up as the app stores each day).
+# `api/historical/bulk-deals` and `api/historical/block-deals` answered 503 to automated requests
+# and are not used; the market-wide `corporates-pit` listing returns no rows without a symbol.
+[nse.market]
+participant_oi = "{archives}/content/nsccl/fao_participant_oi_{ddmmyyyy}.csv"
+# F&O bhavcopy: UDiFF from 2024-07-08, legacy format before. Only option open interest per underlying is kept.
+fo_udiff = "{archives}/content/fo/BhavCopy_NSE_FO_0_0_0_{yyyymmdd}_F_0000.csv.zip"
+fo_legacy = "{archives}/content/historical/DERIVATIVES/{yyyy}/{MON}/fo{dd}{MON}{yyyy}bhav.csv.zip"
+fii_dii_all = "{api}/fiidiiTradeReact"        # FII/FPI and DII cash, NSE + BSE + MSEI, latest day (provisional)
+fii_dii_nse = "{api}/fiidiiTradeNse"          # the same, NSE only
+asm = "{api}/reportASM"
+gsm = "{api}/reportGSM"
+large_deals = "{api}/snapshot-capital-market-largedeal"   # bulk, block and short-selling deals, latest day
+holidays = "{api}/holiday-master?type=trading"
+ipo_current = "{api}/ipo-current-issue"
+ipo_upcoming = "{api}/all-upcoming-issues?category=ipo"
+ipo_past = "{api}/public-past-issues"
+corporate_actions_upcoming = "{api}/corporates-corporateActions?index=equities&from_date={from_date}&to_date={to_date}"
+insider_company = "{api}/corporates-pit?index=equities&symbol={symbol}&from_date={from_date}&to_date={to_date}"
+sast = "{api}/corporate-sast-reg29?index=equities&from_date={from_date}&to_date={to_date}"
+
+# Official statistics (MoSPI public API), verified 2026-12-16: monthly IIP.
+[mospi]
+iip_monthly = "https://api.mospi.gov.in/api/iip/getIIPMonthly?base_year={base_year}&type=General&format=json&limit=100&page={page}"

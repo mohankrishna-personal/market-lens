@@ -1,0 +1,310 @@
+{
+ "series": [
+  {
+   "id": "brent",
+   "name": "Brent crude",
+   "category": "commodity",
+   "unit": "USD per barrel",
+   "frequency": "daily",
+   "origin": "market",
+   "source": "Yahoo Finance (BZ=F), delayed",
+   "status": "reported",
+   "description": "Front-month Brent crude futures. A cost for paints, tyres, airlines and chemicals; a price for oil producers.",
+   "links": {
+    "industries": [
+     "Oil Gas & Consumable Fuels"
+    ],
+    "symbols": [
+     "ASIANPAINT",
+     "BERGEPAINT",
+     "INDIGOPNTS",
+     "KANSAINER",
+     "PIDILITIND",
+     "INDIGO",
+     "APOLLOTYRE",
+     "MRF"
+    ]
+   },
+   "editable": false,
+   "points": 2517,
+   "label": "delayed",
+   "latest": 84.9800033569336,
+   "latest_date": "2026-12-15",
+   "change": -11.331378752008048,
+   "change_label": "1 month (%)",
+   "first_date": "2016-12-14",
+   "spark": [
+    95.66000366210938,
+    94.79000091552734,
+    95.33000183105469,
+    92.94000244140625,
+    91.62999725341797,
+    89.88999938964844,
+    90.75,
+    89.69999694824219,
+    90.18000030517578,
+    84.7699966430664,
+    84.69000244140625,
+    84.9800033569336
+   ]
+  },
+  {
+   "id": "gold",
+   "name": "Gold (GOLDBEES ETF)",
+   "category": "commodity",
+   "unit": "Rs per unit",
+   "frequency": "daily",
+   "origin": "market",
+   "source": "NSE bhavcopy, GOLDBEES",
+   "status": "reported",
+   "description": "Rupee gold price through the GOLDBEES exchange-traded fund (the unit split of Dec 2019 is a break, not a fall).",
+   "links": {
+    "industries": [],
+    "symbols": [
+     "TITAN",
+     "KALYANKJIL",
+     "SENCO",
+     "RAJESHEXPO",
+     "MUTHOOTFIN",
+     "MANAPPURAM"
+    ]
+   },
+   "editable": false,
+   "points": 2478,
+   "label": "end-of-day",
+   "latest": 103.38,
+   "latest_date": "2026-12-15",
+   "change": -7.622196407827719,
+   "change_label": "1 month (%)",
+   "first_date": "2016-12-15",
+   "spark": [
+    102.42,
+    102.61,
+    102.22,
+    103.63,
+    102.56,
+    106.1,
+    105.64,
+    105.57,
+    105.45,
+    104.37,
+    103.17,
+    103.38
+   ]
+  },
+  {
+   "id": "silver",
+   "name": "Silver (SILVERBEES ETF)",
+   "category": "commodity",
+   "unit": "Rs per unit",
+   "frequency": "daily",
+   "origin": "market",
+   "source": "NSE bhavcopy, SILVERBEES",
+   "status": "reported",
+   "description": "Rupee silver price through the SILVERBEES exchange-traded fund.",
+   "links": {
+    "industries": [],
+    "symbols": [
+     "HINDZINC",
+     "VEDL"
+    ]
+   },
+   "editable": false,
+   "points": 1143,
+   "label": "end-of-day",
+   "latest": 140.61,
+   "latest_date": "2026-12-15",
+   "change": -16.680493007821752,
+   "change_label": "1 month (%)",
+   "first_date": "2022-05-10",
+   "spark": [
+    144.86,
+    145.79,
+    144.64,
+    149.36,
+    143.04,
+    150.47,
+    149.6,
+    148.24,
+    148.18,
+    144.28,
+    141.52,
+    140.61
+   ]
+  },
+  {
+   "id": "usdinr",
+   "name": "US dollar in rupees",
+   "category": "macro",
+   "unit": "INR per USD",
+   "frequency": "daily",
+   "origin": "market",
+   "source": "Yahoo Finance (INR=X), delayed",
+   "status": "reported",
+   "description": "A weaker rupee lifts exporters' rupee revenue (IT services, pharma) and raises importers' costs.",
+   "links": {
+    "industries": [
+     "Information Technology",
+     "Healthcare"
+    ],
+    "symbols": []
+   },
+   "editable": false,
+   "points": 2602,
+   "label": "delayed",
+   "latest": 92.04000091552734,
+   "latest_date": "2026-12-15",
+   "change": -2.1202985947974207,
+   "change_label": "1 month (%)",
+   "first_date": "2016-12-14",
+   "spark": [
+    92.98799896240234,
+    92.26930236816406,
+    92.52519989013672,
+    92.98590087890625,
+    92.25,
+    92.9729995727539,
+    92.72730255126953,
+    92.54229736328125,
+    92.49759674072266,
+    92.74600219726562,
+    92.18000030517578,
+    92.04000091552734
+   ]
+  },
+  {
+   "id": "iip_growth",
+   "name": "IIP growth, year on year",
+   "category": "macro",
+   "unit": "%",
+   "frequency": "monthly",
+   "origin": "official",
+   "source": "MoSPI official API",
+   "status": "reported",
+   "description": "Growth of the general IIP over the same month a year earlier, as published by MoSPI.",
+   "links": {
+    "industries": [
+     "Capital Goods",
+     "Metals & Mining",
+     "Construction Materials",
+     "Power"
+    ],
+    "symbols": []
+   },
+   "editable": false,
+   "points": 43,
+   "label": "official statistics",
+   "latest": 13.2,
+   "latest_date": "2026-10-31",
+   "change": 6.8999999999999995,
+   "change_label": "vs previous month (points)",
+   "first_date": "2023-04-30",
+   "spark": [
+    7.0,
+    6.7,
+    4.1,
+    4.4,
+    3.0,
+    4.9,
+    5.0,
+    8.8,
+    7.4,
+    7.8,
+    6.3,
+    13.2
+   ]
+  },
+  {
+   "id": "iip_general",
+   "name": "Index of Industrial Production",
+   "category": "macro",
+   "unit": "index (2022-23 = 100)",
+   "frequency": "monthly",
+   "origin": "official",
+   "source": "MoSPI official API",
+   "status": "reported",
+   "description": "General index of industrial output, base 2022-23. Published about six weeks after the month.",
+   "links": {
+    "industries": [
+     "Capital Goods",
+     "Metals & Mining",
+     "Construction Materials",
+     "Power"
+    ],
+    "symbols": []
+   },
+   "editable": false,
+   "points": 43,
+   "label": "official statistics",
+   "latest": 126.3,
+   "latest_date": "2026-10-31",
+   "change": 2.0193861066235774,
+   "change_label": "vs previous month (%)",
+   "first_date": "2023-04-30",
+   "spark": [
+    114.6,
+    123.5,
+    123.0,
+    117.9,
+    129.7,
+    118.2,
+    122.5,
+    124.8,
+    125.6,
+    123.1,
+    123.8,
+    126.3
+   ]
+  }
+ ],
+ "unavailable": [],
+ "categories": [
+  "macro",
+  "commodity",
+  "production"
+ ],
+ "import_suggestions": {
+  "macro": [
+   {
+    "name": "CPI inflation",
+    "why": "MoSPI's API serves the old 2012-base CPI only up to December 2025; the 2024-base series is not offered there yet."
+   },
+   {
+    "name": "Repo rate",
+    "why": "RBI publishes policy rates in press releases and its database, which has no simple public download the app can use."
+   },
+   {
+    "name": "10-year G-sec yield",
+    "why": "No free official daily file the app can reach; import RBI's or CCIL's series."
+   },
+   {
+    "name": "GST collections",
+    "why": "Published monthly as a press release by the Ministry of Finance."
+   }
+  ],
+  "production": [
+   {
+    "name": "Vahan vehicle registrations",
+    "why": "The Vahan dashboard has no public download for automated use."
+   },
+   {
+    "name": "Auto sales (monthly dispatches)",
+    "why": "Companies and SIAM publish these as press releases."
+   },
+   {
+    "name": "Cement and steel production (core sector)",
+    "why": "Office of the Economic Adviser releases; import the monthly table."
+   },
+   {
+    "name": "Power demand",
+    "why": "Grid-India publishes daily reports as PDFs and spreadsheets."
+   }
+  ],
+  "commodity": [
+   {
+    "name": "Steel, copper, aluminium, coal, natural gas prices",
+    "why": "No free official daily source the app can reach; import your own series."
+   }
+  ]
+ }
+}

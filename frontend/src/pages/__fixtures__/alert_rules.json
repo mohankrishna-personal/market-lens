@@ -1,0 +1,924 @@
+{
+ "rules": [
+  {
+   "key": "price_cross",
+   "group": "Price and technicals",
+   "label": "Price crosses a level",
+   "description": "Fires when the closing price reaches the level.",
+   "scopes": [
+    "stock",
+    "watchlist"
+   ],
+   "params": [
+    {
+     "name": "direction",
+     "label": "Direction",
+     "kind": "select",
+     "default": "above",
+     "unit": null,
+     "min": null,
+     "max": null,
+     "options": [
+      {
+       "value": "above",
+       "label": "above"
+      },
+      {
+       "value": "below",
+       "label": "below"
+      }
+     ]
+    },
+    {
+     "name": "level",
+     "label": "Level",
+     "kind": "number",
+     "default": null,
+     "unit": "Rs",
+     "min": 0,
+     "max": null,
+     "options": []
+    }
+   ],
+   "kind": "level",
+   "source": "NSE end-of-day data"
+  },
+  {
+   "key": "day_move",
+   "group": "Price and technicals",
+   "label": "Big daily move",
+   "description": "Fires when a stock closes up or down by at least this much in one session.",
+   "scopes": [
+    "stock",
+    "watchlist"
+   ],
+   "params": [
+    {
+     "name": "direction",
+     "label": "Direction",
+     "kind": "select",
+     "default": "either",
+     "unit": null,
+     "min": null,
+     "max": null,
+     "options": [
+      {
+       "value": "up",
+       "label": "up"
+      },
+      {
+       "value": "down",
+       "label": "down"
+      },
+      {
+       "value": "either",
+       "label": "either way"
+      }
+     ]
+    },
+    {
+     "name": "pct",
+     "label": "Move",
+     "kind": "number",
+     "default": 5,
+     "unit": "%",
+     "min": 0.5,
+     "max": null,
+     "options": []
+    }
+   ],
+   "kind": "daily",
+   "source": "NSE end-of-day data"
+  },
+  {
+   "key": "ma_cross",
+   "group": "Price and technicals",
+   "label": "Crosses a moving average",
+   "description": "Fires on the session the close crosses its simple moving average.",
+   "scopes": [
+    "stock",
+    "watchlist"
+   ],
+   "params": [
+    {
+     "name": "direction",
+     "label": "Direction",
+     "kind": "select",
+     "default": "above",
+     "unit": null,
+     "min": null,
+     "max": null,
+     "options": [
+      {
+       "value": "above",
+       "label": "above"
+      },
+      {
+       "value": "below",
+       "label": "below"
+      }
+     ]
+    },
+    {
+     "name": "ma",
+     "label": "Average",
+     "kind": "select",
+     "default": "50",
+     "unit": null,
+     "min": null,
+     "max": null,
+     "options": [
+      {
+       "value": "20",
+       "label": "20-day"
+      },
+      {
+       "value": "50",
+       "label": "50-day"
+      },
+      {
+       "value": "100",
+       "label": "100-day"
+      },
+      {
+       "value": "200",
+       "label": "200-day"
+      }
+     ]
+    }
+   ],
+   "kind": "daily",
+   "source": "NSE end-of-day data"
+  },
+  {
+   "key": "rsi",
+   "group": "Price and technicals",
+   "label": "RSI threshold",
+   "description": "Fires when the 14-day RSI reaches the level.",
+   "scopes": [
+    "stock",
+    "watchlist"
+   ],
+   "params": [
+    {
+     "name": "direction",
+     "label": "Direction",
+     "kind": "select",
+     "default": "above",
+     "unit": null,
+     "min": null,
+     "max": null,
+     "options": [
+      {
+       "value": "above",
+       "label": "above"
+      },
+      {
+       "value": "below",
+       "label": "below"
+      }
+     ]
+    },
+    {
+     "name": "level",
+     "label": "RSI",
+     "kind": "number",
+     "default": 70,
+     "unit": null,
+     "min": 1,
+     "max": 99,
+     "options": []
+    }
+   ],
+   "kind": "level",
+   "source": "NSE end-of-day data"
+  },
+  {
+   "key": "volume_spike",
+   "group": "Price and technicals",
+   "label": "Volume spike",
+   "description": "Fires when volume is at least this many times its previous 20-session average.",
+   "scopes": [
+    "stock",
+    "watchlist"
+   ],
+   "params": [
+    {
+     "name": "ratio",
+     "label": "Times average",
+     "kind": "number",
+     "default": 3,
+     "unit": "x",
+     "min": 1.5,
+     "max": null,
+     "options": []
+    }
+   ],
+   "kind": "daily",
+   "source": "NSE end-of-day data"
+  },
+  {
+   "key": "delivery_spike",
+   "group": "Price and technicals",
+   "label": "Delivery spike",
+   "description": "Fires when delivery % is high and well above its 1-month average.",
+   "scopes": [
+    "stock",
+    "watchlist"
+   ],
+   "params": [
+    {
+     "name": "min_pct",
+     "label": "Delivery at least",
+     "kind": "number",
+     "default": 60,
+     "unit": "%",
+     "min": 10,
+     "max": 100,
+     "options": []
+    },
+    {
+     "name": "jump",
+     "label": "Above its average by",
+     "kind": "number",
+     "default": 15,
+     "unit": "points",
+     "min": 1,
+     "max": null,
+     "options": []
+    }
+   ],
+   "kind": "daily",
+   "source": "NSE full bhavcopy (delivery)"
+  },
+  {
+   "key": "new_52w",
+   "group": "Price and technicals",
+   "label": "New 52-week high or low",
+   "description": "Fires on a session that makes a new 52-week high (or low).",
+   "scopes": [
+    "stock",
+    "watchlist"
+   ],
+   "params": [
+    {
+     "name": "direction",
+     "label": "Which",
+     "kind": "select",
+     "default": "high",
+     "unit": null,
+     "min": null,
+     "max": null,
+     "options": [
+      {
+       "value": "high",
+       "label": "new high"
+      },
+      {
+       "value": "low",
+       "label": "new low"
+      }
+     ]
+    }
+   ],
+   "kind": "daily",
+   "source": "NSE end-of-day data"
+  },
+  {
+   "key": "sales_growth",
+   "group": "Fundamentals",
+   "label": "Quarterly sales growth",
+   "description": "From the next quarterly result on: fires when year-on-year sales growth passes the threshold.",
+   "scopes": [
+    "stock",
+    "watchlist"
+   ],
+   "params": [
+    {
+     "name": "direction",
+     "label": "Direction",
+     "kind": "select",
+     "default": "above",
+     "unit": null,
+     "min": null,
+     "max": null,
+     "options": [
+      {
+       "value": "above",
+       "label": "above"
+      },
+      {
+       "value": "below",
+       "label": "below"
+      }
+     ]
+    },
+    {
+     "name": "pct",
+     "label": "Growth",
+     "kind": "number",
+     "default": 20,
+     "unit": "%",
+     "min": null,
+     "max": null,
+     "options": []
+    }
+   ],
+   "kind": "period",
+   "source": "Results filings (point in time of loading)"
+  },
+  {
+   "key": "profit_growth",
+   "group": "Fundamentals",
+   "label": "Quarterly profit growth",
+   "description": "From the next quarterly result on: fires when year-on-year profit growth passes the threshold.",
+   "scopes": [
+    "stock",
+    "watchlist"
+   ],
+   "params": [
+    {
+     "name": "direction",
+     "label": "Direction",
+     "kind": "select",
+     "default": "above",
+     "unit": null,
+     "min": null,
+     "max": null,
+     "options": [
+      {
+       "value": "above",
+       "label": "above"
+      },
+      {
+       "value": "below",
+       "label": "below"
+      }
+     ]
+    },
+    {
+     "name": "pct",
+     "label": "Growth",
+     "kind": "number",
+     "default": 20,
+     "unit": "%",
+     "min": null,
+     "max": null,
+     "options": []
+    }
+   ],
+   "kind": "period",
+   "source": "Results filings"
+  },
+  {
+   "key": "roce_change",
+   "group": "Fundamentals",
+   "label": "ROCE change",
+   "description": "From the next annual result on: fires when ROCE moves by at least this many points from the year before.",
+   "scopes": [
+    "stock",
+    "watchlist"
+   ],
+   "params": [
+    {
+     "name": "direction",
+     "label": "Direction",
+     "kind": "select",
+     "default": "down",
+     "unit": null,
+     "min": null,
+     "max": null,
+     "options": [
+      {
+       "value": "up",
+       "label": "rises"
+      },
+      {
+       "value": "down",
+       "label": "falls"
+      }
+     ]
+    },
+    {
+     "name": "points",
+     "label": "By at least",
+     "kind": "number",
+     "default": 3,
+     "unit": "points",
+     "min": 0.5,
+     "max": null,
+     "options": []
+    }
+   ],
+   "kind": "period",
+   "source": "Annual results"
+  },
+  {
+   "key": "debt_increase",
+   "group": "Fundamentals",
+   "label": "Debt increase",
+   "description": "From the next annual balance sheet on: fires when borrowings grow by at least this much in a year.",
+   "scopes": [
+    "stock",
+    "watchlist"
+   ],
+   "params": [
+    {
+     "name": "pct",
+     "label": "Growth",
+     "kind": "number",
+     "default": 25,
+     "unit": "%",
+     "min": 1,
+     "max": null,
+     "options": []
+    }
+   ],
+   "kind": "period",
+   "source": "Annual balance sheets"
+  },
+  {
+   "key": "promoter_fall",
+   "group": "Ownership",
+   "label": "Promoter holding falls",
+   "description": "From the next shareholding pattern on: fires when promoter holding falls by at least this much in a quarter.",
+   "scopes": [
+    "stock",
+    "watchlist"
+   ],
+   "params": [
+    {
+     "name": "points",
+     "label": "By at least",
+     "kind": "number",
+     "default": 1,
+     "unit": "points",
+     "min": 0.01,
+     "max": null,
+     "options": []
+    }
+   ],
+   "kind": "period",
+   "source": "NSE shareholding patterns"
+  },
+  {
+   "key": "pledge_rise",
+   "group": "Ownership",
+   "label": "Promoter pledge rises",
+   "description": "From the next pledge disclosure on: fires when the pledged share of promoter holding rises by at least this much.",
+   "scopes": [
+    "stock",
+    "watchlist"
+   ],
+   "params": [
+    {
+     "name": "points",
+     "label": "By at least",
+     "kind": "number",
+     "default": 2,
+     "unit": "points",
+     "min": 0.01,
+     "max": null,
+     "options": []
+    }
+   ],
+   "kind": "period",
+   "source": "NSE pledge disclosures"
+  },
+  {
+   "key": "announcement",
+   "group": "Events",
+   "label": "New announcement",
+   "description": "Fires for every exchange announcement published after the alert was created.",
+   "scopes": [
+    "stock",
+    "watchlist"
+   ],
+   "params": [
+    {
+     "name": "category",
+     "label": "Kind",
+     "kind": "select",
+     "default": "any",
+     "unit": null,
+     "min": null,
+     "max": null,
+     "options": [
+      {
+       "value": "any",
+       "label": "any"
+      },
+      {
+       "value": "results",
+       "label": "results"
+      },
+      {
+       "value": "board_meeting",
+       "label": "board meeting"
+      },
+      {
+       "value": "dividend",
+       "label": "dividend"
+      },
+      {
+       "value": "rating",
+       "label": "credit rating"
+      },
+      {
+       "value": "auditor",
+       "label": "auditor"
+      },
+      {
+       "value": "management",
+       "label": "management change"
+      },
+      {
+       "value": "orders",
+       "label": "orders"
+      },
+      {
+       "value": "capital",
+       "label": "capital and fund raising"
+      },
+      {
+       "value": "insider",
+       "label": "insider / takeover"
+      }
+     ]
+    }
+   ],
+   "kind": "items",
+   "source": "NSE announcements"
+  },
+  {
+   "key": "results_filed",
+   "group": "Events",
+   "label": "Results filed",
+   "description": "Fires when a company files its results.",
+   "scopes": [
+    "stock",
+    "watchlist"
+   ],
+   "params": [],
+   "kind": "items",
+   "source": "NSE announcements"
+  },
+  {
+   "key": "earnings_surprise",
+   "group": "Events",
+   "label": "Strong earnings surprise",
+   "description": "Fires for a new result whose SUE passes the threshold.",
+   "scopes": [
+    "stock",
+    "watchlist",
+    "market"
+   ],
+   "params": [
+    {
+     "name": "direction",
+     "label": "Direction",
+     "kind": "select",
+     "default": "positive",
+     "unit": null,
+     "min": null,
+     "max": null,
+     "options": [
+      {
+       "value": "positive",
+       "label": "positive"
+      },
+      {
+       "value": "negative",
+       "label": "negative"
+      },
+      {
+       "value": "either",
+       "label": "either"
+      }
+     ]
+    },
+    {
+     "name": "sue",
+     "label": "SUE at least",
+     "kind": "number",
+     "default": 2,
+     "unit": null,
+     "min": 0.5,
+     "max": null,
+     "options": []
+    }
+   ],
+   "kind": "items",
+   "source": "PEAD events"
+  },
+  {
+   "key": "pead_trigger",
+   "group": "Events",
+   "label": "PEAD trigger",
+   "description": "Fires when a positive-surprise result's Day 0 has just been traded (the Day-0 trigger stage).",
+   "scopes": [
+    "stock",
+    "watchlist",
+    "market"
+   ],
+   "params": [
+    {
+     "name": "min_sue",
+     "label": "SUE at least",
+     "kind": "number",
+     "default": 1.5,
+     "unit": null,
+     "min": 0.5,
+     "max": null,
+     "options": []
+    }
+   ],
+   "kind": "items",
+   "source": "PEAD events"
+  },
+  {
+   "key": "deal",
+   "group": "Events",
+   "label": "Bulk or block deal",
+   "description": "Fires for every bulk or block deal in the stock.",
+   "scopes": [
+    "stock",
+    "watchlist"
+   ],
+   "params": [
+    {
+     "name": "kind",
+     "label": "Kind",
+     "kind": "select",
+     "default": "any",
+     "unit": null,
+     "min": null,
+     "max": null,
+     "options": [
+      {
+       "value": "any",
+       "label": "bulk or block"
+      },
+      {
+       "value": "bulk",
+       "label": "bulk"
+      },
+      {
+       "value": "block",
+       "label": "block"
+      }
+     ]
+    }
+   ],
+   "kind": "items",
+   "source": "NSE large deals"
+  },
+  {
+   "key": "insider",
+   "group": "Events",
+   "label": "Insider or takeover disclosure",
+   "description": "Fires for every insider-trading (PIT) or takeover (SAST) disclosure.",
+   "scopes": [
+    "stock",
+    "watchlist"
+   ],
+   "params": [
+    {
+     "name": "category",
+     "label": "Who",
+     "kind": "select",
+     "default": "any",
+     "unit": null,
+     "min": null,
+     "max": null,
+     "options": [
+      {
+       "value": "any",
+       "label": "anyone"
+      },
+      {
+       "value": "promoter",
+       "label": "promoters only"
+      }
+     ]
+    },
+    {
+     "name": "min_value",
+     "label": "Value at least",
+     "kind": "number",
+     "default": 0,
+     "unit": "Rs lakh",
+     "min": 0,
+     "max": null,
+     "options": []
+    }
+   ],
+   "kind": "items",
+   "source": "NSE PIT and SAST disclosures"
+  },
+  {
+   "key": "surveillance",
+   "group": "Events",
+   "label": "Added to ASM/GSM",
+   "description": "Fires when the stock is added to an exchange surveillance list.",
+   "scopes": [
+    "stock",
+    "watchlist"
+   ],
+   "params": [],
+   "kind": "items",
+   "source": "NSE surveillance reports"
+  },
+  {
+   "key": "screen_match",
+   "group": "Screens",
+   "label": "New match in a saved screen",
+   "description": "Runs the saved screen each evening and fires when stocks join it.",
+   "scopes": [
+    "screen"
+   ],
+   "params": [],
+   "kind": "screen",
+   "source": "Screener snapshot"
+  },
+  {
+   "key": "mood_zone",
+   "group": "Market",
+   "label": "Market Mood zone",
+   "description": "Fires when the Market Mood gauge enters the zone.",
+   "scopes": [
+    "market"
+   ],
+   "params": [
+    {
+     "name": "zone",
+     "label": "Zone",
+     "kind": "select",
+     "default": "Extreme Fear",
+     "unit": null,
+     "min": null,
+     "max": null,
+     "options": [
+      {
+       "value": "Extreme Fear",
+       "label": "Extreme Fear"
+      },
+      {
+       "value": "Fear",
+       "label": "Fear"
+      },
+      {
+       "value": "Greed",
+       "label": "Greed"
+      },
+      {
+       "value": "Extreme Greed",
+       "label": "Extreme Greed"
+      }
+     ]
+    }
+   ],
+   "kind": "level",
+   "source": "Market Mood gauge"
+  },
+  {
+   "key": "index_move",
+   "group": "Market",
+   "label": "Index move",
+   "description": "Fires when the index closes up or down by at least this much.",
+   "scopes": [
+    "market"
+   ],
+   "params": [
+    {
+     "name": "index",
+     "label": "Index",
+     "kind": "select",
+     "default": "Nifty 50",
+     "unit": null,
+     "min": null,
+     "max": null,
+     "options": [
+      {
+       "value": "Nifty 50",
+       "label": "Nifty 50"
+      },
+      {
+       "value": "Nifty 500",
+       "label": "Nifty 500"
+      },
+      {
+       "value": "Nifty Bank",
+       "label": "Nifty Bank"
+      },
+      {
+       "value": "Nifty Midcap 150",
+       "label": "Nifty Midcap 150"
+      },
+      {
+       "value": "Nifty Smallcap 250",
+       "label": "Nifty Smallcap 250"
+      },
+      {
+       "value": "India VIX",
+       "label": "India VIX"
+      }
+     ]
+    },
+    {
+     "name": "direction",
+     "label": "Direction",
+     "kind": "select",
+     "default": "either",
+     "unit": null,
+     "min": null,
+     "max": null,
+     "options": [
+      {
+       "value": "up",
+       "label": "up"
+      },
+      {
+       "value": "down",
+       "label": "down"
+      },
+      {
+       "value": "either",
+       "label": "either way"
+      }
+     ]
+    },
+    {
+     "name": "pct",
+     "label": "Move",
+     "kind": "number",
+     "default": 2,
+     "unit": "%",
+     "min": 0.2,
+     "max": null,
+     "options": []
+    }
+   ],
+   "kind": "daily",
+   "source": "NSE index close file"
+  },
+  {
+   "key": "fii_flow",
+   "group": "Market",
+   "label": "Large FII cash flow",
+   "description": "Fires when FII net buying or selling in the cash market passes the amount.",
+   "scopes": [
+    "market"
+   ],
+   "params": [
+    {
+     "name": "direction",
+     "label": "Direction",
+     "kind": "select",
+     "default": "sell",
+     "unit": null,
+     "min": null,
+     "max": null,
+     "options": [
+      {
+       "value": "buy",
+       "label": "net buying"
+      },
+      {
+       "value": "sell",
+       "label": "net selling"
+      }
+     ]
+    },
+    {
+     "name": "amount",
+     "label": "At least",
+     "kind": "number",
+     "default": 3000,
+     "unit": "Rs crore",
+     "min": 100,
+     "max": null,
+     "options": []
+    }
+   ],
+   "kind": "daily",
+   "source": "NSE FII/DII report"
+  }
+ ],
+ "groups": [
+  "Price and technicals",
+  "Fundamentals",
+  "Ownership",
+  "Events",
+  "Screens",
+  "Market"
+ ],
+ "scopes": [
+  "stock",
+  "watchlist",
+  "screen",
+  "market"
+ ],
+ "notifications": true,
+ "checked_at": null
+}

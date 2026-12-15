@@ -5,7 +5,7 @@ Research and analytics only: it never places orders, and nothing personal leaves
 
 *For education and research only. Not investment advice.*
 
-## What works today (Phases 1 to 3)
+## What works today (Phases 1 to 4)
 
 | Area | State | Data behind it |
 |---|---|---|
@@ -34,6 +34,15 @@ Research and analytics only: it never places orders, and nothing personal leaves
 | Event study: AAR/CAR vs Nifty 500, sector index or market model, 95% bands, windows with t-statistics, SUE deciles | working | As above |
 | Scanner with built-in screens, the community preset, stages and PEAD Score (weights editable); results calendar | working | As above; calendar from NSE board-meeting notices |
 | **Backtests**: earnings-drift and momentum strategies, Indian costs, in/out-of-sample, saved versions and runs | working | NSE prices including stocks that later stopped trading; PEAD events above |
+| **Market Pulse**: workspaces of 17 widgets with saved, named layouts (drag to reorder, four sizes), focus on a watchlist | working | — |
+| **Market Mood gauge** (0-100) with its seven readings, sub-scores, history; says which readings are left out and why | working | NSE index closes, bhavcopies, participant-wise open interest and F&O bhavcopy (two years loaded on first launch) |
+| FII/DII cash flows; participant-wise index and stock futures and options positioning | working | NSE reports. Cash flows: NSE publishes only the latest day, so their history starts 15 Dec 2026 |
+| Breadth history (advances/declines, % above 50/200-day, 52-week highs and lows), market delivery %, market-cap distribution | working | NSE bhavcopies, 2016 onwards (delivery from 2020) |
+| ASM/GSM lists with additions and removals; the ASM/GSM red flag now runs | working | NSE surveillance reports, tracked from 15 Dec 2026 |
+| Bulk, block and short deals; insider (PIT) and takeover (SAST) disclosures, market-wide and on each company page | working | NSE. Deals build up daily; insider trades per company (watchlists each evening, any company on Refresh) |
+| IPO calendar; event calendar (results, ex-dates, IPO dates, holidays); key announcements | working | NSE public issues, board meetings, corporate actions, holiday calendar, announcements |
+| Trackers: Brent, USD/INR, gold, silver, IIP with linked stocks and correlations; import any macro, commodity or production series | working | Yahoo (Brent, USD/INR, delayed), NSE (GOLDBEES, SILVERBEES), MoSPI (IIP), your files |
+| **Alerts**: 24 rule types (price, technicals, fundamentals, ownership, events, saved screens, market), inbox, Mac notifications, menu-bar mood and alerts | working | End-of-day data, checked after the evening update |
 
 **Still needs a data source or a later phase** (the app says so on each page; nothing is faked):
 
@@ -46,9 +55,17 @@ Research and analytics only: it never places orders, and nothing personal leaves
   format is not mapped). They use the fallback or your imports.
 - CASA and total capital adequacy for banks, operating KPIs (volumes, stores), related-party and contingent
   items: not in results filings. Type your own KPI rows on the Segments tab.
-- Insider and takeover disclosures, bulk and block deals, ASM/GSM lists: Phase 4.
-- Market Mood, flows, alerts: Phase 4. Portfolio and journal: Phase 5 (the results calendar filters by
-  watchlist until then). Documents, the AI assistant and the concall tone score: Phase 6.
+- FII/DII cash history before 15 Dec 2026 and bulk/block deals before 14 Dec 2026: NSE publishes only the
+  latest day to automated requests (its historical deals listing refuses them), so this history builds up
+  each evening from now on.
+- Market-wide insider trades: NSE's market-wide listing returns nothing, so insider trades are fetched for your
+  watchlist companies (30 an evening) and for any company when you press Refresh.
+- CPI inflation, the repo rate, the 10-year G-sec yield, GST collections, vehicle registrations, auto sales,
+  cement or power data: no official source the app can reach automatically. Import them on Sectors → Trackers.
+- Technicals page (support/resistance, gaps, custom indicators): Phase 6. Crossovers, breakouts and RSI levels
+  are available now as alerts and screener presets.
+- Portfolio and journal: Phase 5 (the calendars filter by watchlist until then). Documents, the AI assistant and
+  the concall tone score: Phase 6.
 - PEAD research covers only companies whose NSE filings are loaded (about 100, all still listed, so the
   event sample has survivorship bias; the momentum backtest does not). Load more filings to widen it.
 - Demergers and rights issues do not adjust the price history (by design, decision 5), and about a
@@ -97,7 +114,14 @@ remains as the fallback, and **Import statements** takes a file of your own.
   price graph shown above the tabs.
 - Hover any number to see its meaning, formula, inputs, period and source. "—" means the figure is not
   available, and the tooltip says why.
-- The menu-bar item shows the Nifty 50 and your first watchlist (change the list in Settings).
+- The menu-bar item shows the Nifty 50, the Market Mood, your latest alerts and your first watchlist (change the
+  list in Settings). Alerts also arrive as Mac notifications, even with the window closed.
+- **Market Pulse** opens with the standard layout. Press **Edit layout** to drag, resize, add or remove widgets and
+  save the result as a named workspace; choose a watchlist in **Focus** to filter deals, surveillance, insider
+  trades, calendar and announcements to it. **Refresh data** fetches today's NSE reports now.
+- **Alerts** → **New alert** (or the Alert button on any company page). Each fires once when its condition becomes
+  true or once per new item; results-based rules start from the next result. **Test notification** checks that
+  macOS lets them through.
 
 ## Where things are
 

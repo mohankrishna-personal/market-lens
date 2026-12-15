@@ -17,6 +17,7 @@ from ..ingest import fundamentals_import, jobs, quality
 from ..providers import bse as bse_mod
 from ..providers import nse as nse_mod
 from ..providers import nse_filings as nse_filings_mod
+from ..providers import nse_market as nse_market_mod
 from ..providers import rss as rss_mod
 from ..providers import yahoo as yahoo_mod
 from ..screener import engine, presets
@@ -56,10 +57,10 @@ def provider_descriptions() -> list[dict]:
     """Which adapter serves each capability today (see providers/base.py for the interfaces)."""
     configured = [("price", nse_mod.INFO), ("price", bse_mod.INFO), ("corporate_events", nse_mod.INFO),
                   ("fundamentals", nse_filings_mod.INFO), ("fundamentals", yahoo_mod.INFO),
-                  ("corporate_events", nse_filings_mod.INFO), ("news", rss_mod.INFO)]
+                  ("corporate_events", nse_filings_mod.INFO), ("news", rss_mod.INFO), ("flows", nse_market_mod.INFO),
+                  ("macro", nse_market_mod.MOSPI_INFO)]
     out = [{"capability": cap, **info.__dict__} for cap, info in configured]
-    planned = {"flows": "Planned for Phase 4 (NSE daily reports)",
-               "estimates": "Licensed providers only; none configured"}
+    planned = {"estimates": "Licensed providers only; none configured"}
     out += [{"capability": cap, "key": None, "name": "Not configured", "licence": note, "freshness": "n/a",
              "capabilities": []} for cap, note in planned.items()]
     return out
@@ -384,21 +385,21 @@ def indices(group: str = "headline", days: int = 90) -> dict:
     days = max(5, min(days, 400))
     rows = duck.rows(
         "SELECT index_name, date, close, pe, pb, div_yield, source FROM index_bars WHERE date >= ? ORDER BY index_name, date",
-        [latest - timedelta(days=int(days * 1.6))])
+        [latest - timedelta(days=int(max(days, 70) * 1.6))])      # at least ~70 sessions, for the 3-month return
     by: dict[str, list[dict]] = {}
     for r in rows:
         by.setdefault(r["index_name"], []).append(r)
     out = []
     for name in names:
-        series = by.get(name)
-        if not series:
+        full = by.get(name)
+        if not full:
             continue
-        series = series[-days:]
+        series = full[-days:]                    # the sparkline; returns use the full window fetched
         last = series[-1]
         prev = series[-2]["close"] if len(series) > 1 else None
 
-        def ret(n: int, series=series, last=last):
-            return (last["close"] / series[-1 - n]["close"] - 1) * 100 if len(series) > n and series[-1 - n]["close"] else None
+        def ret(n: int, full=full, last=last):
+            return (last["close"] / full[-1 - n]["close"] - 1) * 100 if len(full) > n and full[-1 - n]["close"] else None
 
         out.append({"name": name, "date": _iso(last["date"]), "close": last["close"],
                     "change_pct": (last["close"] / prev - 1) * 100 if prev else None,
@@ -899,6 +900,39 @@ def data_overview() -> dict:
         src("news", "News headlines (RSS)", "delayed", "public RSS feeds", nw.get("rows", 0), "headlines and links only",
             nw.get("first"), nw.get("last"), nw.get("r"), "Google News by company name, Economic Times, Business Standard. No article text is stored."),
     ]
+    po = stat("SELECT count(*) AS rows, count(DISTINCT date) AS n, min(date) AS first, max(date) AS last, max(retrieved_at) AS r FROM participant_oi")
+    oo = stat("SELECT count(*) AS rows, count(DISTINCT date) AS n, min(date) AS first, max(date) AS last, max(retrieved_at) AS r FROM option_oi_daily")
+    fd = stat("SELECT count(*) AS rows, count(DISTINCT date) AS n, min(date) AS first, max(date) AS last, max(retrieved_at) AS r FROM fii_dii_cash")
+    sv = stat("SELECT count(*) AS rows, count(DISTINCT symbol) AS n, min(first_seen) AS first, max(last_seen) AS last, max(retrieved_at) AS r FROM surveillance")
+    dl = stat("SELECT count(*) AS rows, count(DISTINCT symbol) AS n, min(date) AS first, max(date) AS last, max(retrieved_at) AS r FROM deals")
+    it = stat("SELECT count(*) AS rows, count(DISTINCT isin) AS n, CAST(min(broadcast_at) AS DATE) AS first, CAST(max(broadcast_at) AS DATE) AS last, max(retrieved_at) AS r FROM insider_trades")
+    sa = stat("SELECT count(*) AS rows, count(DISTINCT symbol) AS n, CAST(min(broadcast_at) AS DATE) AS first, CAST(max(broadcast_at) AS DATE) AS last, max(retrieved_at) AS r FROM sast_disclosures")
+    ip = stat("SELECT count(*) AS rows, min(open_date) AS first, max(open_date) AS last, max(retrieved_at) AS r FROM ipo_issues")
+    hl = stat("SELECT count(*) AS rows, min(date) AS first, max(date) AS last, max(retrieved_at) AS r FROM market_holidays WHERE segment = 'CM'")
+    tp = stat("SELECT count(*) AS rows, count(DISTINCT series_id) AS n, min(date) AS first, max(date) AS last, max(retrieved_at) AS r FROM tracker_points WHERE status = 'reported'")
+    ti = stat("SELECT count(*) AS rows, count(DISTINCT series_id) AS n, min(date) AS first, max(date) AS last, max(retrieved_at) AS r FROM tracker_points WHERE status = 'imported'")
+    sources += [
+        src("participant_oi", "Participant-wise F&O open interest (NSE)", "end-of-day", "official", po.get("rows", 0), f"{po.get('n', 0)} sessions",
+            po.get("first"), po.get("last"), po.get("r"), "History: run 'Market Pulse history'. Feeds the FII futures reading of the mood gauge."),
+        src("option_oi", "Index option open interest (NSE F&O bhavcopy)", "end-of-day", "official", oo.get("rows", 0), f"{oo.get('n', 0)} sessions",
+            oo.get("first"), oo.get("last"), oo.get("r"), "Only open interest per index is kept (the 1 MB daily file is not stored). Feeds the put-call ratio."),
+        src("fii_dii", "FII/DII cash market activity (NSE)", "end-of-day", "official", fd.get("rows", 0), f"{fd.get('n', 0)} days",
+            fd.get("first"), fd.get("last"), fd.get("r"), "Provisional. NSE publishes only the latest day, so history builds up from the first evening."),
+        src("surveillance", "ASM and GSM surveillance lists (NSE)", "end-of-day", "official", sv.get("rows", 0), f"{sv.get('n', 0)} stocks",
+            sv.get("first"), sv.get("last"), sv.get("r"), "Additions and removals are tracked from the first fetch."),
+        src("deals", "Bulk, block and short deals (NSE)", "end-of-day", "official", dl.get("rows", 0), f"{dl.get('n', 0)} stocks",
+            dl.get("first"), dl.get("last"), dl.get("r"), "NSE's historical deals listing refuses automated requests; history builds up daily."),
+        src("insider", "Insider trades, PIT (NSE, per company)", "end-of-day", "official", it.get("rows", 0), f"{it.get('n', 0)} companies",
+            it.get("first"), it.get("last"), it.get("r"), "Fetched for watchlist companies each evening and on Refresh; the market-wide listing returns nothing."),
+        src("sast", "Takeover disclosures, SAST Reg. 29 (NSE)", "end-of-day", "official", sa.get("rows", 0), f"{sa.get('n', 0)} companies",
+            sa.get("first"), sa.get("last"), sa.get("r")),
+        src("ipos", "IPOs: open, upcoming and recent (NSE)", "end-of-day", "official", ip.get("rows", 0), "", ip.get("first"), ip.get("last"), ip.get("r")),
+        src("holidays", "Trading holidays (NSE)", "end-of-day", "official", hl.get("rows", 0), "equities segment", hl.get("first"), hl.get("last"), hl.get("r")),
+        src("official_stats", "Industrial production, IIP (MoSPI API)", "official statistics", "official", tp.get("rows", 0), f"{tp.get('n', 0)} series",
+            tp.get("first"), tp.get("last"), tp.get("r"), "Monthly, base 2022-23. CPI's 2024-base series is not offered by the API yet: import it."),
+        src("tracker_imports", "Tracker series I imported", "imported", "my own files", ti.get("rows", 0), f"{ti.get('n', 0)} series",
+            ti.get("first"), ti.get("last"), ti.get("r")),
+    ]
     labels = {"yahoo": ("Fundamentals: Yahoo Finance (fallback)", "delayed", "unofficial aggregator"),
               "import:screener": ("Fundamentals: my Screener.in exports", "imported", "my own files"),
               "import:file": ("Fundamentals: my CSV/Excel files", "imported", "my own files"),
@@ -967,7 +1001,8 @@ class JobRequest(BaseModel):
 
 
 JOB_PARAMS = {"backfill": {"years"}, "load_cached": {"years"}, "yahoo_fundamentals": {"universe", "limit", "max_age_days"},
-              "nse_filings": {"universe", "limit", "max_age_days"}, "announcements": {"days"}}
+              "nse_filings": {"universe", "limit", "max_age_days"}, "announcements": {"days"}, "market_history": {"years"},
+              "alerts": {"alert_id"}}
 
 SERIES_SOURCE_NOTE = "Sensex, USD/INR and Brent crude are not in the NSE files; they come from Yahoo Finance and are marked delayed."
 
@@ -994,7 +1029,7 @@ def data_job_cancel(name: str) -> dict:
 
 DEFAULT_SETTINGS = {
     "theme": "system", "accent": "indigo", "number_format": "indian", "colorblind": False, "density": "compact",
-    "default_basis": "C", "menubar_watchlist": None,
+    "default_basis": "C", "menubar_watchlist": None, "alert_notifications": True, "menubar_mood": True,
 }
 
 
@@ -1037,12 +1072,26 @@ def brands_delete(brand: str, isin: str) -> dict:
 
 # ----------------------------------------------------------------------------- native shell
 
+def _menubar_extras(settings: dict) -> dict:
+    """Market Mood, recent alerts and the notifications waiting for the Mac shell to show."""
+    from ..services import alerts as alert_service
+    from ..services import pulse as pulse_service
+
+    out: dict = {"alerts": alert_service.menu_items(), "notifications": []}
+    if settings.get("alert_notifications", True):
+        out["notifications"] = alert_service.pending_notifications()
+    if settings.get("menubar_mood", True):
+        out["mood"] = pulse_service.mood_brief()
+    return out
+
+
 @router.get("/native/menubar")
 def menubar() -> dict:
     nifty = duck.rows("SELECT date, close FROM index_bars WHERE index_name = 'Nifty 50' ORDER BY date DESC LIMIT 2")
     settings = settings_get()
+    extras = _menubar_extras(settings)
     if not nifty:
-        return {"title": "Market Lens", "as_of": None, "freshness": "end-of-day", "items": [], "colorblind": settings["colorblind"]}
+        return {"title": "Market Lens", "as_of": None, "freshness": "end-of-day", "items": [], "colorblind": settings["colorblind"], **extras}
     last = nifty[0]
     change = (last["close"] / nifty[1]["close"] - 1) * 100 if len(nifty) > 1 else None
     arrow = "" if change is None else ("▲" if change >= 0 else "▼")
@@ -1059,8 +1108,21 @@ def menubar() -> dict:
             found = {r["isin"]: r for r in duck.rows(
                 f"SELECT isin, symbol, name, price, change_pct FROM screener_snapshot WHERE isin IN ({marks})", isins)}
             items = [found[i] for i in isins if i in found]
-    return {"title": title, "as_of": _iso(last["date"]), "freshness": "end-of-day", "watchlist": chosen["name"] if chosen else None,
-            "items": items, "colorblind": settings["colorblind"]}
+    return _json_safe({"title": title, "as_of": _iso(last["date"]), "freshness": "end-of-day", "watchlist": chosen["name"] if chosen else None,
+                       "items": items, "colorblind": settings["colorblind"], **extras})
+
+
+class NotificationAck(BaseModel):
+    ids: list[int] = Field(default_factory=list, max_length=500)
+    via: str | None = Field(default=None, max_length=40)
+
+
+@router.post("/native/notifications/ack")
+def notifications_ack(body: NotificationAck) -> dict:
+    """The Mac shell has shown these alert notifications (or tried to): do not show them again."""
+    from ..services import alerts as alert_service
+
+    return {"acknowledged": alert_service.ack_notifications(body.ids, body.via)}
 
 
 # ----------------------------------------------------------------------------- PEAD research (Phase 3)

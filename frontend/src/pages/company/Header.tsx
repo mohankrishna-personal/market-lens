@@ -13,6 +13,7 @@ import { useFormulas } from "@/lib/hooks";
 import { isNative, native } from "@/lib/native";
 import type { CompanyHeader, HeaderFlag, Metric } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { AlertDialog } from "@/pages/alerts/AlertDialog";
 import { RefreshButton } from "./RefreshButton";
 import { LightDot, lightWord, prettyPeriod } from "./ScorecardTab";
 import { explain, LaterButton } from "./shared";
@@ -162,6 +163,7 @@ export function Header({ head, watchRef }: { head: CompanyHeader; watchRef: RefO
   const [shared, setShared] = useState<"idle" | "done" | "failed">("idle");
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [alertOpen, setAlertOpen] = useState(false);
   const symbol = head.nse_symbol ?? head.bse_symbol ?? head.bse_code ?? head.isin;
   const names = Object.fromEntries(Object.values(formulas).map((f) => [f.id, f.name]));
 
@@ -240,7 +242,8 @@ export function Header({ head, watchRef }: { head: CompanyHeader; watchRef: RefO
           <Button asChild title="Compare this company with up to three others, side by side">
             <Link to="/compare" search={{ ids: head.isin }}><GitCompareArrows />Compare</Link>
           </Button>
-          <LaterButton icon={<Bell />} label="Alert" phase={4} what="Price, technical and event alerts with Mac notifications." />
+          <Button onClick={() => setAlertOpen(true)} title="Create a price, technical, results, ownership or deal alert for this company"><Bell />Alert</Button>
+          <AlertDialog open={alertOpen} onOpenChange={setAlertOpen} stock={{ isin: head.isin, symbol: head.nse_symbol ?? null }} />
           <LaterButton icon={<Briefcase />} label="Portfolio" phase={5} what="Add this holding to a portfolio." />
           <LaterButton icon={<NotebookPen />} label="Notes" phase={5} what="Investment thesis notes with review reminders." />
         </div>

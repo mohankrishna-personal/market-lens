@@ -7,6 +7,8 @@ import UserNotifications
 final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     private let systemRefusedKey = "MLNotificationsSystemRefused"
     private var refusedThisSession = false
+    /// Called with an in-app path (e.g. /alerts) when a notification is clicked.
+    var onOpenPath: ((String) -> Void)?
 
     struct Outcome {
         let delivered: Bool
@@ -19,7 +21,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         UNUserNotificationCenter.current().delegate = self
     }
 
-    func notify(title: String, body: String, subtitle: String?, completion: @escaping (Outcome) -> Void) {
+    func notify(title: String, body: String, subtitle: String?, path: String? = nil, completion: @escaping (Outcome) -> Void) {
         let finish: (Outcome) -> Void = { outcome in
             DispatchQueue.main.async { completion(outcome) }
         }
@@ -32,12 +34,12 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
             guard let self = self else { return }
             switch settings.authorizationStatus {
             case .authorized, .provisional:
-                self.post(center: center, title: title, body: body, subtitle: subtitle, completion: finish)
+                self.post(center: center, title: title, body: body, subtitle: subtitle, path: path, completion: finish)
             case .notDetermined:
                 center.requestAuthorization(options: [.alert, .sound]) { granted, error in
                     if granted {
                         UserDefaults.standard.set(false, forKey: self.systemRefusedKey)
-                        self.post(center: center, title: title, body: body, subtitle: subtitle, completion: finish)
+                        self.post(center: center, title: title, body: body, subtitle: subtitle, path: path, completion: finish)
                     } else if let error = error {
                         // macOS refused the app itself (typical for some ad-hoc-signed builds).
                         Log.write("notifications: system refused authorization (\(error.localizedDescription)); using osascript")
@@ -68,11 +70,12 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         }
     }
 
-    private func post(center: UNUserNotificationCenter, title: String, body: String, subtitle: String?,
+    private func post(center: UNUserNotificationCenter, title: String, body: String, subtitle: String?, path: String? = nil,
                       completion: @escaping (Outcome) -> Void) {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
+        if let path = path, path.hasPrefix("/") { content.userInfo = ["path": path] }
         if let subtitle = subtitle, !subtitle.isEmpty { content.subtitle = subtitle }
         content.sound = .default
         let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
@@ -123,8 +126,10 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     // Clicking a notification brings the app forward.
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler completionHandler: @escaping () -> Void) {
-        DispatchQueue.main.async {
+        let path = response.notification.request.content.userInfo["path"] as? String
+        DispatchQueue.main.async { [weak self] in
             (NSApp.delegate as? AppDelegate)?.showMainWindow()
+            if let path = path, path.hasPrefix("/") { self?.onOpenPath?(path) }
             completionHandler()
         }
     }

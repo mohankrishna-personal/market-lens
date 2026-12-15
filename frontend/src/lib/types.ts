@@ -493,6 +493,8 @@ export interface Settings {
   density: "compact" | "comfortable";
   default_basis: Basis;
   menubar_watchlist: number | null;
+  alert_notifications: boolean;
+  menubar_mood: boolean;
 }
 
 export interface Movers {
@@ -1252,4 +1254,110 @@ export interface BacktestRunSummary {
   data_as_of: string | null;
   summary: { cagr_pct?: number | null; max_drawdown_pct?: number | null; sharpe?: number | null; trades?: number; oos_cagr_pct?: number | null };
   ran_at: string;
+}
+
+// ----------------------------------------------------------------------------- Market Pulse (Phase 4)
+
+export interface MoodReading {
+  key: string; name: string; unit: string; higher_means: "greed" | "fear"; why: string; source: string; formula_id: string;
+  date: string | null; raw: number | null; score: number | null; state: "ok" | "stale" | "warming" | "missing"; reason: string | null;
+  used: boolean; history: { date: string; raw: number | null; score: number | null }[];
+}
+export interface MoodPayload {
+  as_of: string | null; score: number | null; zone: string | null; used?: number; of?: number; readings: MoodReading[];
+  history: { date: string; score: number | null; readings?: number }[]; note: string | null; behind?: boolean; latest_session?: string | null;
+  zones: { from: number; label: string }[]; window: number; built_at: string | null; method?: string;
+  missing?: { key: string; name: string; reason: string }[];
+}
+export interface FlowDay { date: string; fii_buy?: number | null; fii_sell?: number | null; fii_net?: number | null; dii_buy?: number | null; dii_sell?: number | null; dii_net?: number | null }
+export interface ParticipantRow {
+  participant: string; label: string; fut_idx_long: number; fut_idx_short: number; fut_idx_net: number; fut_idx_long_pct: number | null;
+  opt_idx_call_net: number; opt_idx_put_net: number; fut_stk_net: number; total_long: number; total_short: number;
+}
+export interface FlowsPayload {
+  cash: { rows: FlowDay[]; unit: string; scope: string; nse_only: Record<string, number | null>; source: string; first: string | null; note: string | null };
+  participants: { as_of: string | null; rows: ParticipantRow[]; history: Record<string, number | string | null>[]; unit: string; source: string; note: string | null };
+}
+export interface BreadthDay {
+  date: string; advances: number; declines: number; unchanged: number; ad_ratio: number | null; highs: number | null; lows: number | null;
+  net_highs: number | null; above_50: number | null; above_200: number | null;
+}
+export interface BreadthPayload { rows: BreadthDay[]; latest: BreadthDay | null; universe?: string; note?: string; built_at?: string | null }
+export interface DeliveryPayload {
+  rows: { date: string; delivery_pct: number | null; avg_20: number | null; traded_value_cr: number | null; stocks: number }[];
+  latest: { date: string; delivery_pct: number | null; avg_20: number | null } | null; shockers: Record<string, number | string | null>[];
+  formula?: string; source?: string;
+}
+export interface SurveillanceMember {
+  list: string; symbol: string; isin: string | null; company: string | null; stage: string | null; code: string | null; description: string | null;
+  first_seen: string; last_seen: string; new: boolean; since_tracking_began: boolean;
+}
+export interface SurveillancePayload {
+  lists: { list: string; label: string; as_of: string; members: number; added: number }[]; members: SurveillanceMember[];
+  removed_30d?: { list: string; symbol: string; isin: string | null; company: string | null; stage: string | null; first_seen: string; last_seen: string }[];
+  source?: string; tracked_from?: string | null; note: string | null;
+}
+export interface DealRow {
+  id: string; date: string; kind: "bulk" | "block" | "short"; symbol: string; isin: string | null; company: string | null; client: string | null;
+  side: string | null; quantity: number | null; price: number | null; value_cr: number | null; remarks: string | null;
+}
+export interface DealsPayload { rows: DealRow[]; as_of?: string; since?: string; first?: string | null; note: string | null; source?: string; unit?: string }
+export interface InsiderRow {
+  id?: string; isin?: string | null; symbol?: string; company_name?: string | null; person: string | null; category: string | null;
+  security_type: string | null; trade_type: string | null; mode: string | null; quantity: number | null; value: number | null;
+  before_pct: number | null; after_pct: number | null; from_date: string | null; to_date: string | null; at: string | null; link: string | null;
+}
+export interface SastRow {
+  id?: string; isin?: string | null; symbol?: string; company?: string | null; acquirer: string | null; regulation: string | null; deal_type: string | null;
+  promoter: boolean | null; shares_after: number | null; pct_after: number | null; period: string | null; at: string | null; link: string | null;
+}
+export interface IpoRow {
+  symbol: string; company: string | null; stage: "open" | "upcoming" | "closed"; segment: string | null; issue_type: string | null;
+  price_band: string | null; issue_size: number | null; open_date: string; close_date: string | null; listing_date: string | null;
+  subscribed_times: number | null; isin: string | null; listed: boolean;
+}
+export interface IposPayload { open: IpoRow[]; upcoming: IpoRow[]; closed: IpoRow[]; note: string | null; subscription_note?: string; source?: string }
+export interface CalendarItem { date: string; kind: "results" | "corporate_action" | "ipo" | "holiday"; title: string; symbol: string | null; isin: string | null; detail: string | null }
+export interface PulseAnnouncement { id: string; isin: string | null; symbol: string | null; company: string | null; subject: string; category: string; category_label: string; at: string | null; link: string | null }
+export interface FeedStatus { key: string; label: string; ok: boolean | null; last_ok_at: string | null; last_error_at: string | null; error: string | null; state: "ok" | "failing" | "never" }
+export interface McapBucket { bucket: string; companies: number; total_mcap: number; smallest: number; median_change: number | null; advances: number; declines: number; median_1m: number | null; share_pct: number | null }
+export interface CompanyMarketData {
+  deals: Omit<DealRow, "id" | "symbol" | "isin" | "company">[]; insider: InsiderRow[]; sast: SastRow[];
+  surveillance: { list: string; stage: string | null; code: string | null; description: string | null; first_seen: string; last_seen: string; current: boolean }[];
+  on_list: boolean; lists_loaded: boolean; insider_fetched_at: string | null; notes: Record<string, string | null>;
+}
+export interface WorkspaceItem { id: string; widget: string; size: "s" | "m" | "l" | "xl"; config: Record<string, string | number | boolean | null> }
+export interface Workspace { id: number; name: string; layout: WorkspaceItem[]; position: number }
+
+// ----------------------------------------------------------------------------- trackers
+export interface TrackerSeries {
+  id: string; name: string; category: "macro" | "commodity" | "production"; unit: string | null; frequency: string; origin: "market" | "official" | "imported";
+  source: string; status: string; description: string | null; links: { industries: string[]; symbols: string[] }; editable: boolean; points: number;
+  label: string; latest: number | null; latest_date: string | null; change: number | null; change_label: string | null; first_date: string | null; spark: (number | null)[];
+}
+export interface TrackerList {
+  series: TrackerSeries[]; unavailable: { id: string; name: string; category: string; source: string; reason: string }[]; categories: string[];
+  import_suggestions: Record<string, { name: string; why: string }[]>;
+}
+export interface TrackerDetail extends TrackerSeries {
+  t: string[]; v: (number | null)[]; revisions: number; correlation_note: string;
+  stocks: { isin: string; symbol: string; name: string; industry: string | null; market_cap: number | null; price: number | null; change_pct: number | null;
+    return_1m: number | null; return_3m: number | null; return_1y: number | null; linked_by: string; correlation: number | null; correlation_months: number | null }[];
+}
+
+// ----------------------------------------------------------------------------- alerts
+export interface AlertParam { name: string; label: string; kind: "number" | "select"; default: string | number | null; unit: string | null; min: number | null; max: number | null; options: { value: string; label: string }[] }
+export interface AlertRule { key: string; group: string; label: string; description: string; scopes: ("stock" | "watchlist" | "screen" | "market")[]; params: AlertParam[]; kind: string; source: string }
+export interface AlertItem {
+  id: number; name: string; kind: string; scope: "stock" | "watchlist" | "screen" | "market"; target: string | null; params: Record<string, string | number>;
+  enabled: boolean; notify: boolean; note: string | null; created_at: string; updated_at: string; last_checked_at: string | null; last_data_date: string | null;
+  last_error: string | null; rule_label: string; group: string | null; summary: string; fired: number; last_fired: string | null; watching?: number | null;
+}
+export interface AlertEvent {
+  id: number; alert_id: number | null; alert_name: string | null; kind: string; isin: string | null; symbol: string | null; title: string; body: string;
+  evidence: Record<string, unknown>; link: string | null; data_date: string | null; fired_at: string; read_at: string | null; notify: number; notified_at: string | null;
+}
+export interface PulseOverview {
+  mood: { date: string; score: number | null; zone: string | null; readings: number } | null;
+  fii_dii: Record<string, number | null>; fii_dii_date: string | null;
 }

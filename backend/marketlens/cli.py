@@ -32,6 +32,9 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("formulas")
     sub.add_parser("adjust", help="re-read stored corporate actions and rebuild the adjustment factors (no network)")
     sub.add_parser("pead", help="rebuild adjustment factors, then the PEAD event database (no network)")
+    pu = sub.add_parser("pulse", help="Market Pulse: fetch today's NSE reports, optionally derivatives history, then rebuild breadth and mood")
+    pu.add_argument("--history-years", type=float, default=0.0, help="also backfill participant and option open interest (2 = about 20 minutes)")
+    pu.add_argument("--no-fetch", action="store_true", help="only rebuild breadth and mood from what is stored (no network)")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -104,6 +107,16 @@ def main(argv: list[str] | None = None) -> int:
             from .services import pead
 
             print(pead.build_events(), flush=True)
+        return 0
+    if args.command == "pulse":
+        from .ingest import market
+        from .services import pulse
+
+        if not args.no_fetch:
+            print(market.run_daily(), flush=True)
+            if args.history_years > 0:
+                print(market.run_history(years=args.history_years), flush=True)
+        print(pulse.build(), flush=True)
         return 0
     if args.command == "formulas":
         from .calc.catalogue import render_markdown

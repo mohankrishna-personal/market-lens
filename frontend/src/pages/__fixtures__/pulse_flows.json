@@ -1,0 +1,179 @@
+{
+ "cash": {
+  "rows": [
+   {
+    "date": "2026-12-15",
+    "dii_buy": 11557.6,
+    "dii_sell": 14033.55,
+    "dii_net": -2475.95,
+    "fii_buy": 16772.64,
+    "fii_sell": 15704.44,
+    "fii_net": 1068.2
+   }
+  ],
+  "unit": "Rs crore",
+  "scope": "NSE, BSE and MSEI combined (provisional)",
+  "nse_only": {
+   "DII": -1991.54,
+   "FII": 890.03
+  },
+  "source": "NSE, FII/FPI and DII trading activity",
+  "first": "2026-12-15",
+  "note": "NSE publishes only the latest day, so this history builds up each evening from 15 Dec 2026."
+ },
+ "participants": {
+  "as_of": "2026-12-15",
+  "rows": [
+   {
+    "participant": "FII",
+    "label": "Foreign institutions",
+    "fut_idx_long": 46592,
+    "fut_idx_short": 133473,
+    "fut_idx_net": -86881,
+    "fut_idx_long_pct": 25.87510065809569,
+    "opt_idx_call_net": -91141,
+    "opt_idx_put_net": 263699,
+    "fut_stk_net": 755930,
+    "total_long": 5295015,
+    "total_short": 4511915
+   },
+   {
+    "participant": "DII",
+    "label": "Domestic institutions",
+    "fut_idx_long": 43173,
+    "fut_idx_short": 28793,
+    "fut_idx_net": 14380,
+    "fut_idx_long_pct": 59.990829002584555,
+    "opt_idx_call_net": 11666,
+    "opt_idx_put_net": 60065,
+    "fut_stk_net": -4136523,
+    "total_long": 555743,
+    "total_short": 5085708
+   },
+   {
+    "participant": "Pro",
+    "label": "Proprietary traders",
+    "fut_idx_long": 32528,
+    "fut_idx_short": 44721,
+    "fut_idx_net": -12193,
+    "fut_idx_long_pct": 42.10798845292496,
+    "opt_idx_call_net": 69689,
+    "opt_idx_put_net": 97355,
+    "fut_stk_net": 324683,
+    "total_long": 4472592,
+    "total_short": 4616937
+   },
+   {
+    "participant": "Client",
+    "label": "Clients",
+    "fut_idx_long": 162375,
+    "fut_idx_short": 77681,
+    "fut_idx_net": 84694,
+    "fut_idx_long_pct": 67.64046722431432,
+    "opt_idx_call_net": 9785,
+    "opt_idx_put_net": -421119,
+    "fut_stk_net": 3055910,
+    "total_long": 11487337,
+    "total_short": 7596127
+   },
+   {
+    "participant": "TOTAL",
+    "label": "All participants",
+    "fut_idx_long": 284668,
+    "fut_idx_short": 284668,
+    "fut_idx_net": 0,
+    "fut_idx_long_pct": 50.0,
+    "opt_idx_call_net": 0,
+    "opt_idx_put_net": 0,
+    "fut_stk_net": 0,
+    "total_long": 21810687,
+    "total_short": 21810687
+   }
+  ],
+  "history": [
+   {
+    "date": "2026-12-02",
+    "pro_net": -14949,
+    "fii_net": -90204,
+    "fii_long_pct": 22.845824101724304,
+    "dii_net": 16360,
+    "client_net": 88793
+   },
+   {
+    "date": "2026-12-03",
+    "pro_net": -9504,
+    "fii_net": -94514,
+    "fii_long_pct": 22.167383238117676,
+    "dii_net": 18234,
+    "client_net": 85784
+   },
+   {
+    "date": "2026-12-04",
+    "pro_net": -4464,
+    "fii_net": -89206,
+    "fii_long_pct": 24.084295907221048,
+    "dii_net": 21264,
+    "client_net": 72406
+   },
+   {
+    "date": "2026-12-07",
+    "pro_net": -1840,
+    "fii_net": -88818,
+    "fii_long_pct": 24.193417168359638,
+    "dii_net": 20831,
+    "client_net": 69827
+   },
+   {
+    "date": "2026-12-08",
+    "client_net": 69214,
+    "dii_net": 20692,
+    "fii_net": -86488,
+    "fii_long_pct": 25.510250311473552,
+    "pro_net": -3418
+   },
+   {
+    "date": "2026-12-09",
+    "dii_net": 19351,
+    "fii_net": -87516,
+    "fii_long_pct": 24.930965339444285,
+    "pro_net": -2104,
+    "client_net": 70269
+   },
+   {
+    "date": "2026-12-10",
+    "pro_net": -12972,
+    "fii_net": -84703,
+    "fii_long_pct": 26.183339612985947,
+    "dii_net": 18361,
+    "client_net": 79314
+   },
+   {
+    "date": "2026-12-11",
+    "pro_net": -5929,
+    "fii_net": -82750,
+    "fii_long_pct": 26.985760373790193,
+    "dii_net": 14047,
+    "client_net": 74632
+   },
+   {
+    "date": "2026-12-14",
+    "pro_net": -11529,
+    "fii_net": -86149,
+    "fii_long_pct": 26.249565787950136,
+    "dii_net": 14064,
+    "client_net": 83614
+   },
+   {
+    "date": "2026-12-15",
+    "fii_net": -86881,
+    "fii_long_pct": 25.87510065809569,
+    "pro_net": -12193,
+    "dii_net": 14380,
+    "client_net": 84694
+   }
+  ],
+  "unit": "contracts",
+  "source": "NSE participant-wise open interest (archives)",
+  "note": null
+ }
+}

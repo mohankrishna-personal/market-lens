@@ -13,7 +13,8 @@ import { api, qs } from "@/lib/api";
 import { DASH, fmtCrore, fmtDate, fmtNumber, fmtPct, fmtPrice, isNum } from "@/lib/format";
 import { useLocalState, useMeta, useWatchlists } from "@/lib/hooks";
 import { useSettings } from "@/lib/settings";
-import type { IndexCard, Movers, ScreenRow, WatchlistTable } from "@/lib/types";
+import type { IndexCard, Movers, PulseOverview, ScreenRow, WatchlistTable } from "@/lib/types";
+import { MoodScale } from "@/pages/pulse/MoodWidgets";
 import { cn } from "@/lib/utils";
 
 const BROAD = ["Nifty 50", "Sensex", "Nifty Next 50", "Nifty 100", "Nifty 200", "Nifty 500", "Nifty Bank", "Nifty Midcap 150", "NIFTY Midcap 100",
@@ -101,6 +102,27 @@ function MoverTable({ rows, extra, extraLabel, extraTip }: {
         ))}
       </tbody>
     </table>
+  );
+}
+
+/** Market Mood and yesterday's institutional flows, with a way into Market Pulse. */
+function PulseStrip() {
+  const q = useQuery({ queryKey: ["pulse-overview"], queryFn: () => api<PulseOverview>("/api/pulse/overview"), staleTime: 60_000 });
+  const o = q.data;
+  if (!o) return null;
+  const fii = o.fii_dii?.FII;
+  const dii = o.fii_dii?.DII;
+  return (
+    <Link to="/pulse" className="grid grid-cols-1 items-center gap-3 rounded-lg border border-line px-3 py-2 hover:bg-surface-2 md:grid-cols-[minmax(0,1fr)_auto]">
+      {o.mood ? <MoodScale score={o.mood.score} zone={o.mood.zone} compact /> : <span className="text-[12px] text-muted">Market Mood needs its history: see Market Pulse.</span>}
+      <span className="text-right text-[11.5px] text-muted">
+        {isNum(fii) || isNum(dii) ? (
+          <>FII <span className={cn("num", isNum(fii) && fii < 0 ? "text-down" : "text-up")}>{isNum(fii) ? `${fii < 0 ? "−" : "+"}₹${fmtNumber(Math.abs(fii), 0)} cr` : DASH}</span>
+            {" · "}DII <span className={cn("num", isNum(dii) && dii < 0 ? "text-down" : "text-up")}>{isNum(dii) ? `${dii < 0 ? "−" : "+"}₹${fmtNumber(Math.abs(dii), 0)} cr` : DASH}</span>
+            <span className="block text-faint">net cash, {fmtDate(o.fii_dii_date)} · open Market Pulse</span></>
+        ) : "Open Market Pulse"}
+      </span>
+    </Link>
   );
 }
 
@@ -238,7 +260,7 @@ export function Dashboard() {
                 <Stat label="At or near 52-week low" value={isNum(b.lows_52w) ? b.lows_52w.toLocaleString("en-IN") : DASH} tip={isNum(b.lows_52w) ? "Ordinary shares closing within 0.5% of their 52-week low." : "Appears once a full year of prices is loaded."} />
               </div>
               {movers.data?.notes.map((n) => <div key={n} className="text-[11.5px] text-faint">{n}</div>)}
-              <div className="text-[11.5px] text-faint">The Market Mood gauge, FII/DII flows and F&O positioning arrive in Phase 4.</div>
+              <PulseStrip />
             </div>
           ) : null}
         </Card>

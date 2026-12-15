@@ -77,6 +77,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             self?.showMainWindow()
             self?.web?.sendEvent(["type": "navigate", "path": path])
         }
+        statusItem.notifier = notifier
+        notifier.onOpenPath = { [weak self] path in
+            self?.web?.sendEvent(["type": "navigate", "path": path])
+        }
     }
 
     /// SIGTERM / SIGINT / SIGHUP take the same clean exit path as ⌘Q.

@@ -139,3 +139,61 @@ CREATE TABLE IF NOT EXISTS backtest_runs (
     result         TEXT NOT NULL,          -- JSON: the full report
     ran_at         TEXT NOT NULL
 );
+
+-- Market Pulse workspaces (Phase 4): named layouts of widgets.
+CREATE TABLE IF NOT EXISTS workspaces (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    name       TEXT NOT NULL UNIQUE,
+    layout     TEXT NOT NULL,              -- JSON list of {widget, size, config}
+    position   INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+-- Alerts (Phase 4). A rule watches a stock, a watchlist, a saved screen or the market; it fires when its
+-- condition becomes true (or a new item appears), never again while it stays true.
+CREATE TABLE IF NOT EXISTS alerts (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    name            TEXT NOT NULL,
+    kind            TEXT NOT NULL,         -- a rule key from services/alerts.RULES
+    scope           TEXT NOT NULL,         -- stock | watchlist | screen | market
+    target          TEXT,                  -- ISIN, watchlist id or saved-screen id
+    params          TEXT NOT NULL,         -- JSON
+    enabled         INTEGER NOT NULL DEFAULT 1,
+    notify          INTEGER NOT NULL DEFAULT 1,
+    note            TEXT,
+    created_at      TEXT NOT NULL,
+    updated_at      TEXT NOT NULL,
+    last_checked_at TEXT,
+    last_data_date  TEXT,
+    last_error      TEXT
+);
+
+CREATE TABLE IF NOT EXISTS alert_state (
+    alert_id   INTEGER NOT NULL REFERENCES alerts(id) ON DELETE CASCADE,
+    subject    TEXT NOT NULL,              -- an ISIN, or a key such as "matches"
+    active     INTEGER NOT NULL,
+    value      TEXT,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (alert_id, subject)
+);
+
+CREATE TABLE IF NOT EXISTS alert_events (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    alert_id    INTEGER REFERENCES alerts(id) ON DELETE SET NULL,
+    alert_name  TEXT,
+    kind        TEXT,
+    isin        TEXT,
+    symbol      TEXT,
+    title       TEXT NOT NULL,
+    body        TEXT NOT NULL,
+    evidence    TEXT,                      -- JSON: the values that triggered it, their period and source
+    link        TEXT,                      -- an in-app path
+    data_date   TEXT,
+    fired_at    TEXT NOT NULL,
+    read_at     TEXT,
+    notify      INTEGER NOT NULL DEFAULT 1,
+    notified_at TEXT,
+    dedup_key   TEXT UNIQUE
+);
+CREATE INDEX IF NOT EXISTS alert_events_fired ON alert_events (fired_at);

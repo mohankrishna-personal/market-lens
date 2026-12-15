@@ -6,7 +6,8 @@ import { EmptyState } from "@/components/States";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Tip } from "@/components/ui/tooltip";
-import { getToken } from "@/lib/api";
+import { useQuery } from "@tanstack/react-query";
+import { api, getToken } from "@/lib/api";
 import { fmtDate } from "@/lib/format";
 import { useHotkey, useLocalState, useMeta } from "@/lib/hooks";
 import { onNativeEvent } from "@/lib/native";
@@ -40,6 +41,11 @@ function Logo({ collapsed }: { collapsed: boolean }) {
 }
 
 export function AppShell() {
+  const alertCount = useQuery({
+    queryKey: ["alert-events", "count"], refetchInterval: 60_000, enabled: Boolean(getToken()),
+    queryFn: () => api<{ unread: number }>("/api/alerts/events?limit=1"),
+  });
+  const unread = alertCount.data?.unread ?? 0;
   const navigate = useNavigate();
   const location = useLocation();
   const meta = useMeta();
@@ -121,6 +127,10 @@ export function AppShell() {
                     <n.icon className="size-4 shrink-0" />
                     {collapsed ? null : <span className="truncate">{n.title}</span>}
                     {!collapsed && n.phase ? <span className="ml-auto rounded bg-surface-3 px-1 text-[9.5px] font-semibold text-faint">P{n.phase}</span> : null}
+                    {n.path === "/alerts" && unread > 0 ? (
+                      <span className={cn("rounded-full bg-accent px-1.5 text-[10px] font-semibold text-accent-fg", collapsed ? "absolute ml-5 -mt-4" : "ml-auto")}
+                        aria-label={`${unread} new alerts`}>{unread > 99 ? "99+" : unread}</span>
+                    ) : null}
                   </Link>
                 );
                 return collapsed || n.phase ? (

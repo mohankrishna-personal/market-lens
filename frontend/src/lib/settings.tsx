@@ -6,7 +6,7 @@ import type { Settings } from "./types";
 
 const DEFAULTS: Settings = {
   theme: "system", accent: "indigo", number_format: "indian", colorblind: false, density: "compact",
-  default_basis: "C", menubar_watchlist: null,
+  default_basis: "C", menubar_watchlist: null, alert_notifications: true, menubar_mood: true,
 };
 
 function cached(): Partial<Settings> {

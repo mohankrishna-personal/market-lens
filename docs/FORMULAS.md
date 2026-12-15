@@ -231,3 +231,22 @@ Conventions:
 | **Sortino ratio** (`bt_sortino`) | Like Sharpe, but only falls count as risk. | mean(daily excess return) / sqrt(mean(min(0, daily excess return)^2)) x sqrt(252) | x |
 | **Turnover** (`bt_turnover`) | How many times a year the portfolio's value is traded. | Value bought / average equity / years | x |
 | **Win rate** (`bt_win_rate`) | The share of trades that made money after costs. | Trades with net return > 0 / all trades | pct |
+
+## Market Pulse (Phase 4)
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **Market Mood gauge** (`mood_gauge`) | A 0-100 reading of fear and greed in the market, from seven readings each judged against its own recent history. | Mean of the available sub-scores (equal weights; at least 4 of 7). Zones: 0-25 Extreme Fear, 25-50 Fear, 50-75 Greed, 75-100 Extreme Greed (a boundary belongs to the zone above) *Our own model, not any platform's. A reading missing on a day is left out and the rest are re-weighted; the gauge says which.* | score |
+| **Mood sub-score** (`mood_subscore`) | Where today's value of one reading sits within its own last 250 sessions. | (count of the last 250 values below today's + half the count equal to it, today included) / 250 x 100; 100 minus that for India VIX *Needs a full 250-session window; until then the reading is left out.* | score |
+| **FII net long % in index futures** (`mood_fii_futures_long`) | How much of foreign institutions' index-futures position is long. | FII index futures long contracts / (long + short) x 100 *NSE participant-wise open interest.* | pct |
+| **India VIX** (`mood_vix`) | The market's expected volatility over the next 30 days, from Nifty option prices. | As published by NSE (inverted in the gauge: higher VIX = more fear) | index |
+| **Nifty 30/90-day EMA spread** (`mood_ema_spread`) | How far the short-term trend of the Nifty 50 is above or below its longer trend. | (EMA30(close) / EMA90(close) - 1) x 100, EMA smoothing 2 / (n + 1) | pct |
+| **% of Nifty 500 above the 50-day average** (`mood_breadth_50dma`) | Share of Nifty 500 stocks closing above their own 50-session simple average. | count(close > SMA50) / count(stocks with 50 sessions) x 100 *Uses today's Nifty 500 list for past dates (mild survivorship bias). Split/bonus adjusted closes.* | pct |
+| **52-week highs minus lows** (`mood_net_highs`) | Stocks making a new 52-week high minus those making a new 52-week low that day. | count(high > highest high of the previous 251 sessions) - count(low < lowest low of the previous 251 sessions) *NSE ordinary shares (EQ, BE, BZ) with at least 240 earlier sessions; adjusted prices.* | count |
+| **Nifty vs gold, 20-session relative return** (`mood_nifty_vs_gold`) | Whether equities have beaten gold over the last month. | compounded 20-session return of the Nifty 50 - the same for GOLDBEES, in percentage points *A daily move of 25% or more in either series is treated as a data break (GOLDBEES' 2019 unit split) and leaves that window out.* | pct |
+| **Nifty put-call ratio (open interest)** (`mood_pcr`) | Open interest in Nifty puts relative to Nifty calls, all expiries. | sum of NIFTY put open interest / sum of NIFTY call open interest (F&O bhavcopy) *Counted as greed when high: in India's writer-led options market, high put open interest mostly reflects put writing.* | x |
+| **Advance/decline ratio** (`market_ad_ratio`) | Stocks that rose for every stock that fell. | advances / declines (close vs the previous session's adjusted close) *NSE ordinary shares (EQ, BE, BZ).* | x |
+| **Market delivery %** (`market_delivery_pct`) | The share of the day's traded value that ended in delivery. | sum(delivery quantity x close) / sum(traded quantity x close) x 100 over EQ-series shares *BE/BZ series are left out because their trades must be delivered.* | pct |
+| **FII / DII net cash flow** (`fii_dii_net`) | What foreign and domestic institutions bought minus what they sold in the cash market. | buy value - sell value, Rs crore (NSE provisional report, NSE + BSE + MSEI) | INR_CR |
+| **Large, mid and small caps** (`mcap_buckets`) | SEBI's size classes. | rank by market value: 1-100 large, 101-250 mid, 251 and below small | text |
+| **Tracker correlation** (`tracker_correlation`) | How a stock's monthly returns have moved with a tracked series. | Pearson correlation of month-end % changes (points for % series), last 36 months, at least 12 *Describes co-movement only; it is not presented as a cause.* | x |

@@ -28,7 +28,6 @@ const ACCENTS: { value: Settings["accent"]; label: string; light: string; dark: 
 const LATER: [string, number, string][] = [
   ["PEAD score weights", 3, "Weights for the post-earnings (PEAD) score."],
   ["Transaction costs and tax rates", 3, "Brokerage, STT, stamp duty, exchange and SEBI fees, GST, DP charges; capital-gains rates (Phase 5)."],
-  ["Notification preferences", 4, "Which alerts appear as Mac notifications, and when."],
   ["Backup and restore", 5, "One file holding watchlists, portfolios, notes, screens, journal and settings."],
   ["AI model", 6, "Choice of the local model (Ollama or MLX) and an optional cloud key stored in the Keychain."],
 ];
@@ -315,6 +314,12 @@ export function SettingsPage() {
               <option value="">First watchlist</option>
               {(lists.data?.watchlists ?? []).map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
             </Select>
+          </Row>
+          <Row title="Alert notifications" hint="Show fired alerts as Mac notifications (each alert can also be set to the app only). Turned off, alerts still collect in the Alerts inbox.">
+            <Switch checked={settings.alert_notifications} onCheckedChange={(v) => { update({ alert_notifications: v }); native.refreshMenuBar(); }} label="Alert notifications" />
+          </Row>
+          <Row title="Market Mood in the menu bar" hint="Adds the gauge's latest reading to the menu-bar item's menu.">
+            <Switch checked={settings.menubar_mood} onCheckedChange={(v) => { update({ menubar_mood: v }); native.refreshMenuBar(); }} label="Market Mood in the menu bar" />
           </Row>
           <Row title="Market data" hint={meta.data?.freshness_note}>
             <Badge tone="info">End of day</Badge>

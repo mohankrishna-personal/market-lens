@@ -12,6 +12,7 @@ import { arrow, DASH, fmtCount, fmtDate, fmtDateTime, fmtNumber, fmtPct, isNum, 
 import { useSettings } from "@/lib/settings";
 import type { CompanyHeader, NamedHolder, PledgePoint, ShareholdingPayload } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { MarketDataCard } from "./MarketDataCard";
 import { RefreshButton } from "./RefreshButton";
 import { tdBase, thBase } from "./shared";
 
@@ -438,6 +439,7 @@ export function ShareholdingTab({ head }: { head: CompanyHeader }) {
         <EmptyState title="No shareholding pattern to show" action={<RefreshButton head={head} variant="primary" label="Refresh this company" />}>
           {data.reason ?? "No shareholding pattern is available for this company."}
         </EmptyState>
+        <div className="p-3"><MarketDataCard isin={head.isin} /></div>
       </div>
     );
   }
@@ -516,6 +518,8 @@ export function ShareholdingTab({ head }: { head: CompanyHeader }) {
           )}
         </div>
       </Card>
+
+      <MarketDataCard isin={head.isin} />
 
       <div className="space-y-1 text-[11.5px] leading-relaxed text-faint">
         <ul className="list-disc space-y-0.5 pl-5">

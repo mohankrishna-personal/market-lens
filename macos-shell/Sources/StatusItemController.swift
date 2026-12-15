@@ -14,6 +14,10 @@ final class StatusItemController: NSObject {
     var onSearch: (() -> Void)?
     var onNavigate: ((String) -> Void)?   // path, e.g. /company/INE002A01018
     var onQuit: (() -> Void)?
+    /// Delivers alert notifications queued by the backend (see /api/native/menubar "notifications").
+    var notifier: Notifier?
+    /// Alert events handed to the notifier this session and not yet acknowledged: never shown twice.
+    private var inFlight = Set<Int>()
 
     private static let neutralTitle = "Market Lens"
     private static let pollInterval: TimeInterval = 60
@@ -129,6 +133,10 @@ final class StatusItemController: NSObject {
             menu.addItem(.separator())
         }
 
+        appendMood(payload["mood"] as? [String: Any], to: menu)
+        appendAlerts(payload["alerts"] as? [String: Any], to: menu)
+        deliver((payload["notifications"] as? [[String: Any]]) ?? [])
+
         let rows = (payload["items"] as? [[String: Any]]) ?? []
         // Optional hint from the backend: use the colour-blind-safe pair instead of green/red.
         let colorBlindSafe = (payload["colorblind"] as? Bool) ?? false
@@ -184,11 +192,90 @@ final class StatusItemController: NSObject {
         return text
     }
 
+    // MARK: - Market Mood and alerts
+
+    private func appendMood(_ mood: [String: Any]?, to menu: NSMenu) {
+        guard let mood = mood, let score = (mood["score"] as? NSNumber)?.doubleValue, score.isFinite else { return }
+        let zone = (mood["zone"] as? String) ?? ""
+        var title = String(format: "Market Mood %.0f · %@", score, zone)
+        if let n = (mood["readings"] as? NSNumber)?.intValue, n < 7 { title += " (\(n) of 7 readings)" }
+        let item = NSMenuItem(title: title, action: #selector(rowClicked(_:)), keyEquivalent: "")
+        item.target = self
+        item.representedObject = "/pulse"
+        if let date = mood["date"] as? String { item.toolTip = "End of day, \(date). Open Market Pulse for the seven readings." }
+        menu.addItem(item)
+        menu.addItem(.separator())
+    }
+
+    private func appendAlerts(_ alerts: [String: Any]?, to menu: NSMenu) {
+        guard let alerts = alerts else { return }
+        let unread = (alerts["unread"] as? NSNumber)?.intValue ?? 0
+        let recent = (alerts["recent"] as? [[String: Any]]) ?? []
+        if recent.isEmpty && unread == 0 { return }
+        let head = NSMenuItem(title: unread > 0 ? "Alerts: \(unread) new" : "Alerts", action: #selector(rowClicked(_:)), keyEquivalent: "")
+        head.target = self
+        head.representedObject = "/alerts"
+        menu.addItem(head)
+        for row in recent.prefix(5) {
+            guard let title = row["title"] as? String else { continue }
+            let item = NSMenuItem(title: "   " + title, action: #selector(rowClicked(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = (row["path"] as? String) ?? "/alerts"
+            menu.addItem(item)
+        }
+        menu.addItem(.separator())
+    }
+
+    /// Shows each queued alert as a Mac notification once, then tells the backend it was shown.
+    private func deliver(_ notifications: [[String: Any]]) {
+        guard let notifier = notifier else { return }
+        for n in notifications {
+            let ids = ((n["ids"] as? [Any]) ?? []).compactMap { ($0 as? NSNumber)?.intValue }
+            guard !ids.isEmpty, inFlight.isDisjoint(with: ids) else { continue }
+            inFlight.formUnion(ids)
+            let title = (n["title"] as? String) ?? "Market Lens alert"
+            let body = (n["body"] as? String) ?? ""
+            let subtitle = n["subtitle"] as? String
+            let path = (n["path"] as? String) ?? "/alerts"
+            notifier.notify(title: title, body: body, subtitle: subtitle, path: path) { [weak self] outcome in
+                // Acknowledge even when macOS refused it: the alert is in the app, and it must not be retried every minute.
+                self?.acknowledge(ids, via: outcome.via)
+            }
+        }
+    }
+
+    private func acknowledge(_ ids: [Int], via: String) {
+        guard port > 0, let url = URL(string: "http://127.0.0.1:\(port)/api/native/notifications/ack") else {
+            inFlight.subtract(ids)
+            return
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue(token, forHTTPHeaderField: "X-ML-Token")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try? JSONSerialization.data(withJSONObject: ["ids": ids, "via": via])
+        session.dataTask(with: request) { [weak self] _, response, _ in
+            let ok = (response as? HTTPURLResponse)?.statusCode == 200
+            DispatchQueue.main.async {
+                if !ok {
+                    Log.write("notifications: acknowledgement failed for \(ids)")
+                    self?.inFlight.subtract(ids)     // try again on the next poll
+                }
+            }
+        }.resume()
+    }
+
     private func appendStandardItems(to menu: NSMenu, searchEnabled: Bool) {
         let search = NSMenuItem(title: "Search…", action: searchEnabled ? #selector(searchClicked) : nil, keyEquivalent: "")
         search.target = self
         search.isEnabled = searchEnabled
         menu.addItem(search)
+
+        let pulse = NSMenuItem(title: "Market Pulse", action: searchEnabled ? #selector(rowClicked(_:)) : nil, keyEquivalent: "")
+        pulse.target = self
+        pulse.representedObject = "/pulse"
+        pulse.isEnabled = searchEnabled
+        menu.addItem(pulse)
 
         let open = NSMenuItem(title: "Open Market Lens", action: #selector(openClicked), keyEquivalent: "")
         open.target = self

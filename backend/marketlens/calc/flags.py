@@ -43,7 +43,8 @@ class FlagInputs:
     promoter: list[tuple[date, float | None]] = field(default_factory=list)     # (quarter, promoter %), oldest first
     auditor_events: list[dict] | None = None                # None: announcements not loaded
     rating_actions: list[dict] | None = None                # None: ratings not loaded
-    surveillance: bool | None = None                        # None: lists not loaded (Phase 4)
+    surveillance: bool | None = None                        # None: lists not fetched yet
+    surveillance_lists: list[str] = field(default_factory=list)  # e.g. ["ASM-LT Stage I"]
 
 
 def _fy(d: date) -> str:
@@ -107,10 +108,12 @@ def evaluate(x: FlagInputs) -> list[Flag]:
 
     # ---- market
     if x.surveillance is None:
-        unchecked("surveillance", "On an exchange surveillance list (ASM/GSM)", "surveillance lists are loaded in Phase 4", "market")
+        unchecked("surveillance", "On an exchange surveillance list (ASM/GSM)", "the ASM and GSM lists have not been fetched yet", "market")
     else:
         flags.append(Flag("surveillance", "On an exchange surveillance list (ASM/GSM)", x.surveillance, "high",
-                          "The stock is on an ASM or GSM list." if x.surveillance else "Not on the ASM or GSM lists.", group="market"))
+                          (f"The exchange has it under surveillance: {', '.join(x.surveillance_lists)}." if x.surveillance_lists
+                           else "The stock is on an ASM or GSM list.") if x.surveillance else "Not on the ASM or GSM lists.",
+                          group="market"))
 
     # ---- statements (non-lenders)
     if x.is_lender:

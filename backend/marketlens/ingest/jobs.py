@@ -120,9 +120,18 @@ def expected_latest_trading_day(now: datetime | None = None) -> date:
     day = now.date()
     if now.time() < config.EOD_JOB_TIME:
         day -= timedelta(days=1)
-    while day.weekday() >= 5:
+    holidays = _holidays()
+    while day.weekday() >= 5 or day in holidays:
         day -= timedelta(days=1)
     return day
+
+
+def _holidays() -> set[date]:
+    """NSE equity-market holidays, once the holiday calendar has been fetched (Market Pulse)."""
+    try:
+        return {r["date"] for r in duck.rows("SELECT date FROM market_holidays WHERE segment = 'CM'")}
+    except Exception:            # an older database or no connection yet: weekends only
+        return set()
 
 
 # ----------------------------------------------------------------------------- job bodies
@@ -137,6 +146,37 @@ def _rebuild_pead(state: JobState, stats: dict) -> None:
     except Exception as exc:     # research tables must never fail the price update
         log.exception("PEAD rebuild failed")
         stats["pead_error"] = str(exc)
+
+
+def _market_pulse(state: JobState, stats: dict, feeds: bool = True) -> None:
+    """Market Pulse feeds, the derived breadth and mood tables, then the alert rules. Never fails the job."""
+    try:
+        if feeds:
+            from . import market
+
+            stats["market"] = market.run_daily(state)
+        if state.cancel.is_set():
+            return
+        from ..services import pulse
+
+        stats["pulse"] = pulse.build(state)
+    except Exception as exc:     # Market Pulse must never fail the price update
+        log.exception("Market Pulse update failed")
+        stats["pulse_error"] = str(exc)
+    _check_alerts(state, stats)
+
+
+def _check_alerts(state: JobState, stats: dict) -> None:
+    if state.cancel.is_set():
+        return
+    try:
+        from ..services import alerts
+
+        state.progress = "checking alerts"
+        stats["alerts"] = alerts.evaluate_all(state)
+    except Exception as exc:
+        log.exception("alert check failed")
+        stats["alerts_error"] = str(exc)
 
 
 def job_eod_update(state: JobState) -> dict:
@@ -188,6 +228,7 @@ def job_eod_update(state: JobState) -> dict:
     state.progress = "rebuilding screener snapshot"
     stats["snapshot_rows"] = snapshot.rebuild()
     _rebuild_pead(state, stats)
+    _market_pulse(state, stats)
     return stats
 
 
@@ -285,6 +326,30 @@ def job_pead_events(state: JobState) -> dict:
     return pead.build_events(state)
 
 
+def job_market_pulse(state: JobState) -> dict:
+    """FII/DII, surveillance lists, deals, IPOs, holidays, recent derivatives; then breadth, mood and alerts."""
+    stats: dict = {}
+    _market_pulse(state, stats)
+    return stats
+
+
+def job_market_history(state: JobState, years: float = 2.0) -> dict:
+    """Participant-wise and option open interest for the Market Mood gauge (about 20 minutes for two years)."""
+    from . import market
+
+    stats = market.run_history(years=max(0.1, min(float(years), 10.0)), state=state)
+    if state.cancel.is_set():
+        return stats
+    _market_pulse(state, stats, feeds=False)
+    return stats
+
+
+def job_alerts(state: JobState, alert_id: int | None = None) -> dict:
+    from ..services import alerts
+
+    return alerts.evaluate_all(state, only=alert_id)
+
+
 JOBS: dict[str, tuple[str, Callable]] = {
     "eod_update": ("End-of-day update (catch up missed days)", job_eod_update),
     "backfill": ("Backfill price history", job_backfill),
@@ -296,6 +361,9 @@ JOBS: dict[str, tuple[str, Callable]] = {
     "nse_filings": ("Load results, shareholding and pledge from NSE filings (XBRL)", job_nse_filings),
     "announcements": ("Fetch exchange announcements and credit ratings", job_announcements),
     "pead_events": ("Rebuild PEAD result events (from loaded filings and prices)", job_pead_events),
+    "market_pulse": ("Market Pulse update (FII/DII, ASM/GSM, deals, IPOs, derivatives, mood, alerts)", job_market_pulse),
+    "market_history": ("Market Pulse history (participant and option open interest, two years)", job_market_history),
+    "alerts": ("Check alerts now", job_alerts),
 }
 
 
@@ -408,6 +476,16 @@ class JobRunner:
             [finished, state.status, int(s.get("new", 0)), int(s.get("changed", 0)),
              int(s.get("quarantined", 0)), (state.message or str({k: v for k, v in s.items() if k != 'security_master'}))[:900], run_id])
 
+    def _first_pulse(self) -> None:
+        """First launch with Market Pulse: fetch today's reports and, once, two years of derivatives history."""
+        from ..db import sqlite
+
+        if not duck.scalar("SELECT count(*) FROM pulse_meta WHERE key LIKE 'feed:%'"):
+            self.submit("market_pulse")
+        if not duck.scalar("SELECT count(*) FROM participant_oi") and not sqlite.get_setting("market_history_requested"):
+            sqlite.set_setting("market_history_requested", datetime.now(config.IST).isoformat())
+            self.submit("market_history", years=2)
+
     def _schedule_loop(self) -> None:
         """On launch: catch up if a trading day was missed. Then run daily after 19:00 IST."""
         time.sleep(3)
@@ -422,6 +500,7 @@ class JobRunner:
 
                 if sqlite.get_setting("snapshot_dirty"):
                     self.submit("snapshot")      # a load was interrupted before the screener was rebuilt
+            self._first_pulse()
         except Exception:
             log.error("startup catch-up check failed:\n%s", traceback.format_exc())
         last_attempt: datetime | None = None

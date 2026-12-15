@@ -330,7 +330,7 @@ export function Screener() {
           <div className="text-[10.5px] font-semibold uppercase tracking-wider text-faint">Planned, not built yet</div>
           <LaterNote label="Ask in plain English" phase={6}>Needs the local AI model. It will always show the query before running it.</LaterNote>
           <LaterNote label="Screen as of a past date" phase={3}>Uses only data that had been filed by that date.</LaterNote>
-          <LaterNote label="Run every evening and notify" phase={4}>New matches arrive as Mac notifications.</LaterNote>
+          <div className="text-[11.5px] leading-snug text-muted"><span className="font-medium text-ink">Run every evening and notify:</span> save the screen, then create a "New match in a saved screen" alert on the <Link to="/alerts" className="text-accent hover:underline">Alerts</Link> page.</div>
         </div>
       </aside>
 

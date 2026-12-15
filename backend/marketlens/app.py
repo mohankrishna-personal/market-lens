@@ -18,6 +18,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from . import config
 from .api.routes import router
+from .api.routes_pulse import router as pulse_router
 from .db import duck, sqlite
 from .ingest.jobs import runner
 from .services import snapshot
@@ -117,6 +118,7 @@ def create_app(token: str, static_dir: str | None = None, port: int | None = Non
                                 status_code=500)
 
     app.include_router(router)
+    app.include_router(pulse_router)
 
     root = Path(static_dir) if static_dir else None
     if root and (root / "index.html").exists():

@@ -93,6 +93,15 @@ def refresh_company(isin: str) -> dict:
     exchange = exchange_refresh(isin, sec["nse_symbol"]) if sec["nse_symbol"] else {
         "status": "not_listed", "message": "Not listed on NSE; BSE's filings API refuses automated access, so only the fallback applies."}
     official = _official_facts(isin)
+    insider: int | str | None = None
+    if sec["nse_symbol"]:
+        # Insider-trading disclosures: NSE lists them only company by company (Phase 4).
+        try:
+            from ..ingest import market
+
+            insider = market.load_insider_company(sec["nse_symbol"])
+        except Exception as exc:        # never fail the refresh over this
+            insider = f"not fetched ({type(exc).__name__})"
 
     # Yahoo: the fallback for statements, and the source of the finer industry used for peers.
     result: dict = {"status": "skipped"}
@@ -147,6 +156,6 @@ def refresh_company(isin: str) -> dict:
         "retrieved_at": retrieved_at(isin),
         "prices_as_of": iso(latest), "prices_updating": prices_updating,
         "higher_priority_sources": [r["source"] for r in other_sources] if used == YAHOO_LABEL else [],
-        "exchange": exchange, "yahoo_error": yahoo_error,
+        "exchange": exchange, "yahoo_error": yahoo_error, "insider_new": insider,
         "message": message,
     }
