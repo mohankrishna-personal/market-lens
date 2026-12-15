@@ -127,6 +127,18 @@ def expected_latest_trading_day(now: datetime | None = None) -> date:
 
 # ----------------------------------------------------------------------------- job bodies
 
+def _rebuild_pead(state: JobState, stats: dict) -> None:
+    """New prices or filings change the PEAD events; rebuild them (about a minute). Never fails the job."""
+    try:
+        from ..services import pead
+
+        state.progress = "rebuilding PEAD events"
+        stats["pead"] = pead.build_events()
+    except Exception as exc:     # research tables must never fail the price update
+        log.exception("PEAD rebuild failed")
+        stats["pead_error"] = str(exc)
+
+
 def job_eod_update(state: JobState) -> dict:
     """Catch up every trading day missed since the last load, then refresh derived data."""
     from ..services import snapshot
@@ -175,6 +187,7 @@ def job_eod_update(state: JobState) -> dict:
         return stats
     state.progress = "rebuilding screener snapshot"
     stats["snapshot_rows"] = snapshot.rebuild()
+    _rebuild_pead(state, stats)
     return stats
 
 
@@ -195,6 +208,7 @@ def job_backfill(state: JobState, years: float = 10.0) -> dict:
         return stats             # stopping (for example the app is quitting): leave the rebuild for the next run
     state.progress = "rebuilding screener snapshot"
     stats["snapshot_rows"] = snapshot.rebuild()
+    _rebuild_pead(state, stats)
     return stats
 
 
@@ -209,6 +223,7 @@ def job_load_cached(state: JobState, years: float = 10.0) -> dict:
         return stats             # stopping (for example the app is quitting): leave the rebuild for the next run
     state.progress = "rebuilding screener snapshot"
     stats["snapshot_rows"] = snapshot.rebuild()
+    _rebuild_pead(state, stats)
     return stats
 
 
@@ -248,6 +263,7 @@ def job_nse_filings(state: JobState, universe: str = "Nifty 500", limit: int | N
         return stats
     state.progress = "rebuilding screener snapshot"
     stats["snapshot_rows"] = snapshot.rebuild()
+    _rebuild_pead(state, stats)
     return stats
 
 
@@ -263,6 +279,12 @@ def job_announcements(state: JobState, days: int = 7) -> dict:
     return stats
 
 
+def job_pead_events(state: JobState) -> dict:
+    from ..services import pead
+
+    return pead.build_events(state)
+
+
 JOBS: dict[str, tuple[str, Callable]] = {
     "eod_update": ("End-of-day update (catch up missed days)", job_eod_update),
     "backfill": ("Backfill price history", job_backfill),
@@ -273,6 +295,7 @@ JOBS: dict[str, tuple[str, Callable]] = {
     "yahoo_series": ("Refresh Sensex, USD/INR and Brent from Yahoo Finance", job_yahoo_series),
     "nse_filings": ("Load results, shareholding and pledge from NSE filings (XBRL)", job_nse_filings),
     "announcements": ("Fetch exchange announcements and credit ratings", job_announcements),
+    "pead_events": ("Rebuild PEAD result events (from loaded filings and prices)", job_pead_events),
 }
 
 

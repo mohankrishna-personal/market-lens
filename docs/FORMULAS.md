@@ -197,3 +197,37 @@ Conventions:
 | **Residual income** (`residual_income`) | Book value plus the value of profits earned above the cost of equity (used for lenders). | Book value + sum of book x (ROE - cost of equity) / (1 + cost of equity)^t + terminal value | INR |
 | **P/B justified by ROE** (`justified_pb`) | The price-to-book multiple a lender's ROE supports. | (ROE - growth) / (cost of equity - growth) | x |
 | **Valuation band** (`valuation_band`) | Where today's multiple sits against its own history. | Average and +/-1 and +/-2 standard deviations of the month-end multiple, each month using only results filed by then | x |
+
+## PEAD research (post-earnings drift)
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **Day 0** (`pead_day0`) | The first session in which a result could be traded. | Filed before 09:00 IST on a session day: that session. 09:00-15:29: that session (its open came before the news, so an open entry moves to Day +1). 15:30 or later, or on a weekend/holiday: the next session *Event time is the earliest of the results-filing listing and a matched results announcement.* | text |
+| **SUE (standardised unexpected earnings)** (`pead_sue`) | How unusual this quarter's EPS change from a year ago is, compared with the company's own recent EPS changes. | (EPS this quarter - EPS same quarter last year) / standard deviation of the same YoY differences over the previous 8 quarters (at least 4) *EPS is basic EPS put on one share base for splits and bonuses known at the event. Negative, sign-changing and near-zero year-ago EPS are flagged, not hidden.* | x |
+| **Revenue acceleration** (`pead_yoy_accel`) | Whether sales growth sped up or slowed this quarter. | Sales growth YoY this quarter - sales growth YoY last quarter (points) | pct |
+| **Growth vs season** (`pead_qoq_vs_season`) | This quarter's QoQ growth against what the same quarter usually brings. | QoQ growth - median QoQ growth of the same fiscal quarter in up to 3 earlier years (points) | pct |
+| **Margin change** (`pead_margin_bps`) | How much the EBITDA margin moved, in basis points. | (EBITDA / sales this quarter - EBITDA / sales a year earlier) x 10,000 *Lenders use pre-provision operating profit and have no margin.* | bps |
+| **PAT growth excluding exceptional items** (`pead_pat_ex`) | Profit growth with one-off items taken out. | PAT - exceptional items x (1 - tax / PBT, kept within 0-50%) compared with the same quarter last year | pct |
+| **Gap at Day 0 open** (`pead_gap`) | How far the stock opened from the last close before the result. | Day 0 open / Day -1 close - 1 (adjusted prices) *Not meaningful for results filed during market hours: that open came before the news.* | pct |
+| **Day 0 volume ratio** (`pead_vol_ratio`) | Day 0 volume against its usual level. | Day 0 volume / average volume of the 20 sessions before Day 0 | x |
+| **Delivery % spike** (`pead_deliv_spike`) | Whether more of the Day 0 volume was taken into delivery than usual. | Day 0 delivery % - average delivery % of the 20 sessions before Day 0 (points) | pct |
+| **Close in day's range** (`pead_close_in_range`) | Where Day 0 closed between its low (0) and high (1). | (Close - low) / (high - low) on Day 0 | x |
+| **Distance from 52-week high** (`pead_dist_high`) | How far below its one-year high the stock was before the result. | Day -1 close / highest high of the previous 250 sessions - 1 | pct |
+| **Relative strength before the result** (`pead_rs_pre`) | The stock's 60-session return against the market's. | Stock return over the 60 sessions to Day -1 - Nifty 500 return over the same sessions (points) | pct |
+| **Abnormal return (AR)** (`pead_ar`) | The part of a day's move not explained by the market. | Benchmark-adjusted: stock return - Nifty 500 (or sector index) return. Market model: stock return - (alpha + beta x Nifty 500 return), alpha and beta from OLS over Day -250 to Day -30 (at least 100 sessions) *A session the stock did not trade counts as zero; its move lands on the next traded session.* | pct |
+| **Cumulative abnormal return (CAR)** (`pead_car`) | The abnormal return added up over a window of sessions. | Sum of AR over the window, e.g. Day +2 to +20; missing if the stock stopped trading inside the window | pct |
+| **Average abnormal return (AAR) and CAR curve** (`pead_aar`) | The average path of many results. | AAR(t) = mean AR across events on day t; CAR(t) = mean of each event's cumulated AR; 95% band = CAR +/- 1.96 x sd / sqrt(n) across events *Events on the same day move together, so the band is optimistic.* | pct |
+| **PEAD stage** (`pead_stage`) | Where the latest result sits in its drift. | Day-0 trigger: Day 0 or +1. Active drift: 2-60 sessions after, abnormal return since Day 0 has the surprise's sign and price within 15% of its 20-day average. Extended: same but more than 15% away. Base: otherwise | text |
+| **PEAD Score** (`pead_score`) | A 0-100 blend of surprise, growth, quality, reaction, liquidity, strength and the stock's own drift history (Market Lens's own model; weights editable). | Weighted average of 0-100 components: percentiles of SUE, revenue acceleration, margin change, Day 0 abnormal return and volume ratio, traded value, relative strength and past +2..+20 drift, plus a quality score (small exceptional items; CFO / PAT). Missing components are left out and the rest re-weighted (needs half the weight) *Percentiles compare with every company's latest result in the last 130 sessions.* | score |
+
+## Backtests
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **Transaction costs (delivery)** (`bt_costs`) | What a round trip costs in India, all charges included. | Brokerage (% capped per order) + STT 0.1% each side + stamp duty 0.015% on buys + NSE charge 0.00297% + SEBI fee Rs 10/crore + GST 18% on brokerage, exchange and SEBI fees + DP charge per sell + slippage on each fill *All rates are editable on the Backtests page.* | INR |
+| **CAGR** (`bt_cagr`) | The steady yearly growth rate that turns the starting capital into the ending value. | (End value / start value)^(365.25 / days) - 1 | pct |
+| **Maximum drawdown** (`bt_max_dd`) | The worst fall from a previous peak. | min over t of (value_t / highest value up to t - 1) | pct |
+| **Sharpe ratio** (`bt_sharpe`) | Return earned per unit of total volatility, above the risk-free rate. | mean(daily return - daily risk-free) / sd(daily return - daily risk-free) x sqrt(252) | x |
+| **Sortino ratio** (`bt_sortino`) | Like Sharpe, but only falls count as risk. | mean(daily excess return) / sqrt(mean(min(0, daily excess return)^2)) x sqrt(252) | x |
+| **Turnover** (`bt_turnover`) | How many times a year the portfolio's value is traded. | Value bought / average equity / years | x |
+| **Win rate** (`bt_win_rate`) | The share of trades that made money after costs. | Trades with net return > 0 / all trades | pct |

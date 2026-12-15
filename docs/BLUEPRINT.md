@@ -31,11 +31,15 @@ app/  (also reachable as ~/Downloads/Mohan/Investment/Market Lens, a symlink)
 │   │   │                     periods.py (FY, TTM), ratios.py, technicals.py, adjust.py,
 │   │   │                     models.py (Piotroski, Altman, Beneish), scores.py (scorecard),
 │   │   │                     flags.py (red flags, forensics), valuation.py (DCF and others),
+│   │   │                     pead.py (Day 0, SUE, surprise, AR/CAR, stage, PEAD Score),
+│   │   │                     backtest.py (Indian costs, portfolio engine, statistics),
 │   │   │                     catalogue.py (formulas + line items + statement layouts)
 │   │   ├── screener/         lang.py (parser + SQL compiler), fields.py, engine.py, presets.py
 │   │   ├── services/         snapshot.py (screener table), fundamentals.py, company.py,
 │   │   │                     search.py, export.py, refresh.py, segments.py, ownership.py,
-│   │   │                     scores.py, valuation.py, sectors.py, timeline.py, overview.py
+│   │   │                     scores.py, valuation.py, sectors.py, timeline.py, overview.py,
+│   │   │                     pead.py (event database, scanner, study, calendar, price breaks),
+│   │   │                     backtests.py (signals, runs, saved strategies)
 │   │   └── api/routes.py     every route
 │   └── tests/
 ├── frontend/                 React + TS + Vite + Tailwind + shadcn/ui + TanStack
@@ -133,6 +137,10 @@ Events: `{type:"navigate", path}` (menu-bar click) · `{type:"command-palette"}`
 | `quarantine` | malformed rows held for review | `id` |
 | `ingest_files`, `ingest_runs` | what was fetched/loaded, when, row counts | |
 | `screener_snapshot` | one wide row per security, rebuilt after each load | `isin` |
+| `pead_events` | one row per company and quarter: event time and its source, timing class, Day 0, SUE (S and C), operating surprise, price reaction, beta, window CARs, price breaks (derived, rebuilt) | `event_id` = `isin:period_end` |
+| `pead_event_figures` | the reported comparables behind each event, by basis | `event_id, basis, line_item` |
+| `pead_event_returns` | stock return and AR vs Nifty 500, sector index and market model, Day -20..+120 | `event_id, rel_day` |
+| `pead_meta` | when the events were built, calculation version | `key` |
 | `demo.*` | demonstration dataset in its own schema, never joined with real data | |
 
 Every fact row carries `source`, `retrieved_at`, period, `unit`, `basis` (C/S) and
@@ -145,8 +153,9 @@ Prices are stored **unadjusted**; adjusted series are computed on read from `adj
 
 **SQLite** (`sqlite/app.sqlite`), my own data. Schema: `backend/marketlens/db/schema_sqlite.sql`.
 `settings`, `watchlists`, `watchlist_items`, `saved_screens`, `saved_screen_versions`,
-`custom_ratios`, `brands`, `import_mappings`, `notes`, `valuation_snapshots`, `custom_kpis`
-(later phases add portfolios, journal, alerts). Score weights live in `settings` (`score_weights`).
+`custom_ratios`, `brands`, `import_mappings`, `notes`, `valuation_snapshots`, `custom_kpis`,
+`strategies`, `strategy_versions`, `backtest_runs` (later phases add portfolios, journal, alerts). Score weights live in
+`settings` (`score_weights`, `pead_weights`, `pead_preset`).
 
 ## 4. API route map (all JSON, all under the token guard except `/health`)
 
@@ -184,6 +193,15 @@ Prices are stored **unadjusted**; adjusted series are computed on read from `adj
 | `GET/PUT /api/settings`; CRUD `/api/brands` | preferences |
 | `GET /api/native/menubar` | compact payload for the menu-bar item |
 | `GET /api/formulas` | the formula catalogue (also rendered to `docs/FORMULAS.md`) |
+| `GET /api/pead/status` | event counts, build time, sample notes |
+| `GET /api/pead/scanner?screen=&sessions=&watchlist=` | latest result per company with stage, PEAD Score and its components; built-in screens and the preset |
+| `GET /api/pead/events?id=&q=`, `GET /api/pead/events/{event_id}` | the event database; one event with figures (S and C), daily ARs and the company's history |
+| `POST /api/pead/study` | AAR/CAR curves with bands, window CARs with t, sign or SUE-decile groups, coverage and warnings |
+| `GET /api/pead/calendar?days=&watchlist=` | results board meetings ahead, with each company's last SUE |
+| `GET`, `PUT`, `DELETE /api/pead/weights` | PEAD Score weights and the starting preset |
+| `GET /api/backtests/defaults` | strategy templates, cost defaults with notes |
+| CRUD `/api/backtests/strategies` (+ `/{id}/versions`) | saved strategies; every edit is a version |
+| `POST /api/backtests/run`; `GET /api/backtests/runs`, `GET`, `DELETE /api/backtests/runs/{id}` | run a specification or a saved version; stored, reproducible reports |
 
 `{id}` accepts an ISIN, an NSE symbol or a BSE scrip code.
 
@@ -216,4 +234,5 @@ documentation cannot drift from the code.
 | 0 | this blueprint, rules, skeleton, scripts |
 | 1 | shell, security master, prices + delivery + adjustments, indices, imports, company page (header, chart, financials, ratios, peers), calculation library, screener, watchlists |
 | 2 | NSE results XBRL (S and C, segments, schedules, bank and NBFC formats), filing timestamps, shareholding and pledge, announcements, ratings, news headlines; scorecard, composite, Piotroski/Altman/Beneish, red flags and forensics; Valuation Lab; sector pages; filings timeline |
-| 3–6 | as in the master prompt; sidebar entries for later phases say so plainly rather than showing mock screens |
+| 3 | PEAD event database (filing and announcement times, Day 0, point-in-time SUE and operating surprise, price reaction, AR vs Nifty 500 / sector / market model), scanner with built-in screens, preset, stages and PEAD Score, event study (AAR/CAR with bands, windows, deciles), results calendar; backtest engine with Indian costs, delistings, price-break guard and in/out-of-sample split; PEAD and momentum strategies, saved versions and runs |
+| 4–6 | as in the master prompt; sidebar entries for later phases say so plainly rather than showing mock screens |

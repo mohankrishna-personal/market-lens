@@ -1,0 +1,31 @@
+{
+ "built_at": "2026-12-16T00:06:49",
+ "calc_version": "1",
+ "sessions_to": "2026-12-15",
+ "counts": {
+  "no_figures": 1801,
+  "ok": 1822,
+  "before_price_history": 2922,
+  "no_prices": 1
+ },
+ "timing": {
+  "during_market": 856,
+  "pre_market": 26,
+  "weekend_holiday": 406,
+  "post_market": 2336,
+  "unknown": 2922
+ },
+ "events": 6546,
+ "companies": 101,
+ "with_sue": 713,
+ "first_day0": "2016-12-15",
+ "last_day0": "2026-11-26",
+ "inactive_companies": 0,
+ "from_announcement": 38,
+ "notes": [
+  "Events exist only for companies whose exchange results filings are loaded (Data Management \u2192 Load results from NSE filings, or Refresh on a company page).",
+  "Consensus surprise is hidden: no licensed estimates provider is configured, and estimates are never made up.",
+  "Quarterly figures come from XBRL filings (about FY2019 onwards), so SUE starts around 2021-22, once 12 earlier quarters exist.",
+  "Survivorship: none of the loaded companies has since stopped trading, because the companies were chosen from today's index lists. Results may look better than a sample that includes failures."
+ ]
+}

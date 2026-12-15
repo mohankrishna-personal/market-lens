@@ -116,7 +116,7 @@ PRESETS: list[dict] = [
     {"category": "Risk", "name": "Banks with high bad loans",
      "description": "Net NPA above 3% of advances.",
      "query": "Net NPA % > 3"},
-    # ---- PEAD (starting point; the full PEAD engine arrives in Phase 3)
+    # ---- PEAD (the same starting point as the PEAD Research scanner preset)
     {"category": "PEAD", "name": "Earnings momentum starter",
      "description": "A common community starting point, labelled as such and editable: strong quarterly profit and sales growth, high ROCE, mid-size, with margin expansion.",
      "query": "Quarterly profit growth > 20 AND Quarterly sales growth > 20 AND ROCE > 20 AND Market Cap > 500 AND Market Cap < 15000 AND OPM change > 0"},

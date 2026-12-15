@@ -959,3 +959,289 @@ export interface ComparePayload {
   notes: string[];
   max: number;
 }
+
+// ----------------------------------------------------------------------------- PEAD research (Phase 3)
+
+export type TimingClass = "pre_market" | "during_market" | "post_market" | "weekend_holiday";
+export type Stage = "base" | "day0" | "drift" | "extended";
+
+/** One quarterly result. AR/CAR fields are fractions (0.01 = 1%); growth, gap and margin fields are % / bps. */
+export interface PeadEvent {
+  event_id: string;
+  isin: string;
+  symbol: string | null;
+  name: string | null;
+  period_end: string;
+  fiscal_label: string;
+  event_time: string;
+  time_source: "announcement" | "filing_listing";
+  listing_time: string | null;
+  announcement_time: string | null;
+  timing_class: TimingClass | null;
+  day0: string | null;
+  day0_reason: string | null;
+  knowledge_cutoff: string | null;
+  source_url: string | null;
+  basis: "C" | "S" | null;
+  security_status: string | null;
+  industry: string | null;
+  sector_index: string | null;
+  sue: number | null;
+  sue_n: number | null;
+  sue_sigma: number | null;
+  sue_flags: string | null;
+  sue_reason: string | null;
+  eps: number | null;
+  eps_year_ago: number | null;
+  sue_c: number | null;
+  sue_s: number | null;
+  rev_yoy: number | null;
+  rev_qoq: number | null;
+  rev_yoy_accel: number | null;
+  rev_qoq_vs_season: number | null;
+  ebitda_yoy: number | null;
+  ebitda_qoq: number | null;
+  pat_yoy: number | null;
+  pat_qoq: number | null;
+  pat_ex_yoy: number | null;
+  exceptional_share_pct: number | null;
+  margin_yoy_bps: number | null;
+  margin_qoq_bps: number | null;
+  cfo_to_pat: number | null;
+  roce: number | null;
+  is_lender: boolean | null;
+  prev_close: number | null;
+  prev_close_raw: number | null;
+  day0_open: number | null;
+  day0_close: number | null;
+  gap_pct: number | null;
+  gap_meaningful: boolean | null;
+  day0_ret: number | null;
+  vol_ratio: number | null;
+  deliv_pct: number | null;
+  deliv_spike: number | null;
+  close_in_range: number | null;
+  dist_52w_high: number | null;
+  rs_pre_60: number | null;
+  mcap_cr: number | null;
+  mcap_basis: string | null;
+  adv20_cr: number | null;
+  beta: number | null;
+  ar0: number | null;
+  car_d1: number | null;
+  car_d2_5: number | null;
+  car_d2_20: number | null;
+  car_d2_60: number | null;
+  car_d2_120: number | null;
+  sessions_after: number | null;
+  price_breaks: string | null;
+  last_traded: string | null;
+  status: string;
+  computed_at: string | null;
+}
+
+export interface PeadScannerRow extends PeadEvent {
+  sessions_since: number;
+  car_so_far: number | null;
+  last_close: number | null;
+  dist_sma20_pct: number | null;
+  stage: Stage;
+  history_car_d2_20: number | null;
+  history_n: number;
+  beats_in_row: number;
+  quality_score: number | null;
+  components: Record<string, number | null>;
+  pead_score: number | null;
+  score_detail: { weights_total: number; weights_used: number; missing: string[]; reason?: string };
+}
+
+export interface PeadScanner {
+  rows: PeadScannerRow[];
+  screen: string;
+  screens: Record<string, { name: string; rule: string }>;
+  weights: Record<string, number>;
+  components: Record<string, string>;
+  stages: Record<string, string>;
+  preset: Record<string, number | boolean | null>;
+  sample_size: number;
+  as_of: string | null;
+  meta: Record<string, string>;
+  timing_labels: Record<string, string>;
+}
+
+export interface PeadStatus {
+  built_at: string | null;
+  calc_version: string | null;
+  sessions_to: string | null;
+  counts: Record<string, number>;
+  timing: Record<string, number>;
+  events: number;
+  companies: number;
+  with_sue: number;
+  first_day0: string | null;
+  last_day0: string | null;
+  inactive_companies: number;
+  from_announcement: number;
+  notes: string[];
+}
+
+export interface CurvePoint {
+  day: number;
+  n: number;
+  n_ar: number;
+  aar: number | null;
+  car: number | null;
+  se: number | null;
+  lo: number | null;
+  hi: number | null;
+  t: number | null;
+}
+
+export interface MeanT {
+  mean: number | null;
+  median: number | null;
+  t: number | null;
+  n: number;
+  positive_pct: number | null;
+}
+
+export interface PeadStudy {
+  model: string;
+  model_label: string;
+  days: number[];
+  groups: { name: string; n: number; curve: CurvePoint[]; windows: Record<string, MeanT>; mean_sue: number | null }[];
+  n_events: number;
+  coverage: { quarter: string; period_end: string; events: number; share_of_companies_pct: number | null; incomplete: boolean }[];
+  warnings: string[];
+  window_labels: Record<string, string>;
+  snapshots: number[];
+  method: Record<string, string>;
+}
+
+export interface PeadEventDetail {
+  event: PeadEvent;
+  figures: { basis: string; line_item: string; current: number | null; year_ago: number | null; prev_quarter: number | null; unit: string; filed_at: string | null }[];
+  returns: { rel_day: number; date: string; ret: number | null; ar_mkt: number | null; ar_sector: number | null; ar_mm: number | null; car_mkt: number | null; car_sector: number | null; car_mm: number | null }[];
+  history: { event_id: string; fiscal_label: string; day0: string | null; sue: number | null; car_d2_20: number | null; car_d2_60: number | null; timing_class: string | null }[];
+  sue_flags_text: string[];
+  timing_labels: Record<string, string>;
+}
+
+export interface PeadCalendarRow {
+  symbol: string;
+  isin: string | null;
+  name: string | null;
+  meeting_date: string;
+  purpose: string;
+  published_on: string | null;
+  industry: string | null;
+  last_result: string | null;
+  last_sue: number | null;
+  last_car_d2_20: number | null;
+  has_filings: boolean;
+}
+
+// ----------------------------------------------------------------------------- backtests (Phase 3)
+
+export interface BacktestSection {
+  name: string;
+  from: string | null;
+  to: string | null;
+  total_return_pct: number | null;
+  cagr_pct: number | null;
+  ann_return_pct: number | null;
+  ann_vol_pct: number | null;
+  sharpe: number | null;
+  sortino: number | null;
+  max_drawdown_pct: number | null;
+  max_drawdown_peak: string | null;
+  max_drawdown_trough: string | null;
+  benchmark: { total_return_pct: number | null; cagr_pct: number | null; max_drawdown_pct: number | null; sharpe: number | null };
+  excess_cagr_pct: number | null;
+  trades: { trades: number; win_rate_pct: number | null; avg_return_pct: number | null; median_return_pct: number | null; avg_sessions_held: number | null; best_pct: number | null; worst_pct: number | null };
+  gross_avg_return_pct: number | null;
+  turnover_x: number | null;
+  costs_total: number;
+  charges_total: number;
+  slippage_total: number;
+  exposure_pct: number | null;
+  avg_invested_pct: number | null;
+  reason?: string;
+}
+
+export interface BacktestTrade {
+  id: string;
+  isin: string;
+  symbol: string;
+  entry_date: string;
+  entry_price: number;
+  exit_date: string;
+  exit_price: number;
+  exit_reason: string;
+  qty: number;
+  value_in: number;
+  gross_return_pct: number | null;
+  net_return_pct: number | null;
+  net_pnl: number | null;
+  costs: number;
+  sessions_held: number;
+  flags: string[];
+  [meta: string]: unknown;
+}
+
+export interface BacktestResult {
+  run_id?: number;
+  ran_at?: string;
+  name?: string | null;
+  kind: "pead" | "momentum";
+  spec: Record<string, any>;
+  spec_hash: string;
+  engine_version: number;
+  data_as_of: string;
+  events_built_at: string | null;
+  split_date: string | null;
+  sections: BacktestSection[];
+  curve: { date: string; equity: number; benchmark: number | null; drawdown: number }[];
+  car_curve: CurvePoint[];
+  trades: BacktestTrade[];
+  signals: Record<string, number>;
+  skipped: Record<string, number>;
+  warnings: string[];
+  data_gaps: { what: string; sessions: number | null; first: string | null; last: string | null; incomplete?: boolean }[];
+  costs: Record<string, number>;
+  round_trip_cost_pct_1_lakh: number;
+  method: Record<string, string>;
+}
+
+export interface BacktestDefaults {
+  pead: Record<string, any>;
+  momentum: Record<string, any>;
+  costs: Record<string, number>;
+  cost_notes: Record<string, string>;
+  cost_disclaimer: string;
+  benchmarks: string[];
+}
+
+export interface SavedStrategy {
+  id: number;
+  name: string;
+  kind: "pead" | "momentum";
+  version: number;
+  created_at: string;
+  updated_at: string;
+  spec: Record<string, any>;
+  spec_hash: string;
+}
+
+export interface BacktestRunSummary {
+  id: number;
+  strategy_id: number | null;
+  version: number | null;
+  name: string | null;
+  kind: string;
+  spec_hash: string;
+  engine_version: number;
+  data_as_of: string | null;
+  summary: { cagr_pct?: number | null; max_drawdown_pct?: number | null; sharpe?: number | null; trades?: number; oos_cagr_pct?: number | null };
+  ran_at: string;
+}

@@ -6,7 +6,9 @@ import { Compare } from "@/pages/Compare";
 import { Dashboard } from "@/pages/Dashboard";
 import { DataManagement } from "@/pages/DataManagement";
 import { Formulas } from "@/pages/Formulas";
+import { Backtests } from "@/pages/backtests/Backtests";
 import { NewsFilings } from "@/pages/NewsFilings";
+import { PeadResearch } from "@/pages/pead/PeadResearch";
 import { Planned } from "@/pages/Planned";
 import { Screener } from "@/pages/Screener";
 import { Sectors } from "@/pages/Sectors";
@@ -20,7 +22,7 @@ const rootRoute = createRootRoute({
   errorComponent: ({ error, reset }) => <ErrorState error={error} retry={reset} />,
 });
 
-const plannedPaths = ["/pulse", "/pead", "/technicals", "/portfolio", "/journal", "/backtests", "/documents", "/alerts"];
+const plannedPaths = ["/pulse", "/technicals", "/portfolio", "/journal", "/documents", "/alerts"];
 
 export interface ScreenerSearch {
   q?: string;
@@ -44,6 +46,15 @@ export interface SectorSearch {
 /** /compare?ids=RELIANCE,TCS : up to four companies side by side (ISINs, NSE symbols or BSE codes, comma-separated). */
 export interface CompareSearch {
   ids?: string;
+}
+/** /pead?tab=events&event=INE…:2026-09-30 : a PEAD Research tab, and one result event opened in the database. */
+export interface PeadSearch {
+  tab?: string;
+  event?: string;
+}
+/** /backtests?run=12 : a saved backtest run's report. */
+export interface BacktestSearch {
+  run?: number;
 }
 /** /news?list=3&category=results : the timeline for one watchlist and/or one kind of announcement. */
 export interface NewsSearch {
@@ -105,6 +116,23 @@ const routes = [
     validateSearch: (s: Record<string, unknown>): NewsSearch => ({
       list: Number.isFinite(Number(s.list)) && s.list !== undefined ? Number(s.list) : undefined,
       category: typeof s.category === "string" ? s.category : undefined,
+    }),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/pead",
+    component: PeadResearch,
+    validateSearch: (s: Record<string, unknown>): PeadSearch => ({
+      tab: typeof s.tab === "string" ? s.tab : undefined,
+      event: typeof s.event === "string" ? s.event : undefined,
+    }),
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/backtests",
+    component: Backtests,
+    validateSearch: (s: Record<string, unknown>): BacktestSearch => ({
+      run: s.run !== undefined && Number.isFinite(Number(s.run)) ? Number(s.run) : undefined,
     }),
   }),
   createRoute({ getParentRoute: () => rootRoute, path: "/data", component: DataManagement }),

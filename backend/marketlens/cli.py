@@ -28,6 +28,7 @@ def main(argv: list[str] | None = None) -> int:
     y.add_argument("--limit", type=int, default=None)
     y.add_argument("--max-age-days", type=int, default=30)
     sub.add_parser("formulas")
+    sub.add_parser("pead", help="rebuild the PEAD event database from loaded filings and prices (no network)")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -89,6 +90,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{i}/{len(symbols)} {symbol}: {'ok' if path else 'no data'}", flush=True)
             time.sleep(1.0)
         print({"ok": ok, "failed": failed, "already_cached": skipped}, flush=True)
+        return 0
+    if args.command == "pead":
+        from .services import pead
+
+        print(pead.build_events(), flush=True)
         return 0
     if args.command == "formulas":
         from .calc.catalogue import render_markdown

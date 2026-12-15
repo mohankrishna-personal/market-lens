@@ -22,9 +22,11 @@ from ..providers import yahoo as yahoo_mod
 from ..screener import engine, presets
 from ..screener import fields as screener_fields
 from ..screener.lang import QueryError, compile_expression
+from ..services import backtests as backtest_service
 from ..services import company, export, refresh, search, snapshot, timeline
 from ..services import overview as overview_service
 from ..services import ownership as ownership_service
+from ..services import pead as pead_service
 from ..services import scores as score_service
 from ..services import sectors as sector_service
 from ..services import segments as segment_service
@@ -1058,3 +1060,179 @@ def menubar() -> dict:
             items = [found[i] for i in isins if i in found]
     return {"title": title, "as_of": _iso(last["date"]), "freshness": "end-of-day", "watchlist": chosen["name"] if chosen else None,
             "items": items, "colorblind": settings["colorblind"]}
+
+
+# ----------------------------------------------------------------------------- PEAD research (Phase 3)
+
+def _watchlist_isins(watchlist: int | None) -> set[str] | None:
+    if watchlist is None:
+        return None
+    if not sqlite.query("SELECT 1 FROM watchlists WHERE id = ?", (watchlist,)):
+        raise HTTPException(404, "No such watchlist.")
+    return {r["isin"] for r in sqlite.query("SELECT isin FROM watchlist_items WHERE watchlist_id = ?", (watchlist,))}
+
+
+@router.get("/pead/status")
+def pead_status() -> dict:
+    return pead_service.status()
+
+
+@router.get("/pead/scanner")
+def pead_scanner(screen: str = "recent", sessions: int = Query(60, ge=1, le=130), watchlist: int | None = None) -> dict:
+    if screen not in pead_service.SCREENS:
+        raise HTTPException(400, f"Unknown screen '{screen}'.")
+    return pead_service.scanner(screen, sessions, _watchlist_isins(watchlist))
+
+
+@router.get("/pead/events")
+def pead_events(id: str | None = None, q: str | None = Query(None, max_length=40), limit: int = Query(300, ge=1, le=2000),
+                offset: int = Query(0, ge=0)) -> dict:
+    return pead_service.events(_isin(id) if id else None, limit, offset, q)
+
+
+@router.get("/pead/events/{event_id}")
+def pead_event(event_id: str) -> dict:
+    detail = pead_service.event_detail(event_id)
+    if not detail:
+        raise HTTPException(404, "No such result event.")
+    return detail
+
+
+class StudyRequest(BaseModel):
+    model: str = "mkt"
+    pre: int = -10
+    post: int = 60
+    group: str = "sign"
+    sign_threshold: float = 0.0
+    start: date | None = None
+    end: date | None = None
+    sue_min: float | None = None
+    sue_max: float | None = None
+    mcap_min_cr: float | None = None
+    mcap_max_cr: float | None = None
+    timing: list[str] = Field(default_factory=list)
+    basis: str = "any"
+    exclude_lenders: bool = False
+    watchlist: int | None = None
+
+
+@router.post("/pead/study")
+def pead_study(req: StudyRequest) -> dict:
+    spec = req.model_dump()
+    isins = _watchlist_isins(req.watchlist)
+    if isins is not None:
+        spec["isins"] = sorted(isins)
+    return pead_service.study(spec)
+
+
+@router.get("/pead/calendar")
+def pead_calendar(days: int = Query(45, ge=1, le=120), watchlist: int | None = None) -> dict:
+    return pead_service.calendar(days, _watchlist_isins(watchlist))
+
+
+@router.get("/pead/weights")
+def pead_weights_get() -> dict:
+    from ..calc import pead as pead_calc
+
+    return {"weights": pead_service.weights(), "defaults": pead_calc.DEFAULT_PEAD_WEIGHTS,
+            "components": pead_calc.PEAD_COMPONENTS, "preset": pead_service.preset(), "preset_defaults": pead_service.DEFAULT_PRESET}
+
+
+@router.put("/pead/weights")
+def pead_weights_put(body: dict) -> dict:
+    return {"weights": pead_service.save_weights(body.get("weights") or {}),
+            "preset": pead_service.save_preset(body["preset"]) if isinstance(body.get("preset"), dict) else pead_service.preset()}
+
+
+@router.delete("/pead/weights")
+def pead_weights_reset() -> dict:
+    sqlite.execute("DELETE FROM settings WHERE key IN ('pead_weights', 'pead_preset')")
+    return pead_weights_get()
+
+
+# ----------------------------------------------------------------------------- backtests (Phase 3)
+
+@router.get("/backtests/defaults")
+def backtest_defaults() -> dict:
+    return backtest_service.defaults()
+
+
+class StrategyBody(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    spec: dict
+
+
+@router.get("/backtests/strategies")
+def backtest_strategies() -> dict:
+    return {"strategies": backtest_service.strategies()}
+
+
+@router.post("/backtests/strategies")
+def backtest_strategy_create(body: StrategyBody) -> dict:
+    try:
+        return backtest_service.save_strategy(body.name, body.spec)
+    except backtest_service.SpecError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@router.put("/backtests/strategies/{sid}")
+def backtest_strategy_update(sid: int, body: StrategyBody) -> dict:
+    try:
+        return backtest_service.save_strategy(body.name, body.spec, sid)
+    except backtest_service.SpecError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@router.get("/backtests/strategies/{sid}/versions")
+def backtest_strategy_versions(sid: int) -> dict:
+    return {"versions": backtest_service.strategy_versions(sid)}
+
+
+@router.delete("/backtests/strategies/{sid}")
+def backtest_strategy_delete(sid: int) -> dict:
+    backtest_service.delete_strategy(sid)
+    return {"ok": True}
+
+
+class RunBody(BaseModel):
+    spec: dict | None = None
+    strategy_id: int | None = None
+    version: int | None = None
+
+
+@router.post("/backtests/run")
+def backtest_run(body: RunBody) -> dict:
+    spec, name = body.spec, None
+    if body.strategy_id is not None:
+        rows = sqlite.query("SELECT s.name, v.spec, v.version FROM strategies s JOIN strategy_versions v ON v.strategy_id = s.id "
+                            "WHERE s.id = ? AND v.version = coalesce(?, s.version)", (body.strategy_id, body.version))
+        if not rows:
+            raise HTTPException(404, "No such strategy version.")
+        spec, name = json.loads(rows[0]["spec"]), rows[0]["name"]
+        body.version = rows[0]["version"]
+    if not spec:
+        raise HTTPException(400, "Give a strategy or a specification to run.")
+    try:
+        return _json_safe(backtest_service.run(spec, save=True, strategy_id=body.strategy_id, version=body.version, name=name))
+    except backtest_service.SpecError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@router.get("/backtests/runs")
+def backtest_runs(limit: int = Query(50, ge=1, le=500)) -> dict:
+    return {"runs": backtest_service.runs(limit)}
+
+
+@router.get("/backtests/runs/{rid}")
+def backtest_run_get(rid: int) -> dict:
+    res = backtest_service.get_run(rid)
+    if not res:
+        raise HTTPException(404, "No such backtest run.")
+    return res
+
+
+@router.delete("/backtests/runs/{rid}")
+def backtest_run_delete(rid: int) -> dict:
+    backtest_service.delete_run(rid)
+    return {"ok": True}
+

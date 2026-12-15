@@ -408,6 +408,79 @@ reg("valuation_band", "Valuation band", "Where today's multiple sits against its
     "valuation_models", None)
 
 
+# --------------------------------------------------------------------------- PEAD research (Phase 3)
+reg("pead_day0", "Day 0", "The first session in which a result could be traded.",
+    "Filed before 09:00 IST on a session day: that session. 09:00-15:29: that session (its open came before the news, "
+    "so an open entry moves to Day +1). 15:30 or later, or on a weekend/holiday: the next session", "text", "pead",
+    notes="Event time is the earliest of the results-filing listing and a matched results announcement.")
+reg("pead_sue", "SUE (standardised unexpected earnings)", "How unusual this quarter's EPS change from a year ago is, "
+    "compared with the company's own recent EPS changes.",
+    "(EPS this quarter - EPS same quarter last year) / standard deviation of the same YoY differences over the previous "
+    "8 quarters (at least 4)", "x", "pead", True,
+    notes="EPS is basic EPS put on one share base for splits and bonuses known at the event. Negative, sign-changing and "
+          "near-zero year-ago EPS are flagged, not hidden.")
+reg("pead_yoy_accel", "Revenue acceleration", "Whether sales growth sped up or slowed this quarter.",
+    "Sales growth YoY this quarter - sales growth YoY last quarter (points)", "pct", "pead", True)
+reg("pead_qoq_vs_season", "Growth vs season", "This quarter's QoQ growth against what the same quarter usually brings.",
+    "QoQ growth - median QoQ growth of the same fiscal quarter in up to 3 earlier years (points)", "pct", "pead", True)
+reg("pead_margin_bps", "Margin change", "How much the EBITDA margin moved, in basis points.",
+    "(EBITDA / sales this quarter - EBITDA / sales a year earlier) x 10,000", "bps", "pead", True,
+    notes="Lenders use pre-provision operating profit and have no margin.")
+reg("pead_pat_ex", "PAT growth excluding exceptional items", "Profit growth with one-off items taken out.",
+    "PAT - exceptional items x (1 - tax / PBT, kept within 0-50%) compared with the same quarter last year", "pct", "pead", True)
+reg("pead_gap", "Gap at Day 0 open", "How far the stock opened from the last close before the result.",
+    "Day 0 open / Day -1 close - 1 (adjusted prices)", "pct", "pead", None,
+    notes="Not meaningful for results filed during market hours: that open came before the news.")
+reg("pead_vol_ratio", "Day 0 volume ratio", "Day 0 volume against its usual level.",
+    "Day 0 volume / average volume of the 20 sessions before Day 0", "x", "pead", True)
+reg("pead_deliv_spike", "Delivery % spike", "Whether more of the Day 0 volume was taken into delivery than usual.",
+    "Day 0 delivery % - average delivery % of the 20 sessions before Day 0 (points)", "pct", "pead", True)
+reg("pead_close_in_range", "Close in day's range", "Where Day 0 closed between its low (0) and high (1).",
+    "(Close - low) / (high - low) on Day 0", "x", "pead", True)
+reg("pead_dist_high", "Distance from 52-week high", "How far below its one-year high the stock was before the result.",
+    "Day -1 close / highest high of the previous 250 sessions - 1", "pct", "pead", True)
+reg("pead_rs_pre", "Relative strength before the result", "The stock's 60-session return against the market's.",
+    "Stock return over the 60 sessions to Day -1 - Nifty 500 return over the same sessions (points)", "pct", "pead", True)
+reg("pead_ar", "Abnormal return (AR)", "The part of a day's move not explained by the market.",
+    "Benchmark-adjusted: stock return - Nifty 500 (or sector index) return. Market model: stock return - (alpha + beta x "
+    "Nifty 500 return), alpha and beta from OLS over Day -250 to Day -30 (at least 100 sessions)", "pct", "pead", True,
+    notes="A session the stock did not trade counts as zero; its move lands on the next traded session.")
+reg("pead_car", "Cumulative abnormal return (CAR)", "The abnormal return added up over a window of sessions.",
+    "Sum of AR over the window, e.g. Day +2 to +20; missing if the stock stopped trading inside the window", "pct", "pead", True)
+reg("pead_aar", "Average abnormal return (AAR) and CAR curve", "The average path of many results.",
+    "AAR(t) = mean AR across events on day t; CAR(t) = mean of each event's cumulated AR; 95% band = CAR +/- 1.96 x "
+    "sd / sqrt(n) across events", "pct", "pead", None,
+    notes="Events on the same day move together, so the band is optimistic.")
+reg("pead_stage", "PEAD stage", "Where the latest result sits in its drift.",
+    "Day-0 trigger: Day 0 or +1. Active drift: 2-60 sessions after, abnormal return since Day 0 has the surprise's sign "
+    "and price within 15% of its 20-day average. Extended: same but more than 15% away. Base: otherwise", "text", "pead")
+reg("pead_score", "PEAD Score", "A 0-100 blend of surprise, growth, quality, reaction, liquidity, strength and the "
+    "stock's own drift history (Market Lens's own model; weights editable).",
+    "Weighted average of 0-100 components: percentiles of SUE, revenue acceleration, margin change, Day 0 abnormal "
+    "return and volume ratio, traded value, relative strength and past +2..+20 drift, plus a quality score "
+    "(small exceptional items; CFO / PAT). Missing components are left out and the rest re-weighted (needs half "
+    "the weight)", "score", "pead", True,
+    notes="Percentiles compare with every company's latest result in the last 130 sessions.")
+
+# --------------------------------------------------------------------------- backtests (Phase 3)
+reg("bt_costs", "Transaction costs (delivery)", "What a round trip costs in India, all charges included.",
+    "Brokerage (% capped per order) + STT 0.1% each side + stamp duty 0.015% on buys + NSE charge 0.00297% + SEBI fee "
+    "Rs 10/crore + GST 18% on brokerage, exchange and SEBI fees + DP charge per sell + slippage on each fill",
+    "INR", "backtest", False, notes="All rates are editable on the Backtests page.")
+reg("bt_cagr", "CAGR", "The steady yearly growth rate that turns the starting capital into the ending value.",
+    "(End value / start value)^(365.25 / days) - 1", "pct", "backtest", True)
+reg("bt_max_dd", "Maximum drawdown", "The worst fall from a previous peak.",
+    "min over t of (value_t / highest value up to t - 1)", "pct", "backtest", True)
+reg("bt_sharpe", "Sharpe ratio", "Return earned per unit of total volatility, above the risk-free rate.",
+    "mean(daily return - daily risk-free) / sd(daily return - daily risk-free) x sqrt(252)", "x", "backtest", True)
+reg("bt_sortino", "Sortino ratio", "Like Sharpe, but only falls count as risk.",
+    "mean(daily excess return) / sqrt(mean(min(0, daily excess return)^2)) x sqrt(252)", "x", "backtest", True)
+reg("bt_turnover", "Turnover", "How many times a year the portfolio's value is traded.",
+    "Value bought / average equity / years", "x", "backtest", None)
+reg("bt_win_rate", "Win rate", "The share of trades that made money after costs.",
+    "Trades with net return > 0 / all trades", "pct", "backtest", True)
+
+
 def formula(id: str) -> Formula:
     return FORMULAS[id]
 
@@ -422,7 +495,8 @@ CATEGORY_TITLES = {
     "cash": "Cash flow", "dupont": "DuPont analysis (5-stage)", "growth": "Growth and periods",
     "bank": "Banks and NBFCs", "technical": "Technicals", "ownership": "Ownership",
     "models": "Standard models", "scores": "Scorecard and forensics (Market Lens's own model)",
-    "valuation_models": "Valuation Lab",
+    "valuation_models": "Valuation Lab", "pead": "PEAD research (post-earnings drift)",
+    "backtest": "Backtests",
 }
 
 

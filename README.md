@@ -5,7 +5,7 @@ Research and analytics only: it never places orders, and nothing personal leaves
 
 *For education and research only. Not investment advice.*
 
-## What works today (Phases 1 and 2)
+## What works today (Phases 1 to 3)
 
 | Area | State | Data behind it |
 |---|---|---|
@@ -28,6 +28,12 @@ Research and analytics only: it never places orders, and nothing personal leaves
 | Import statements from CSV/Excel (including your own Screener.in exports) | working | Your files |
 | Data Management: sources, jobs, data-quality checks, quarantine | working | — |
 | Light / dark / system themes, accents, colour-blind-safe colours, ⌘K search | working | — |
+| **PEAD Research**: result events with exact public time (announcement or filing), timing class and Day 0 | working | NSE results filings and announcements for the companies loaded (about 100 today) |
+| SUE (point in time, split/bonus adjusted, S and C), sales/EBITDA/PAT surprise vs own season, quality checks | working | Quarterly XBRL figures: SUE from about 2021-22 (it needs 12 earlier quarters) |
+| Price reaction (gap, Day 0 return, volume, delivery spike, close in range, 52-week high, relative strength) | working | NSE bhavcopy; delivery from 2020 |
+| Event study: AAR/CAR vs Nifty 500, sector index or market model, 95% bands, windows with t-statistics, SUE deciles | working | As above |
+| Scanner with built-in screens, the community preset, stages and PEAD Score (weights editable); results calendar | working | As above; calendar from NSE board-meeting notices |
+| **Backtests**: earnings-drift and momentum strategies, Indian costs, in/out-of-sample, saved versions and runs | working | NSE prices including stocks that later stopped trading; PEAD events above |
 
 **Still needs a data source or a later phase** (the app says so on each page; nothing is faked):
 
@@ -40,9 +46,18 @@ Research and analytics only: it never places orders, and nothing personal leaves
   format is not mapped). They use the fallback or your imports.
 - CASA and total capital adequacy for banks, operating KPIs (volumes, stores), related-party and contingent
   items: not in results filings. Type your own KPI rows on the Segments tab.
-- Insider and takeover disclosures, bulk and block deals, ASM/GSM lists: Phases 3 and 4.
-- PEAD engine and backtests: Phase 3. Market Mood, flows, alerts: Phase 4. Portfolio and journal: Phase 5.
-  Documents and the AI assistant: Phase 6.
+- Insider and takeover disclosures, bulk and block deals, ASM/GSM lists: Phase 4.
+- Market Mood, flows, alerts: Phase 4. Portfolio and journal: Phase 5 (the results calendar filters by
+  watchlist until then). Documents, the AI assistant and the concall tone score: Phase 6.
+- PEAD research covers only companies whose NSE filings are loaded (about 100, all still listed, so the
+  event sample has survivorship bias; the momentum backtest does not). Load more filings to widen it.
+- Some corporate actions in the price history are not reliably adjusted (bonus debentures or preference
+  shares read as share bonuses, a split recorded twice or not at all, demergers). PEAD and backtests
+  detect these "price breaks" and leave them out; charts elsewhere still show them until the
+  corporate-action reader is fixed.
+- Backtests built from screener conditions at past dates (point-in-time screening): not yet.
+- PEAD itself: on the data loaded today, the simple rules tried did **not** beat the Nifty 500 after costs.
+  Nothing in the app claims PEAD is profitable in India.
 - Consensus estimates: off unless you configure a licensed provider.
 - Live or intraday prices: off unless you connect a licensed or broker feed. Everything is labelled end-of-day.
 
@@ -72,6 +87,10 @@ remains as the fallback, and **Import statements** takes a file of your own.
   The same update fetches the latest exchange announcements and re-reads the filings of companies you have
   already loaded when they announce results.
 - **⌘K** finds a company by name, symbol, ISIN or brand. **?** lists the keyboard shortcuts.
+- **PEAD Research** shows each company's latest result; click a row for when it became public, Day 0, the
+  surprise and its figures. The end-of-day update rebuilds the events; **Rebuild events** does it on demand.
+- **Backtests**: set the rules, press **Run backtest**, read the warnings first, then compare in-sample with
+  out-of-sample. Save a strategy to keep every version.
 - On any company page, **Refresh** fetches that company's filings from NSE straight away (results, shareholding,
   pledge, announcements; one to two minutes the first time) and recalculates its ratios and scores. **Hide graph / Show graph** (or the H key) toggles the
   price graph shown above the tabs.

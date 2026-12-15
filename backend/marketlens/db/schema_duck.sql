@@ -409,5 +409,124 @@ CREATE TABLE IF NOT EXISTS ingest_runs (
     message       VARCHAR
 );
 
+-- ---------------------------------------------------------------------------- PEAD (Phase 3)
+-- Derived tables, rebuilt from the stored filings and prices by services/pead.py (job `pead_events`).
+-- They hold calculations, never source facts, so a rebuild replaces them; every row records the
+-- calculation version and time. One event = one company's results for one quarter.
+CREATE TABLE IF NOT EXISTS pead_events (
+    event_id         VARCHAR PRIMARY KEY,   -- isin:period_end
+    isin             VARCHAR,
+    symbol           VARCHAR,
+    name             VARCHAR,
+    period_end       DATE,
+    fiscal_label     VARCHAR,               -- e.g. Q2 FY27
+    event_time       TIMESTAMP,             -- first public moment (IST wall clock)
+    time_source      VARCHAR,               -- announcement | filing_listing
+    listing_time     TIMESTAMP,             -- earliest results-filing listing for the quarter
+    announcement_time TIMESTAMP,            -- matched "Outcome of Board Meeting" / results announcement
+    timing_class     VARCHAR,               -- pre_market | during_market | post_market | weekend_holiday
+    day0             DATE,                  -- first session in which the result could be traded
+    day0_reason      VARCHAR,
+    knowledge_cutoff TIMESTAMP,             -- figures dated after this are not used for the event
+    source_url       VARCHAR,
+    basis            VARCHAR,               -- C | S: basis of the headline surprise figures
+    security_status  VARCHAR,               -- active | inactive (delisted or not traded lately)
+    industry         VARCHAR,
+    sector_index     VARCHAR,
+    -- surprise
+    sue              DOUBLE,
+    sue_n            INTEGER,
+    sue_sigma        DOUBLE,
+    sue_flags        VARCHAR,
+    sue_reason       VARCHAR,
+    eps              DOUBLE,                -- split/bonus adjusted to the Day 0 share base
+    eps_year_ago     DOUBLE,
+    sue_c            DOUBLE,
+    sue_s            DOUBLE,
+    rev_yoy          DOUBLE,
+    rev_qoq          DOUBLE,
+    rev_yoy_accel    DOUBLE,
+    rev_qoq_vs_season DOUBLE,
+    ebitda_yoy       DOUBLE,
+    ebitda_qoq       DOUBLE,
+    ebitda_qoq_vs_season DOUBLE,
+    pat_yoy          DOUBLE,
+    pat_qoq          DOUBLE,
+    pat_qoq_vs_season DOUBLE,
+    pat_ex_yoy       DOUBLE,                -- PAT growth excluding exceptional items
+    exceptional_share_pct DOUBLE,           -- exceptional items as % of PBT this quarter
+    margin_yoy_bps   DOUBLE,                -- EBITDA margin change vs a year ago
+    margin_qoq_bps   DOUBLE,
+    cfo_to_pat       DOUBLE,                -- latest full year filed before the event
+    roce             DOUBLE,                -- latest full year filed before the event
+    is_lender        BOOLEAN,
+    -- price reaction (adjusted prices; NSE)
+    prev_close       DOUBLE,                -- Day -1 close, adjusted
+    prev_close_raw   DOUBLE,                -- Day -1 close as traded
+    day0_open        DOUBLE,
+    day0_high        DOUBLE,
+    day0_low         DOUBLE,
+    day0_close       DOUBLE,
+    gap_pct          DOUBLE,
+    gap_meaningful   BOOLEAN,               -- false for in-market filings (the open came before the news)
+    day0_ret         DOUBLE,
+    vol_ratio        DOUBLE,
+    deliv_pct        DOUBLE,
+    deliv_spike      DOUBLE,                -- Day 0 delivery % minus its 20-session average, points
+    close_in_range   DOUBLE,                -- 0 = closed at the low, 1 = at the high
+    dist_52w_high    DOUBLE,                -- %, Day -1 close vs the 250-session high
+    rs_pre_60        DOUBLE,                -- 60-session return minus Nifty 500's, points
+    mcap_cr          DOUBLE,                -- Day -1 market cap, INR crore
+    mcap_basis       VARCHAR,               -- exchange | shares_x_price
+    adv20_cr         DOUBLE,                -- 20-session average traded value before Day 0, INR crore
+    -- event study
+    beta             DOUBLE,
+    alpha            DOUBLE,
+    mm_n             INTEGER,
+    ar0              DOUBLE,                -- Day 0 abnormal return vs Nifty 500
+    car_d1           DOUBLE,
+    car_d2_5         DOUBLE,
+    car_d2_20        DOUBLE,
+    car_d2_60        DOUBLE,
+    car_d2_120       DOUBLE,
+    sessions_after   INTEGER,               -- sessions with prices after Day 0 (so far)
+    price_breaks     VARCHAR,               -- dates left out: a corporate action broke the adjusted series
+    last_traded      DATE,
+    status           VARCHAR,               -- ok | no_prices | awaiting_day0 | no_figures
+    calc_version     INTEGER,
+    computed_at      TIMESTAMP
+);
+
+-- The reported comparables behind each event, by basis (S and C kept apart).
+CREATE TABLE IF NOT EXISTS pead_event_figures (
+    event_id     VARCHAR,
+    basis        VARCHAR,
+    line_item    VARCHAR,               -- revenue | ebitda | pat | eps_basic | pat_ex_exceptional
+    current      DOUBLE,
+    year_ago     DOUBLE,
+    prev_quarter DOUBLE,
+    unit         VARCHAR,
+    source       VARCHAR,
+    filed_at     TIMESTAMP,
+    PRIMARY KEY (event_id, basis, line_item)
+);
+
+-- Daily returns around each event, relative day -20 .. +120.
+CREATE TABLE IF NOT EXISTS pead_event_returns (
+    event_id  VARCHAR,
+    rel_day   INTEGER,
+    date      DATE,
+    ret       DOUBLE,                   -- stock return
+    ar_mkt    DOUBLE,                   -- minus Nifty 500
+    ar_sector DOUBLE,                   -- minus the sector index
+    ar_mm     DOUBLE,                   -- minus the market model (alpha + beta x Nifty 500)
+    PRIMARY KEY (event_id, rel_day)
+);
+
+CREATE TABLE IF NOT EXISTS pead_meta (
+    key   VARCHAR PRIMARY KEY,
+    value VARCHAR
+);
+
 -- Demonstration data lives in its own schema and is never joined with the tables above.
 CREATE SCHEMA IF NOT EXISTS demo;

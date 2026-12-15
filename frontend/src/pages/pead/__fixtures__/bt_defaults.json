@@ -1,0 +1,100 @@
+{
+ "pead": {
+  "kind": "pead",
+  "filters": {
+   "sue_min": 1.5,
+   "sue_max": null,
+   "rev_yoy_min": null,
+   "pat_yoy_min": null,
+   "roce_min": null,
+   "mcap_min_cr": null,
+   "mcap_max_cr": null,
+   "margin_expansion": false,
+   "gap_min": null,
+   "gap_max": null,
+   "vol_ratio_min": null,
+   "day0_ret_min": null,
+   "timing": [],
+   "exclude_lenders": false,
+   "basis": "any",
+   "sue_rule": "threshold",
+   "rolling_lookback_days": 365,
+   "rolling_min_events": 40,
+   "rolling_top_pct": 10.0
+  },
+  "entry": "open",
+  "hold_sessions": 60,
+  "portfolio": {
+   "capital": 1000000.0,
+   "max_positions": 20,
+   "position_pct": 5.0,
+   "max_alloc_pct": 10.0,
+   "adv_cap_pct": 2.0,
+   "stop_loss_pct": null
+  },
+  "costs": {},
+  "period": {
+   "start": null,
+   "end": null,
+   "split_date": null
+  },
+  "benchmark": "Nifty 500",
+  "rf_pct": 6.5
+ },
+ "momentum": {
+  "kind": "momentum",
+  "rules": {
+   "lookback_sessions": 126,
+   "skip_sessions": 5,
+   "top_n": 15,
+   "rebalance_sessions": 21,
+   "min_adv_cr": 5.0,
+   "above_sma": 200,
+   "min_price": 20.0
+  },
+  "entry": "open",
+  "portfolio": {
+   "capital": 1000000.0,
+   "max_positions": 15,
+   "position_pct": 6.5,
+   "max_alloc_pct": 10.0,
+   "adv_cap_pct": 2.0,
+   "stop_loss_pct": null
+  },
+  "costs": {},
+  "period": {
+   "start": null,
+   "end": null,
+   "split_date": null
+  },
+  "benchmark": "Nifty 500",
+  "rf_pct": 6.5
+ },
+ "costs": {
+  "brokerage_pct": 0.03,
+  "brokerage_cap": 20.0,
+  "stt_pct": 0.1,
+  "stamp_pct": 0.015,
+  "exchange_pct": 0.00297,
+  "sebi_per_crore": 10.0,
+  "gst_pct": 18.0,
+  "dp_per_sell": 15.34,
+  "slippage_bps": 10.0
+ },
+ "cost_notes": {
+  "brokerage_pct": "Broker fee, % of order value (many brokers charge 0 for delivery)",
+  "brokerage_cap": "Broker fee cap per order, rupees (0 = no cap)",
+  "stt_pct": "Securities transaction tax, delivery: 0.1% on buy and on sell",
+  "stamp_pct": "Stamp duty on the buy side: 0.015%",
+  "exchange_pct": "NSE transaction charge: 0.00297% of value",
+  "sebi_per_crore": "SEBI turnover fee: Rs 10 per crore",
+  "gst_pct": "GST 18% on brokerage, exchange charge and SEBI fee",
+  "dp_per_sell": "Depository charge per stock sold, rupees including GST (varies by broker)",
+  "slippage_bps": "Assumed price impact per fill, basis points (0.01%)"
+ },
+ "cost_disclaimer": "Statutory rates as known in December 2026. Confirm them against your contract note; every value is editable.",
+ "benchmarks": [
+  "Nifty 500",
+  "Nifty 50"
+ ]
+}

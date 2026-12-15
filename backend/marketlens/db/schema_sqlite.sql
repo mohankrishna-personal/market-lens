@@ -103,3 +103,39 @@ CREATE TABLE IF NOT EXISTS custom_kpis (
     updated_at TEXT NOT NULL,
     UNIQUE (isin, name, period_end)
 );
+
+-- Backtest strategies I save (Phase 3). Every edit is a new version, and every run stores the exact
+-- specification, the data date and the engine version, so a result can be reproduced.
+CREATE TABLE IF NOT EXISTS strategies (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    name       TEXT NOT NULL UNIQUE,
+    kind       TEXT NOT NULL,              -- pead | momentum
+    version    INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS strategy_versions (
+    strategy_id INTEGER NOT NULL REFERENCES strategies(id) ON DELETE CASCADE,
+    version     INTEGER NOT NULL,
+    spec        TEXT NOT NULL,             -- JSON
+    spec_hash   TEXT NOT NULL,
+    saved_at    TEXT NOT NULL,
+    PRIMARY KEY (strategy_id, version)
+);
+
+CREATE TABLE IF NOT EXISTS backtest_runs (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    strategy_id    INTEGER REFERENCES strategies(id) ON DELETE SET NULL,
+    version        INTEGER,
+    name           TEXT,
+    kind           TEXT NOT NULL,
+    spec           TEXT NOT NULL,          -- JSON, exactly what ran
+    spec_hash      TEXT NOT NULL,
+    engine_version INTEGER NOT NULL,
+    data_as_of     TEXT,
+    events_built_at TEXT,
+    summary        TEXT,                   -- JSON: headline statistics
+    result         TEXT NOT NULL,          -- JSON: the full report
+    ran_at         TEXT NOT NULL
+);

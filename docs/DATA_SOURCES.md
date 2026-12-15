@@ -34,6 +34,18 @@ back-off, a local raw cache, incremental updates only. A 403 is respected.
 | Credit-rating disclosures | NSE | `nse.filings.credit_ratings` | about three years | end-of-day | Matched to companies by symbol or exact name. |
 | News headlines | Google News RSS by company name; Economic Times and Business Standard market feeds | `news.*` | recent | delayed | Headline, publisher, time, link only. |
 
+## In use (Phase 3)
+
+No new source: the PEAD engine and backtests are built from what Phases 1 and 2 already load.
+
+| Data | From | Notes |
+|---|---|---|
+| Result event times | NSE results-filing listings (`result_filings.filed_at`) and NSE announcements ("Outcome of Board Meeting" carrying the results) | Earliest of the two; the source is shown per event. |
+| Surprise figures | Stored quarterly and annual facts, point in time (`filed_at`) | XBRL from about FY2019, so SUE starts around 2021-22. |
+| Price reaction, abnormal returns, backtest prices | NSE bhavcopy (adjusted on read), Nifty 500 and NSE sector index closes | Includes securities that later stopped trading. |
+| Results calendar | NSE board-meeting notices (daily bundle) | Already stored since Phase 1. |
+| Consensus estimates | none | The consensus-surprise column stays hidden; nothing is estimated. |
+
 ## Tried and not used
 
 | Source | Result on 15 Dec 2026 | What we do instead |
@@ -48,7 +60,7 @@ back-off, a local raw cache, incremental updates only. A 403 is respected.
 
 | Phase | Data | Intended source |
 |---|---|---|
-| 3 | PEAD event database (built on the filing timestamps already stored), insider (PIT) and takeover (SAST) disclosures | NSE filings feeds |
+| 4 | Insider (PIT) and takeover (SAST) disclosures, bulk and block deals | NSE filings feeds |
 | 4 | FII/DII cash, participant-wise F&O OI, F&O bhavcopy, ASM/GSM, deals, holidays | NSE daily reports |
 | any | Consensus estimates | None by default. Only a licensed `EstimatesProvider` that I configure; otherwise the features stay off. |
 | any | Intraday or live quotes | Only a licensed or broker feed (read-only, keys in the Keychain). |
