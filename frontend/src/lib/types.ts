@@ -147,6 +147,7 @@ export interface PriceMarker {
   factor: number | null;
   dividend: number | null;
   adjusts_price: boolean;
+  note: string | null;
 }
 export interface PriceSeries {
   t: string[];
@@ -295,7 +296,14 @@ export interface Peers {
 }
 
 export interface CompanyEvents {
-  actions: { ex_date: string; record_date: string | null; action_type: string; purpose_raw: string; factor: number | null; dividend_amount: number | null; source: string }[];
+  actions: {
+    ex_date: string; record_date: string | null; action_type: string; purpose_raw: string; factor: number | null;
+    dividend_amount: number | null; source: string; status: string | null;
+    /** session from which earlier prices are adjusted; null = does not adjust prices */
+    adj_ex_date: string | null;
+    /** why it does or does not adjust prices (dates checked against the exchange's closes) */
+    adj_note: string | null;
+  }[];
   board_meetings: { meeting_date: string; purpose: string; source: string }[];
   note: string;
 }

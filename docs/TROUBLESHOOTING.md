@@ -42,7 +42,7 @@ Logs are in `~/Library/Application Support/Market Lens/logs/` (`backend.log`, `s
 | A company's latest result is missing | Its filings are not loaded, or it was loaded after the last rebuild | Refresh the company page, then **Rebuild events** |
 | SUE is "—" | Fewer than 4 earlier year-on-year EPS changes, the figure came from a later revised filing, or a split/bonus is not recorded with a factor. The tooltip says which | Load older quarters (Refresh on the company page loads all of them) |
 | Gap is "—" for some results | They were filed during market hours: that day's open came before the news | Expected. Use the Day 0 return or abnormal return instead |
-| "Price break" in an event or a backtest | A corporate action is not reliably adjusted in the price history; that day is left out | Expected until the corporate-action record is corrected; see Data gaps in the report |
+| "Price break" in an event or a backtest | A corporate action is not reliably adjusted in the price history (a demerger, a rights issue, a relisting after a long suspension, or an older split NSE never listed); that day is left out | Expected. Hover the action on the company page to see whether it adjusts prices and why; see Data gaps in the report |
 | The backtest refuses "Day 0 volume" with entry at the open | Volume is only known at the close: using it would look ahead | Enter at the Day 0 close, or drop that condition |
 | "Too few trades" or "incomplete quarters" warnings | Most loaded companies have about three years of quarterly filings | Load more companies' filings (Data Management) and rebuild the events |
 | Momentum backtest takes about 10 seconds | It ranks every NSE stock on every rebalance date | Normal |

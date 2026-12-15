@@ -51,10 +51,11 @@ Research and analytics only: it never places orders, and nothing personal leaves
   watchlist until then). Documents, the AI assistant and the concall tone score: Phase 6.
 - PEAD research covers only companies whose NSE filings are loaded (about 100, all still listed, so the
   event sample has survivorship bias; the momentum backtest does not). Load more filings to widen it.
-- Some corporate actions in the price history are not reliably adjusted (bonus debentures or preference
-  shares read as share bonuses, a split recorded twice or not at all, demergers). PEAD and backtests
-  detect these "price breaks" and leave them out; charts elsewhere still show them until the
-  corporate-action reader is fixed.
+- Demergers and rights issues do not adjust the price history (by design, decision 5), and about a
+  dozen older splits or consolidations (before Feb 2024) are missing from NSE's corporate-action file
+  with no face-value record to derive them from. PEAD and backtests detect these "price breaks" and
+  leave them out; charts show them. Bonus debentures, repeated or mis-dated listings and splits NSE
+  did not list are handled (decision 59): 172 breaks before, 128 after, none caused by a wrong factor.
 - Backtests built from screener conditions at past dates (point-in-time screening): not yet.
 - PEAD itself: on the data loaded today, the simple rules tried did **not** beat the Nifty 500 after costs.
   Nothing in the app claims PEAD is profitable in India.

@@ -6,7 +6,7 @@ from datetime import date
 
 import pandas as pd
 
-from ..calc.adjust import cumulative_factors, parse_purpose
+from ..calc.adjust import SHARE_BASE_TYPES, components, cumulative_factors, parse_purpose, resolve_share_base
 from ..db import duck, sqlite
 from ..providers import bse as bse_mod
 from ..providers import nse as nse_mod
@@ -31,7 +31,8 @@ def rekey_isin(old: str, new: str, changed_on: date, basis: str) -> None:
     """The company now trades under `new`. Move everything stored under `old` to it."""
     cur = duck.cursor()
     log.info("ISIN change %s -> %s (%s)", old, new, basis)
-    for table in ("price_bars", "price_bar_revisions", "mcap_daily", "corporate_actions", "adjustment_factors",
+    for table in ("price_bars", "price_bar_revisions", "mcap_daily", "corporate_actions", "corporate_action_revisions",
+                  "adjustment_factors",
                   "symbol_history", "index_members", "fundamentals", "fundamental_revisions", "board_meetings",
                   "fundamental_details", "result_filings", "shareholding", "shareholding_revisions", "named_holders",
                   "promoter_pledge", "announcements", "credit_ratings", "news_items"):
@@ -257,6 +258,10 @@ def _symbol_lookup(symbols: set[str], symbol_to_isin: dict) -> dict:
     return out
 
 
+ACTION_COLUMNS = ("isin, ex_date, purpose_raw, symbol, exchange, series, record_date, action_type, ratio_num, ratio_den, "
+                  "face_from, face_to, dividend_amount, factor, factor_basis, source, retrieved_at, status")
+
+
 def _load_actions(actions: pd.DataFrame, symbol_to_isin: dict, file: str) -> tuple[int, int]:
     a = actions[actions["series"].isin(EQUITY_SERIES_FOR_ACTIONS)].copy()
     a = a[a["purpose_raw"].notna() & (a["purpose_raw"] != "")]
@@ -280,14 +285,11 @@ def _load_actions(actions: pd.DataFrame, symbol_to_isin: dict, file: str) -> tup
                      p.ratio_den, p.face_from, p.face_to, p.dividend_amount, p.factor,
                      "parsed" if p.factor else None, "nse_pr_bc", now, "reported"))
     if rows:
+        # A row already stored keeps its values here; rebuild_adjustment_factors() re-reads every stored
+        # text with the current parser and logs each change in corporate_action_revisions.
         duck.cursor().executemany(
-            "INSERT INTO corporate_actions VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
-            "ON CONFLICT DO UPDATE SET action_type = excluded.action_type, ratio_num = excluded.ratio_num, "
-            "ratio_den = excluded.ratio_den, face_from = excluded.face_from, face_to = excluded.face_to, "
-            "dividend_amount = excluded.dividend_amount, "
-            "factor = CASE WHEN corporate_actions.factor_basis = 'manual' THEN corporate_actions.factor ELSE excluded.factor END, "
-            "factor_basis = CASE WHEN corporate_actions.factor_basis = 'manual' THEN 'manual' ELSE excluded.factor_basis END",
-            rows)
+            f"INSERT INTO corporate_actions ({ACTION_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT DO NOTHING", rows)
     return len(rows), quarantined
 
 
@@ -358,25 +360,153 @@ def load_bse_day(day: date, bse: BseArchive, network: bool = True, force: bool =
 
 # ----------------------------------------------------------------------------- derived + master
 
-def rebuild_adjustment_factors() -> int:
-    """Recompute cumulative split/bonus factors for every security from corporate_actions."""
+PARSED_FIELDS = ("action_type", "ratio_num", "ratio_den", "face_from", "face_to", "dividend_amount", "factor", "factor_basis")
+DERIVED_COVERED_NOTE = "not applied: an action listed by the exchange now accounts for this face-value change"
+NON_EQUITY_NOTE = "not applied: a bonus of debentures or preference shares does not change the number of equity shares"
+
+
+def _text(v) -> str | None:
+    return None if v is None else str(v)
+
+
+def _revise(cur, changes: list[tuple], reason: str, now) -> None:
+    """changes: [(isin, ex_date, purpose_raw, {field: (old, new)})] -> update the rows and log every change."""
+    log_rows = []
+    for isin, ex_date, purpose, diff in changes:
+        sets = ", ".join(f"{f} = ?" for f in diff)
+        cur.execute(f"UPDATE corporate_actions SET {sets} WHERE isin = ? AND ex_date = ? AND purpose_raw = ?",
+                    [v[1] for v in diff.values()] + [isin, ex_date, purpose])
+        log_rows += [(isin, ex_date, purpose, f, _text(o), _text(n), reason, now) for f, (o, n) in diff.items()]
+    if log_rows:
+        cur.executemany("INSERT INTO corporate_action_revisions VALUES (?, ?, ?, ?, ?, ?, ?, ?)", log_rows)
+
+
+def _differs(a, b) -> bool:
+    if a is None or b is None:
+        return (a is None) != (b is None)
+    if isinstance(a, float) or isinstance(b, float):
+        return abs(float(a) - float(b)) > 1e-9 * max(1.0, abs(float(a)))
+    return a != b
+
+
+def _derived_text(d: dict) -> str:
+    return f"FACE VALUE RS {d['face_from']:g} TO RS {d['face_to']:g} (DERIVED FROM NSE MARKET-CAP FILE)"
+
+
+def reparse_actions() -> int:
+    """Re-read every stored exchange purpose text with the current parser; log and apply what changed.
+    Rows with a manual factor keep it."""
     cur = duck.cursor()
-    actions = cur.execute(
-        "SELECT isin, ex_date, factor FROM corporate_actions WHERE factor IS NOT NULL AND factor > 0 "
-        "AND action_type IN ('split', 'bonus', 'consolidation') ORDER BY isin, ex_date").fetchall()
-    grouped: dict[str, list[tuple]] = {}
-    for isin, ex_date, factor in actions:
-        grouped.setdefault(isin, []).append((ex_date, factor))
-    rows = []
-    for isin, items in grouped.items():
-        for ex_date, factor, cum in cumulative_factors(items):
-            rows.append((isin, ex_date, factor, cum))
+    stored = duck.rows(f"SELECT isin, ex_date, purpose_raw, {', '.join(PARSED_FIELDS)} FROM corporate_actions "
+                       "WHERE source = 'nse_pr_bc'")
+    changes = []
+    for r in stored:
+        p = parse_purpose(r["purpose_raw"])
+        new = {"action_type": p.action_type, "ratio_num": p.ratio_num, "ratio_den": p.ratio_den,
+               "face_from": p.face_from, "face_to": p.face_to, "dividend_amount": p.dividend_amount,
+               "factor": p.factor, "factor_basis": "parsed" if p.factor else None}
+        if r["factor_basis"] == "manual":
+            new["factor"], new["factor_basis"] = r["factor"], "manual"
+        diff = {f: (r[f], new[f]) for f in PARSED_FIELDS if _differs(r[f], new[f])}
+        if diff:
+            changes.append((r["isin"], r["ex_date"], r["purpose_raw"], diff))
+    if changes:
+        cur.execute("BEGIN")
+        _revise(cur, changes, "re-read with the corrected purpose-text parser", duck.now())
+        cur.execute("COMMIT")
+        log.info("corporate actions re-read: %d rows changed", len(changes))
+    return len(changes)
+
+
+def _closes_and_face_values(isins: list[str]) -> tuple[dict, dict, dict]:
+    """Unadjusted closes (NSE where it trades there, else BSE), the market-cap file's face values (the days
+    around each change) and its symbol on those days."""
+    cur = duck.cursor()
+    cur.register("stg_adj_isins", pd.DataFrame({"isin": isins}))
+    closes: dict[str, list] = {}
+    symbols: dict[tuple, str] = {}
+    for isin, d, close in cur.execute(
+            """SELECT p.isin, p.date, p.close FROM price_bars p JOIN stg_adj_isins USING (isin)
+               WHERE p.close > 0 AND (p.exchange = 'NSE' OR (p.exchange = 'BSE' AND p.isin NOT IN
+                     (SELECT DISTINCT isin FROM price_bars WHERE exchange = 'NSE')))
+               ORDER BY p.isin, p.date""").fetchall():
+        closes.setdefault(isin, []).append((d, close))
+    fvs: dict[str, list] = {}
+    for isin, d, fv, _sym in cur.execute(
+            """SELECT isin, date, face_value, symbol FROM (
+                   SELECT isin, date, face_value, symbol, lag(face_value) OVER (PARTITION BY isin ORDER BY date) AS prev,
+                          lead(face_value) OVER (PARTITION BY isin ORDER BY date) AS next
+                   FROM mcap_daily WHERE face_value > 0)
+               WHERE prev IS DISTINCT FROM face_value OR next IS DISTINCT FROM face_value
+               ORDER BY isin, date""").fetchall():
+        fvs.setdefault(isin, []).append((d, fv))
+        symbols[(isin, d)] = _sym
+    cur.unregister("stg_adj_isins")
+    return closes, fvs, symbols
+
+
+def rebuild_adjustment_factors() -> int:
+    """Decide which splits, bonuses and consolidations adjust prices and from which session (decision 59),
+    then recompute the cumulative factors. Changes to stored rows are logged in corporate_action_revisions."""
+    reparse_actions()
+    cur = duck.cursor()
+    rows = duck.rows(
+        "SELECT isin, ex_date, purpose_raw, action_type, ratio_num, ratio_den, face_from, face_to, factor, factor_basis, "
+        "adj_ex_date, adj_note FROM corporate_actions WHERE action_type IN ('split', 'bonus', 'consolidation', "
+        "'bonus_non_equity') ORDER BY isin, ex_date")
+    by_isin: dict[str, list[dict]] = {}
+    for r in rows:
+        by_isin.setdefault(r["isin"], []).append(r)
+    demergers: dict[str, list] = {}
+    for r in duck.rows("SELECT isin, ex_date FROM corporate_actions WHERE action_type = 'demerger'"):
+        demergers.setdefault(r["isin"], []).append(r["ex_date"])
+    fv_isins = [r["isin"] for r in duck.rows(
+        "SELECT isin FROM mcap_daily WHERE face_value > 0 GROUP BY isin HAVING count(DISTINCT face_value) > 1")]
+    isins = sorted(set(by_isin) | set(fv_isins))
+    closes, fvs, fv_symbols = _closes_and_face_values(isins)
+    now = duck.now()
+    changes, derived_rows, factor_rows = [], [], []
+    for isin in isins:
+        stored = by_isin.get(isin, [])
+        # rows derived from face-value changes are re-derived on every rebuild, never treated as listed
+        share_rows = [r for r in stored if r["action_type"] in SHARE_BASE_TYPES and r["factor_basis"] != "face_value_change"]
+        res = resolve_share_base(
+            [{"key": (r["ex_date"], r["purpose_raw"]), "ex_date": r["ex_date"], "components": components(r),
+              "manual_factor": r["factor"] if r["factor_basis"] == "manual" else None} for r in share_rows],
+            closes.get(isin, []), fvs.get(isin), demergers.get(isin))
+        derived = {(d["ex_date"], _derived_text(d)): d for d in res.derived}
+        for r in stored:
+            if r["action_type"] == "bonus_non_equity":
+                target = (None, NON_EQUITY_NOTE)
+            elif r["factor_basis"] == "face_value_change":
+                again = derived.pop((r["ex_date"], r["purpose_raw"]), None)
+                target = (r["ex_date"], r["adj_note"] or again["note"]) if again else (None, DERIVED_COVERED_NOTE)
+            else:
+                dec = res.decisions[(r["ex_date"], r["purpose_raw"])]
+                target = (dec.applied_on, dec.note)
+            diff = {f: (old, new) for f, old, new in (("adj_ex_date", r["adj_ex_date"], target[0]),
+                                                       ("adj_note", r["adj_note"], target[1])) if _differs(old, new)}
+            if diff:
+                changes.append((isin, r["ex_date"], r["purpose_raw"], diff))
+        for (_, text), d in derived.items():                # derived now and not stored yet
+            kind = "split" if d["factor"] < 1 else "consolidation"
+            derived_rows.append((isin, d["ex_date"], text, fv_symbols.get((isin, d["seen_on"])), "NSE", None, None, kind, None, None, d["face_from"],
+                                 d["face_to"], None, d["factor"], "face_value_change", "nse_pr_mcap", now, "estimated",
+                                 d["ex_date"], d["note"]))
+        for ex_date, factor, cum in cumulative_factors(res.factors):
+            factor_rows.append((isin, ex_date, factor, cum))
     cur.execute("BEGIN")
+    _revise(cur, changes, "adjustment checked against the closes", now)
+    if derived_rows:
+        cur.executemany(f"INSERT INTO corporate_actions ({ACTION_COLUMNS}, adj_ex_date, adj_note) VALUES "
+                        "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING", derived_rows)
     cur.execute("DELETE FROM adjustment_factors")
-    if rows:
-        cur.executemany("INSERT INTO adjustment_factors VALUES (?, ?, ?, ?)", rows)
+    if factor_rows:
+        cur.executemany("INSERT INTO adjustment_factors VALUES (?, ?, ?, ?)", factor_rows)
     cur.execute("COMMIT")
-    return len(rows)
+    log.info("adjustment factors: %d rows; %d corporate-action rows revised; %d derived from face-value changes",
+             len(factor_rows), len(changes), len(derived_rows))
+    return len(factor_rows)
 
 
 FINANCIAL_PATTERNS = [

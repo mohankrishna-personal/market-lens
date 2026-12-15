@@ -36,3 +36,14 @@ dataset; nothing in it is ever loaded into the real tables.
 `first80` / `first60` (the first records of a longer list): results listings (quarterly, annual,
 integrated), the shareholding listing, a pledge disclosure, announcements, credit ratings, and one
 pre-XBRL annual result from the results viewer (`detail_a2015.json`).
+
+## Corporate actions: real cases for the price-adjustment rules (decision 59)
+
+`nse/corporate_actions/` holds excerpts of real NSE data, copied unmodified from the files loaded on
+16 December 2026:
+
+| File | What it is |
+|---|---|
+| `nse_bc_rows.csv` | Rows of NSE's daily corporate-action file (`Bc*.csv` in the PR bundle), with the file's date in front: HAL's split listed for 29 then 28 Sep 2023, Britannia's and TVS Motor's bonus debentures / preference shares, Tide Water Oil's combined bonus + split next to the separate rows, Kritika Wires and Inox Wind ex-dates that moved, the HDFC Gold ETF split postponed from 2020 to 2021, City Union Bank's two bonus texts, Kaushalya Infrastructure's consolidation during a suspension, Asian Hotels (East)'s bonus on the day of a demerger |
+| `nse_closes.csv` | Unadjusted NSE closes around those dates (from the bhavcopies) |
+| `nse_mcap_face_values.csv` | Shriram Finance's face value from NSE's daily market-cap file, Dec 2024 to Jan 2025 (its 1:5 split never appears in the Bc file) |

@@ -80,7 +80,7 @@ const PANE_INDICATORS = [
   { key: "atr", label: "ATR (14)" },
   { key: "adx", label: "ADX (14)" },
 ];
-const MARKER_LETTER: Record<string, string> = { dividend: "D", split: "S", bonus: "B", consolidation: "C", rights: "R", buyback: "BB", demerger: "DM" };
+const MARKER_LETTER: Record<string, string> = { dividend: "D", split: "S", bonus: "B", bonus_non_equity: "BD", consolidation: "C", rights: "R", buyback: "BB", demerger: "DM" };
 
 interface Level {
   id: string;

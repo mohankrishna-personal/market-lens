@@ -238,13 +238,18 @@ def prices(isin: str, tf: str = "D", adjusted: bool = True, indicators: list[str
         "ind": ind,
     }
     actions = duck.rows(
-        "SELECT ex_date, action_type, purpose_raw, factor, dividend_amount, ratio_num, ratio_den FROM corporate_actions "
-        "WHERE isin = ? ORDER BY ex_date", [isin])
-    out["markers"] = [{
-        "date": a["ex_date"].isoformat(), "type": a["action_type"], "label": a["purpose_raw"],
-        "factor": num(a["factor"]), "dividend": num(a["dividend_amount"]),
-        "adjusts_price": a["factor"] is not None and a["action_type"] in ("split", "bonus", "consolidation"),
-    } for a in actions if a["action_type"] != "other"]
+        "SELECT ex_date, action_type, purpose_raw, factor, dividend_amount, ratio_num, ratio_den, adj_ex_date, adj_note "
+        "FROM corporate_actions WHERE isin = ? ORDER BY ex_date", [isin])
+    markers: dict[tuple, dict] = {}       # NSE lists an action on several days: one marker per date and text
+    for a in actions:
+        if a["action_type"] == "other":
+            continue
+        day = (a["adj_ex_date"] or a["ex_date"]).isoformat()
+        markers.setdefault((day, a["purpose_raw"]), {
+            "date": day, "type": a["action_type"], "label": a["purpose_raw"],
+            "factor": num(a["factor"]), "dividend": num(a["dividend_amount"]),
+            "adjusts_price": a["adj_ex_date"] is not None, "note": a["adj_note"]})
+    out["markers"] = list(markers.values())
     if benchmark:
         idx = duck.cursor().execute(
             "SELECT date, close FROM index_bars WHERE index_name = ? AND date >= ? ORDER BY date",

@@ -76,6 +76,8 @@ MIGRATIONS = [
     "ALTER TABLE promoter_pledge ADD COLUMN IF NOT EXISTS demat_pledged_shares DOUBLE",
     "ALTER TABLE promoter_pledge ADD COLUMN IF NOT EXISTS demat_pledged_pct DOUBLE",
     "ALTER TABLE pead_events ADD COLUMN IF NOT EXISTS price_breaks VARCHAR",
+    "ALTER TABLE corporate_actions ADD COLUMN IF NOT EXISTS adj_ex_date DATE",
+    "ALTER TABLE corporate_actions ADD COLUMN IF NOT EXISTS adj_note VARCHAR",
 ]
 
 

@@ -119,8 +119,9 @@ Events: `{type:"navigate", path}` (menu-bar click) · `{type:"command-palette"}`
 | `price_bar_revisions` | every changed stored value | append-only |
 | `index_bars` | daily index OHLC, P/E, P/B, yield | `index_name, date` |
 | `mcap_daily` | shares outstanding + market cap per day | `isin, date` |
-| `corporate_actions` | parsed splits, bonuses, dividends, rights… | `isin, ex_date, purpose_raw` |
-| `adjustment_factors` | cumulative backward price factors | `isin, ex_date` |
+| `corporate_actions` | parsed splits, bonuses, dividends, rights…; `adj_ex_date`/`adj_note` say whether and from when it adjusts prices (decision 59) | `isin, ex_date, purpose_raw` |
+| `corporate_action_revisions` | every change to a stored corporate action | append-only |
+| `adjustment_factors` | cumulative backward price factors (rebuilt from `corporate_actions`, checked against the closes) | `isin, ex_date` |
 | `isin_aliases` | superseded ISIN -> current ISIN (face-value changes) | `old_isin` |
 | `board_meetings` | from the NSE daily bundle (announcements arrive in Phase 2) | |
 | `fundamentals` | long-format facts with full provenance | `isin, basis, period_type, period_end, line_item, source` |

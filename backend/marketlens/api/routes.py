@@ -147,7 +147,8 @@ def company_peers(ident: str, columns: str = "") -> dict:
 def company_events(ident: str) -> dict:
     isin = _isin(ident)
     actions = duck.rows(
-        "SELECT ex_date, record_date, action_type, purpose_raw, factor, dividend_amount, source FROM corporate_actions "
+        "SELECT ex_date, record_date, action_type, purpose_raw, factor, dividend_amount, source, status, adj_ex_date, "
+        "adj_note FROM corporate_actions "
         "WHERE isin = ? ORDER BY ex_date DESC LIMIT 200", [isin])
     meetings = duck.rows(
         "SELECT meeting_date, purpose, source FROM board_meetings WHERE isin = ? ORDER BY meeting_date DESC LIMIT 50", [isin])

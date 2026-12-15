@@ -4,6 +4,8 @@ fetch     download exchange files into the raw cache only (no database access; s
           while the app is open)
 load      load cached files into the database (the app must be closed)
 formulas  print the formula catalogue as Markdown
+adjust    re-read stored corporate actions and rebuild the price-adjustment factors (the app must be closed)
+pead      rebuild adjustment factors, then the PEAD event database (the app must be closed)
 """
 from __future__ import annotations
 
@@ -28,7 +30,8 @@ def main(argv: list[str] | None = None) -> int:
     y.add_argument("--limit", type=int, default=None)
     y.add_argument("--max-age-days", type=int, default=30)
     sub.add_parser("formulas")
-    sub.add_parser("pead", help="rebuild the PEAD event database from loaded filings and prices (no network)")
+    sub.add_parser("adjust", help="re-read stored corporate actions and rebuild the adjustment factors (no network)")
+    sub.add_parser("pead", help="rebuild adjustment factors, then the PEAD event database (no network)")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -91,10 +94,16 @@ def main(argv: list[str] | None = None) -> int:
             time.sleep(1.0)
         print({"ok": ok, "failed": failed, "already_cached": skipped}, flush=True)
         return 0
-    if args.command == "pead":
-        from .services import pead
+    if args.command in ("adjust", "pead"):
+        from .db import sqlite
+        from .ingest import daily
 
-        print(pead.build_events(), flush=True)
+        print({"adjustment_rows": daily.rebuild_adjustment_factors()}, flush=True)
+        sqlite.set_setting("snapshot_dirty", True)     # the screener snapshot uses adjusted prices: rebuilt at launch
+        if args.command == "pead":
+            from .services import pead
+
+            print(pead.build_events(), flush=True)
         return 0
     if args.command == "formulas":
         from .calc.catalogue import render_markdown

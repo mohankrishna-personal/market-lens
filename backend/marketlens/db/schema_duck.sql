@@ -143,7 +143,22 @@ CREATE TABLE IF NOT EXISTS corporate_actions (
     source          VARCHAR,
     retrieved_at    TIMESTAMP,
     status          VARCHAR DEFAULT 'reported',
+    adj_ex_date     DATE,          -- session from which earlier prices are adjusted (NULL = not applied)
+    adj_note        VARCHAR,       -- why it was or was not applied (dates checked against the closes)
     PRIMARY KEY (isin, ex_date, purpose_raw)
+);
+
+-- Changes to a stored corporate action (a re-read of the exchange text, or a change in whether and
+-- from when it adjusts prices). Nothing in corporate_actions is changed without a row here.
+CREATE TABLE IF NOT EXISTS corporate_action_revisions (
+    isin        VARCHAR,
+    ex_date     DATE,
+    purpose_raw VARCHAR,
+    field       VARCHAR,
+    old_value   VARCHAR,
+    new_value   VARCHAR,
+    reason      VARCHAR,
+    revised_at  TIMESTAMP
 );
 
 -- Derived: cumulative backward factor that applies to bars dated before ex_date.

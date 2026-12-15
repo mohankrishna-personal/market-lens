@@ -18,8 +18,8 @@ import { BASIS_NAME } from "./shared";
 
 const SUMMARY_LIMIT = 450;
 const ACTION_NAME: Record<string, string> = {
-  dividend: "Dividend", split: "Split", bonus: "Bonus", consolidation: "Consolidation", rights: "Rights", buyback: "Buyback",
-  demerger: "Demerger", other: "Other",
+  dividend: "Dividend", split: "Split", bonus: "Bonus", bonus_non_equity: "Bonus debt/pref.", consolidation: "Consolidation",
+  rights: "Rights", buyback: "Buyback", demerger: "Demerger", other: "Other",
 };
 
 function shorten(text: string): string {
@@ -27,6 +27,22 @@ function shorten(text: string): string {
   const cut = text.slice(0, SUMMARY_LIMIT);
   const stop = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("; "), cut.lastIndexOf(", "));
   return `${cut.slice(0, stop > 200 ? stop : SUMMARY_LIMIT).trimEnd()}…`;
+}
+
+function ActionTip({ a }: { a: CompanyEvents["actions"][number] }) {
+  const derived = a.status === "estimated";
+  return (
+    <div className="max-w-[340px]">
+      <div className="font-semibold">{derived ? "Derived, not listed by the exchange" : "Exchange text"}</div>
+      <div className="num">{a.purpose_raw}</div>
+      {a.adj_ex_date && isNum(a.factor) ? (
+        <div className="mt-1 text-muted">Prices before {fmtDate(a.adj_ex_date)} are multiplied by {a.factor.toFixed(4)} on adjusted charts.</div>
+      ) : (
+        <div className="mt-1 text-muted">Shown as a marker; does not adjust prices.</div>
+      )}
+      {a.adj_note ? <div className="mt-1 text-muted">{a.adj_note}</div> : null}
+    </div>
+  );
 }
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
@@ -144,8 +160,8 @@ export function OverviewTab({ head, onOpenTab }: { head: CompanyHeader; onOpenTa
                   {events.data.actions.slice(0, 25).map((a) => (
                     <li key={`${a.ex_date}-${a.purpose_raw}`} className="flex items-center gap-2.5 px-3.5 py-1.5">
                       <span className="num w-[86px] shrink-0 text-muted">{fmtDate(a.ex_date)}</span>
-                      <Badge tone={a.factor ? "accent" : "neutral"}>{ACTION_NAME[a.action_type] ?? a.action_type}</Badge>
-                      <Tip content={<div><div className="font-semibold">Exchange text</div><div className="num">{a.purpose_raw}</div>{a.factor ? <div className="mt-1 text-muted">Earlier prices are multiplied by {a.factor.toFixed(4)} on adjusted charts.</div> : <div className="mt-1 text-muted">Shown as a marker; does not adjust prices.</div>}</div>}>
+                      <Badge tone={a.adj_ex_date ? "accent" : "neutral"}>{ACTION_NAME[a.action_type] ?? a.action_type}</Badge>
+                      <Tip content={<ActionTip a={a} />}>
                         <span className="min-w-0 flex-1 cursor-help truncate text-ink">{a.purpose_raw}</span>
                       </Tip>
                       {isNum(a.dividend_amount) ? <span className="num shrink-0 text-ink">{fmtPrice(a.dividend_amount)}</span> : null}
