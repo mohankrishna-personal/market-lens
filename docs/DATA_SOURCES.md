@@ -1,6 +1,6 @@
 # Data-source register
 
-All URLs live in `backend/marketlens/endpoints.toml`. Last verified: **16 December 2026** (Phase 4 sources).
+All URLs live in `backend/marketlens/endpoints.toml`. Last verified: **16 December 2026** (Phase 4 and Phase 5 sources).
 Use is polite: a browser-like User-Agent, about one request a second per host, exponential
 back-off, a local raw cache, incremental updates only. A 403 is respected.
 
@@ -63,6 +63,18 @@ No new source: the PEAD engine and backtests are built from what Phases 1 and 2 
 | Index of Industrial Production (general index, growth) | MoSPI official API | `mospi.iip_monthly` | base 2022-23, April 2023 onwards | official statistics | Fetched at most weekly. |
 | Breadth, delivery %, 52-week highs and lows, Market Mood | Calculated from the NSE files above and the bhavcopy | — | 2016 onwards (delivery from 2020) | end-of-day | See the formula catalogue, section Market Pulse. |
 | Macro, commodity and production series I import | CSV / Excel | — | whatever the file holds | imported | Re-imports log changed values. |
+
+## In use (Phase 5)
+
+| Data | Source | `endpoints.toml` key | History | Label in the app | Notes |
+|---|---|---|---|---|---|
+| Mutual-fund NAVs (latest) | AMFI `NAVAll.txt` | `amfi.nav_latest` | latest day | end-of-day, reported | Only for funds held in a portfolio; at most every six hours and in the evening update. Verified 16 Dec 2026 (1.5 MB, NAVs of 15 Dec 2026). |
+| Mutual-fund NAVs of 31 Jan 2018 | AMFI NAV history report | `amfi.nav_on_date` | one day | reported | For grandfathering equity funds bought before 1 Feb 2018; fetched once into the raw cache. |
+| My trades and holdings | My own files: Zerodha, Groww and Upstox tradebooks, contract notes (PDF/CSV/XLSX), CAS PDFs (CAMS, KFintech, NSDL, CDSL), any CSV/XLSX | n/a | whatever the file holds | imported | Read on this Mac; CAS through the open-source `casparser`. Nothing is uploaded. No broker login or API is used. |
+| Splits, bonuses, dividends for portfolios | NSE corporate actions (Phase 1 source) | `nse.pr_bundle` | as loaded | estimated (dividends) | Dividends implied by the records are labelled estimates (gross, before TDS). |
+| Benchmark | NSE index closes (Phase 1 source) | `nse.index_close` | 2016 onwards as loaded | end-of-day | Price indices: their dividends are not included (no total-return series loaded). |
+
+Not used: broker APIs (none configured; read-only access with keys in the Keychain remains possible later, never passwords).
 
 ## Tried and not used
 

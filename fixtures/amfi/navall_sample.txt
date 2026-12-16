@@ -1,0 +1,33 @@
+Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;Plan;Option;Net Asset Value;Date
+
+
+Open Ended Schemes(Equity Scheme - Mid Cap Fund)
+
+(trimmed)
+
+118989;INF179K01XQ0;-;HDFC Mid Cap Fund;Direct Plan;Growth Option;234.709;15-Dec-2026
+
+Open Ended Schemes(Equity Scheme - Small Cap Fund)
+
+(trimmed)
+
+125497;INF200K01T51;-;SBI SMALL CAP FUND;Direct Plan;Growth;212.4605;15-Dec-2026
+
+Open Ended Schemes(Equity Schemes - ELSS- Tax Saver Fund)
+
+(trimmed)
+
+120503;INF846K01EW2;-;Axis ELSS- Tax Saver Fund;Direct Plan;Growth Option;119.9049;15-Dec-2026
+
+Open Ended Schemes(Income/Debt Oriented Schemes - Banking and PSU Debt Fund)
+
+(trimmed)
+
+119551;INF209KA12Z1;INF209KA13Z9;Aditya Birla Sun Life Banking & PSU Debt Fund;Direct Plan;IDCW-Re-investment;107.6140;15-Dec-2026
+
+Open Ended Schemes(Other Scheme - Index Funds)
+
+(trimmed)
+
+148519;INF204KB15W0;-;Nippon India Nifty Smallcap 250 Index Fund;Direct Plan;Growth Option;35.7822;15-Dec-2026
+120716;INF789F01XA0;-;UTI Nifty 50 Index Fund;Direct Plan;Growth;182.4576;15-Dec-2026

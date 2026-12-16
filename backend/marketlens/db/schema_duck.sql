@@ -789,5 +789,20 @@ CREATE TABLE IF NOT EXISTS tracker_points (
     PRIMARY KEY (series_id, date)
 );
 
+-- Mutual-fund NAVs from AMFI (Phase 5), only for funds held in a portfolio. A changed NAV for a stored
+-- day is written to market_revisions first.
+CREATE TABLE IF NOT EXISTS mf_nav (
+    isin         VARCHAR,
+    date         DATE,
+    scheme_code  VARCHAR,
+    scheme_name  VARCHAR,
+    nav          DECIMAL(18, 6),
+    category     VARCHAR,                -- AMFI's scheme category, e.g. "Equity Scheme - ELSS"
+    source       VARCHAR,
+    retrieved_at TIMESTAMP,
+    status       VARCHAR DEFAULT 'reported',
+    PRIMARY KEY (isin, date)
+);
+
 -- Demonstration data lives in its own schema and is never joined with the tables above.
 CREATE SCHEMA IF NOT EXISTS demo;

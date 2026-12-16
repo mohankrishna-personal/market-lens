@@ -6,11 +6,13 @@ import { Compare } from "@/pages/Compare";
 import { Dashboard } from "@/pages/Dashboard";
 import { DataManagement } from "@/pages/DataManagement";
 import { Formulas } from "@/pages/Formulas";
+import { Journal } from "@/pages/journal/Journal";
 import { Alerts } from "@/pages/alerts/Alerts";
 import { Backtests } from "@/pages/backtests/Backtests";
 import { NewsFilings } from "@/pages/NewsFilings";
 import { PeadResearch } from "@/pages/pead/PeadResearch";
 import { Planned } from "@/pages/Planned";
+import { Portfolio, type PortfolioSearch } from "@/pages/portfolio/Portfolio";
 import { MarketPulse } from "@/pages/pulse/MarketPulse";
 import { Screener } from "@/pages/Screener";
 import { Sectors } from "@/pages/Sectors";
@@ -24,7 +26,7 @@ const rootRoute = createRootRoute({
   errorComponent: ({ error, reset }) => <ErrorState error={error} retry={reset} />,
 });
 
-const plannedPaths = ["/technicals", "/portfolio", "/journal", "/documents"];
+const plannedPaths = ["/technicals", "/documents"];
 
 export interface ScreenerSearch {
   q?: string;
@@ -143,6 +145,16 @@ const routes = [
       run: s.run !== undefined && Number.isFinite(Number(s.run)) ? Number(s.run) : undefined,
     }),
   }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/portfolio",
+    component: Portfolio,
+    validateSearch: (s: Record<string, unknown>): PortfolioSearch => ({
+      id: s.id !== undefined && Number.isFinite(Number(s.id)) ? Number(s.id) : undefined,
+      tab: typeof s.tab === "string" ? s.tab : undefined,
+    }),
+  }),
+  createRoute({ getParentRoute: () => rootRoute, path: "/journal", component: Journal }),
   createRoute({ getParentRoute: () => rootRoute, path: "/pulse", component: MarketPulse }),
   createRoute({ getParentRoute: () => rootRoute, path: "/alerts", component: Alerts }),
   createRoute({ getParentRoute: () => rootRoute, path: "/data", component: DataManagement }),

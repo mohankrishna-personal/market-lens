@@ -53,6 +53,9 @@ After each phase, run the app and check it in the browser yourself.
 - Exchange filings: `backend/marketlens/providers/xbrl.py` (our XBRL reader), `providers/nse_filings.py` (listings),
   `ingest/filings.py` (loaders). Real sample filings for the tests: `fixtures/nse/xbrl`, `fixtures/nse/filings`.
 - Scores, red flags and valuation maths: `backend/marketlens/calc/{models,scores,flags,valuation}.py`.
+- Portfolio maths (XIRR, FIFO tax lots, capital gains, diagnostics, journal stats): `backend/marketlens/calc/portfolio.py`;
+  imports: `ingest/portfolio_import.py` (made-up broker samples in `fixtures/portfolio`, real AMFI NAV samples in `fixtures/amfi`);
+  backup and restore: `services/backup.py`.
 - Checks: `./scripts/test.sh` (ruff, mypy, pytest, tsc, vitest). Browser smoke test: `cd frontend && npx playwright test`.
 - Run: `./scripts/dev.sh` (browser, hot reload) or `./scripts/build-macos.sh --install` (the app). Quit the app before dev mode: they share one database.
 - This folder is also reachable as `~/Downloads/Mohan/Investment/Market Lens` (symlink).

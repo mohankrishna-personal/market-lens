@@ -73,8 +73,8 @@ test("data management lists sources, jobs and quality checks", async ({ page }) 
 });
 
 test("pages for later phases say so instead of showing mock data", async ({ page }) => {
-  await open(page, "/portfolio");
-  await expect(page.getByText(/arrives in Phase 5/)).toBeVisible();
+  await open(page, "/documents");
+  await expect(page.getByText(/arrives in Phase 6/)).toBeVisible();
 });
 
 test("company page: the price graph can be hidden and shown, and Refresh is offered", async ({ page }) => {

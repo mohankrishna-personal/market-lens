@@ -1,0 +1,1197 @@
+{
+ "pf_list": {
+  "portfolios": [
+   {
+    "id": 1,
+    "name": "Long term",
+    "description": null,
+    "benchmark": "Nifty 50",
+    "auto_actions": true,
+    "position": 0,
+    "created_at": "2026-12-16T04:53:52+00:00",
+    "updated_at": "2026-12-16T04:53:52+00:00",
+    "txns": 4,
+    "securities": 3
+   }
+  ],
+  "benchmarks": [
+   "Nifty 50",
+   "Nifty 500",
+   "Nifty 100",
+   "Nifty 200",
+   "NIFTY Midcap 100",
+   "NIFTY Smallcap 100"
+  ]
+ },
+ "pf_summary": {
+  "portfolio": {
+   "id": 1,
+   "name": "Long term",
+   "description": null,
+   "benchmark": "Nifty 50",
+   "auto_actions": true,
+   "position": 0,
+   "created_at": "2026-12-16T04:53:52+00:00",
+   "updated_at": "2026-12-16T04:53:52+00:00"
+  },
+  "as_of": "2026-12-15",
+  "totals": {
+   "value": 45620.0,
+   "invested": 28510.0,
+   "unrealised": 2090.0,
+   "unrealised_pct": 7.330761136443353,
+   "realised": 1975.0,
+   "dividends": 50.0,
+   "charges": 35.0,
+   "total_pnl": 4115.0,
+   "day_change": 2110.0,
+   "day_change_pct": 4.849459894277178,
+   "xirr": 0.04848261963685576,
+   "xirr_note": null,
+   "twr_total": 0.0855281152831111,
+   "twr_cagr": 0.02852538916164793,
+   "twr_reason": null,
+   "since": "2024-01-15",
+   "holdings": 3,
+   "value_incomplete": false,
+   "value_cost_unknown": 15020.0
+  },
+  "holdings": [
+   {
+    "isin": "INE467B01029",
+    "symbol": "TCS",
+    "name": "Tata Consultancy Services Ltd",
+    "asset": "equity",
+    "qty": 4.0,
+    "avg_cost": 4000.0,
+    "invested": 16000.0,
+    "price": 4400.0,
+    "price_date": "2026-12-15",
+    "price_source": "NSE close",
+    "value": 17600.0,
+    "unrealised": 1600.0,
+    "unrealised_pct": 10.0,
+    "day_change": 1600.0,
+    "day_change_pct": 10.0,
+    "realised": null,
+    "dividends": null,
+    "dividends_estimated": false,
+    "total_pnl": 1600.0,
+    "xirr": 0.0347290074817456,
+    "qty_long_term": 4.0,
+    "qty_short_term": 0.0,
+    "next_long_term": null,
+    "cost_unknown": false,
+    "charges": 0.0,
+    "reason": null,
+    "weight": 38.57957036387549,
+    "contribution_pct": 38.88213851761847
+   },
+   {
+    "isin": "INE040A01034",
+    "symbol": "HDFCBANK",
+    "name": "HDFC Bank Ltd",
+    "asset": "equity",
+    "qty": 10.0,
+    "avg_cost": null,
+    "invested": null,
+    "price": 1502.0,
+    "price_date": "2026-12-15",
+    "price_source": "NSE close",
+    "value": 15020.0,
+    "unrealised": null,
+    "unrealised_pct": null,
+    "day_change": 10.0,
+    "day_change_pct": 0.06662225183211193,
+    "realised": null,
+    "dividends": null,
+    "dividends_estimated": false,
+    "total_pnl": null,
+    "xirr": null,
+    "qty_long_term": 10.0,
+    "qty_short_term": 0.0,
+    "next_long_term": null,
+    "cost_unknown": true,
+    "charges": 0.0,
+    "reason": null,
+    "weight": 32.92415607189829,
+    "contribution_pct": null
+   },
+   {
+    "isin": "INE002A01018",
+    "symbol": "RELIANCE",
+    "name": "Reliance Industries Ltd",
+    "asset": "equity",
+    "qty": 10.0,
+    "avg_cost": 1251.0,
+    "invested": 12510.0,
+    "price": 1300.0,
+    "price_date": "2026-12-15",
+    "price_source": "NSE close",
+    "value": 13000.0,
+    "unrealised": 490.0,
+    "unrealised_pct": 3.9168665067945643,
+    "day_change": 500.0,
+    "day_change_pct": 4.0,
+    "realised": 1975.0,
+    "dividends": 50.0,
+    "dividends_estimated": true,
+    "total_pnl": 2515.0,
+    "xirr": 0.06457909891826756,
+    "qty_long_term": 10.0,
+    "qty_short_term": 0.0,
+    "next_long_term": null,
+    "cost_unknown": false,
+    "charges": 35.0,
+    "reason": null,
+    "weight": 28.496273564226218,
+    "contribution_pct": 61.11786148238153
+   }
+  ],
+  "closed": [],
+  "benchmark": {
+   "name": "Nifty 50",
+   "value": 26535.000000000004,
+   "xirr": 0.0,
+   "note": "Nifty 50 is a price index: the dividends its companies pay are not included (NSE's total-return series is not loaded), so the benchmark is understated by roughly its dividend yield, about 1 to 1.5% a year.",
+   "as_of": "2026-12-15"
+  },
+  "excluded_from_xirr": [
+   {
+    "isin": "INE040A01034",
+    "symbol": "HDFCBANK",
+    "reason": "purchase price not recorded"
+   }
+  ],
+  "warnings": [],
+  "notes": [],
+  "corporate_actions": [
+   {
+    "isin": "INE002A01018",
+    "date": "2024-10-28",
+    "kind": "bonus",
+    "ratio": 1.0,
+    "held_before": 5.0,
+    "held_after": 10.0,
+    "note": "BONUS 1:1",
+    "symbol": "RELIANCE"
+   }
+  ],
+  "sources": {
+   "prices": "End-of-day closes from NSE (BSE when NSE has none); mutual funds at AMFI's latest NAV.",
+   "dividends": "Recorded by you, or estimated from the exchange's corporate-action records (gross, before TDS: the amount credited may differ) when you recorded none.",
+   "actions": "Splits and bonuses from NSE's corporate-action records."
+  }
+ },
+ "pf_txns": {
+  "transactions": [
+   {
+    "id": 3,
+    "portfolio_id": 1,
+    "isin": "INE002A01018",
+    "asset": "equity",
+    "kind": "sell",
+    "trade_date": "2024-06-03",
+    "trade_time": null,
+    "quantity": "5",
+    "price": "2900",
+    "charges": "15",
+    "stt": "2.9",
+    "exchange": null,
+    "broker": null,
+    "symbol_raw": null,
+    "source": "manual",
+    "source_ref": null,
+    "import_id": null,
+    "dedup_key": "m|fe7e95f31a10424da37956c78eda5941",
+    "note": null,
+    "created_at": "2026-12-16T04:53:52+00:00",
+    "updated_at": "2026-12-16T04:53:52+00:00",
+    "symbol": "RELIANCE",
+    "name": "Reliance Industries Ltd",
+    "asset_label": "Shares / equity ETF"
+   },
+   {
+    "id": 2,
+    "portfolio_id": 1,
+    "isin": "INE467B01029",
+    "asset": "equity",
+    "kind": "buy",
+    "trade_date": "2024-03-01",
+    "trade_time": null,
+    "quantity": "4",
+    "price": "4000",
+    "charges": "0",
+    "stt": "0",
+    "exchange": null,
+    "broker": null,
+    "symbol_raw": null,
+    "source": "manual",
+    "source_ref": null,
+    "import_id": null,
+    "dedup_key": "m|491ae35639bf4ebb8ef3d078f35592a6",
+    "note": null,
+    "created_at": "2026-12-16T04:53:52+00:00",
+    "updated_at": "2026-12-16T04:53:52+00:00",
+    "symbol": "TCS",
+    "name": "Tata Consultancy Services Ltd",
+    "asset_label": "Shares / equity ETF"
+   },
+   {
+    "id": 4,
+    "portfolio_id": 1,
+    "isin": "INE040A01034",
+    "asset": "equity",
+    "kind": "opening",
+    "trade_date": "2024-02-01",
+    "trade_time": null,
+    "quantity": "10",
+    "price": null,
+    "charges": "0",
+    "stt": "0",
+    "exchange": null,
+    "broker": null,
+    "symbol_raw": null,
+    "source": "manual",
+    "source_ref": null,
+    "import_id": null,
+    "dedup_key": "m|fe60187f1d01434496cdb0154b76943e",
+    "note": null,
+    "created_at": "2026-12-16T04:53:52+00:00",
+    "updated_at": "2026-12-16T04:53:52+00:00",
+    "symbol": "HDFCBANK",
+    "name": "HDFC Bank Ltd",
+    "asset_label": "Shares / equity ETF"
+   },
+   {
+    "id": 1,
+    "portfolio_id": 1,
+    "isin": "INE002A01018",
+    "asset": "equity",
+    "kind": "buy",
+    "trade_date": "2024-01-15",
+    "trade_time": null,
+    "quantity": "10",
+    "price": "2500",
+    "charges": "20",
+    "stt": "2.5",
+    "exchange": null,
+    "broker": null,
+    "symbol_raw": null,
+    "source": "manual",
+    "source_ref": null,
+    "import_id": null,
+    "dedup_key": "m|a5b3b2f3419c4b73b86c0c8b57039eea",
+    "note": null,
+    "created_at": "2026-12-16T04:53:52+00:00",
+    "updated_at": "2026-12-16T04:53:52+00:00",
+    "symbol": "RELIANCE",
+    "name": "Reliance Industries Ltd",
+    "asset_label": "Shares / equity ETF"
+   }
+  ]
+ },
+ "pf_tax": {
+  "years": [
+   {
+    "short_term_gains": 1979.15,
+    "short_term_losses": 0.0,
+    "long_term_gains": 0.0,
+    "long_term_losses": 0.0,
+    "net_short_term": 1979.15,
+    "net_long_term": 0.0,
+    "exemption_limit": 125000.0,
+    "exemption_used": 0.0,
+    "taxable_short_term": 1979.15,
+    "taxable_long_term": 0.0,
+    "loss_carried_forward_short": 0.0,
+    "loss_carried_forward_long": 0.0,
+    "tax_lines": [
+     {
+      "kind": "Short-term",
+      "rate": 15.0,
+      "taxable": 1979.15,
+      "tax": 296.87
+     }
+    ],
+    "tax_before_cess": 296.87,
+    "cess": 11.87,
+    "tax_estimate": 308.75,
+    "intraday_result": 0.0,
+    "other_fund_gains": 0.0,
+    "unpriced_sales": 0,
+    "grandfathering_benefit": 0.0,
+    "fy": "FY2024-25",
+    "matches": [
+     {
+      "isin": "INE002A01018",
+      "symbol": "RELIANCE",
+      "name": "Reliance Industries Ltd",
+      "buy_date": "2024-01-15",
+      "sell_date": "2024-06-03",
+      "qty": 5.0,
+      "sale_value": 14500.0,
+      "proceeds": 14487.9,
+      "cost": 12508.75,
+      "fmv": null,
+      "cost_for_tax": 12508.75,
+      "gain": 1979.15,
+      "gain_after_all_charges": 1975.0,
+      "term": "short",
+      "asset": "equity",
+      "grandfathered": false,
+      "lot_origin": "buy",
+      "days": 140,
+      "note": null
+     }
+    ]
+   }
+  ],
+  "this_fy": "FY2026-27",
+  "rules": {
+   "periods": [
+    {
+     "from": null,
+     "to": "2018-03-31",
+     "stcg_rate": 15.0,
+     "ltcg_rate": 0.0,
+     "ltcg_exemption": 0,
+     "label": "Before 1 Apr 2018: long-term gains on listed shares were exempt"
+    },
+    {
+     "from": "2018-04-01",
+     "to": "2024-07-22",
+     "stcg_rate": 15.0,
+     "ltcg_rate": 10.0,
+     "ltcg_exemption": 100000,
+     "label": "1 Apr 2018 to 22 Jul 2024"
+    },
+    {
+     "from": "2024-07-23",
+     "to": null,
+     "stcg_rate": 20.0,
+     "ltcg_rate": 12.5,
+     "ltcg_exemption": 125000,
+     "label": "From 23 Jul 2024 (Budget July 2024; unchanged in the Budgets of 2025 and 2026)"
+    }
+   ],
+   "cess_pct": 4.0,
+   "lt_months_equity": 12,
+   "grandfather_date": "2018-01-31",
+   "confirmed": false
+  },
+  "exemption": {
+   "fy": "FY2026-27",
+   "limit": 125000.0,
+   "used": 0.0,
+   "left": 125000.0
+  },
+  "unrealised": {
+   "short": 0.0,
+   "long": 2091.25
+  },
+  "open_lots": [
+   {
+    "isin": "INE040A01034",
+    "symbol": "HDFCBANK",
+    "name": "HDFC Bank Ltd",
+    "acquired": "2024-02-01",
+    "qty": 10.0,
+    "origin": "opening",
+    "cost": null,
+    "cost_for_tax": null,
+    "value": 15020.0,
+    "gain": null,
+    "term": "long",
+    "long_term_from": "2025-02-02",
+    "asset": "equity",
+    "grandfathered": false
+   },
+   {
+    "isin": "INE002A01018",
+    "symbol": "RELIANCE",
+    "name": "Reliance Industries Ltd",
+    "acquired": "2024-01-15",
+    "qty": 5.0,
+    "origin": "buy",
+    "cost": 12508.75,
+    "cost_for_tax": 12508.75,
+    "value": 6500.0,
+    "gain": -6008.75,
+    "term": "long",
+    "long_term_from": "2025-01-16",
+    "asset": "equity",
+    "grandfathered": false
+   },
+   {
+    "isin": "INE002A01018",
+    "symbol": "RELIANCE",
+    "name": "Reliance Industries Ltd",
+    "acquired": "2024-10-28",
+    "qty": 5.0,
+    "origin": "bonus",
+    "cost": 0.0,
+    "cost_for_tax": 0.0,
+    "value": 6500.0,
+    "gain": 6500.0,
+    "term": "long",
+    "long_term_from": "2025-10-29",
+    "asset": "equity",
+    "grandfathered": false
+   },
+   {
+    "isin": "INE467B01029",
+    "symbol": "TCS",
+    "name": "Tata Consultancy Services Ltd",
+    "acquired": "2024-03-01",
+    "qty": 4.0,
+    "origin": "buy",
+    "cost": 16000.0,
+    "cost_for_tax": 16000.0,
+    "value": 17600.0,
+    "gain": 1600.0,
+    "term": "long",
+    "long_term_from": "2025-03-02",
+    "asset": "equity",
+    "grandfathered": false
+   }
+  ],
+  "turning_long_term": [],
+  "notes": [
+   "Listed shares and equity funds only. Bought and sold the same day = intraday (speculative business income, taxed at your slab rate) and shown apart. Other funds (debt, gold, international) are listed but not taxed here.",
+   "Surcharge, your slab rate, and losses brought forward from earlier years are not included.",
+   "Securities transaction tax is not deducted from gains (the Income-tax Act does not allow it); other charges are.",
+   "Shares bought on or before 31 Jan 2018 use the higher of their cost and the lower of the 31 Jan 2018 price (the day's highest on NSE or BSE) and the sale value."
+  ],
+  "confirm_rates": true
+ },
+ "pf_diagnostics": {
+  "empty": false,
+  "as_of": "2026-12-15",
+  "holdings": [
+   {
+    "isin": "INE467B01029",
+    "symbol": "TCS",
+    "name": "Tata Consultancy Services Ltd",
+    "weight": 38.57957036387549,
+    "sector": "IT",
+    "size": "Large",
+    "style": null,
+    "pe": 30.0,
+    "red_flags": 0,
+    "forensics_score": 90.0,
+    "composite_score": 75.0
+   },
+   {
+    "isin": "INE040A01034",
+    "symbol": "HDFCBANK",
+    "name": "HDFC Bank Ltd",
+    "weight": 32.924156071898295,
+    "sector": "Unclassified",
+    "size": null,
+    "style": null,
+    "pe": null,
+    "red_flags": null,
+    "forensics_score": null,
+    "composite_score": null
+   },
+   {
+    "isin": "INE002A01018",
+    "symbol": "RELIANCE",
+    "name": "Reliance Industries Ltd",
+    "weight": 28.496273564226215,
+    "sector": "Energy",
+    "size": "Large",
+    "style": null,
+    "pe": 25.0,
+    "red_flags": 1,
+    "forensics_score": 70.0,
+    "composite_score": 60.0,
+    "flags": []
+   }
+  ],
+  "sectors": [
+   {
+    "name": "IT",
+    "weight": 38.57957036387549
+   },
+   {
+    "name": "Unclassified",
+    "weight": 32.924156071898295
+   },
+   {
+    "name": "Energy",
+    "weight": 28.496273564226215
+   }
+  ],
+  "sizes": [
+   {
+    "name": "Large",
+    "weight": 67.0758439281017
+   },
+   {
+    "name": "Unclassified",
+    "weight": 32.924156071898295
+   }
+  ],
+  "style_box": {
+   "Large|Value": 0.0,
+   "Large|Blend": 0.0,
+   "Large|Growth": 0.0,
+   "Mid|Value": 0.0,
+   "Mid|Blend": 0.0,
+   "Mid|Growth": 0.0,
+   "Small|Value": 0.0,
+   "Small|Blend": 0.0,
+   "Small|Growth": 0.0
+  },
+  "unboxed": 100.0,
+  "pe": {
+   "pe": 27.65060240963856,
+   "coverage": 0.6707584392810171,
+   "earnings_yield": 0.03616557734204792,
+   "benchmarks": {
+    "Nifty 50": {
+     "pe": 22.5,
+     "date": "2026-12-15"
+    },
+    "Nifty 500": {
+     "pe": 22.5,
+     "date": "2026-12-15"
+    }
+   }
+  },
+  "concentration": {
+   "top1": 38.57957036387549,
+   "top5": 100.0,
+   "hhi": 0.33844209095551553,
+   "effective_holdings": 2.9547152281701243,
+   "holdings": 3,
+   "sector_hhi": 0.33844209095551553,
+   "effective_sectors": 4.347030662544907
+  },
+  "correlation": {
+   "average": 0.35301266979109214,
+   "pairs": 3
+  },
+  "diversification": {
+   "score": 43,
+   "parts": {
+    "stocks": 0.14773576140850622,
+    "sectors": 0.5433788328181134,
+    "correlation": 0.41164555034817973,
+    "size": 0.8890530992353369
+   },
+   "weights": {
+    "stocks": 0.35,
+    "sectors": 0.3,
+    "correlation": 0.2,
+    "size": 0.15
+   },
+   "left_out": [],
+   "effective_holdings": 2.9547152281701243
+  },
+  "overlap": {
+   "portfolios": [],
+   "index_share": {
+    "Nifty 50": 0,
+    "Nifty 500": 0
+   }
+  },
+  "red_flags": {
+   "weight": 28.496273564226215,
+   "holdings": [
+    {
+     "isin": "INE002A01018",
+     "symbol": "RELIANCE",
+     "name": "Reliance Industries Ltd",
+     "weight": 28.496273564226215,
+     "sector": "Energy",
+     "size": "Large",
+     "style": null,
+     "pe": 25.0,
+     "red_flags": 1,
+     "forensics_score": 70.0,
+     "composite_score": 60.0,
+     "flags": []
+    }
+   ],
+   "not_scored": [
+    "HDFCBANK"
+   ]
+  },
+  "surveillance": [],
+  "notes": [
+   "Size: SEBI's rule by full market capitalisation (1-100 large, 101-250 mid, the rest small), ranked by us on the latest snapshot; AMFI's half-yearly list can differ slightly.",
+   "Style: our own score. Value = average percentile of earnings yield, book-to-price and sales-to-price; growth = average percentile of three-year sales and profit growth. Growth minus value, split into thirds within each size group.",
+   "Funds and ETFs are counted in weights but have no size, style or P/E here."
+  ]
+ },
+ "journal": {
+  "entries": [
+   {
+    "id": 2,
+    "isin": "INE002A01018",
+    "symbol": "RELIANCE",
+    "portfolio_id": null,
+    "direction": "long",
+    "status": "open",
+    "setup": "Pullback",
+    "thesis": null,
+    "entry_date": "2026-12-10",
+    "entry_price": "1280",
+    "quantity": "10",
+    "stop": "1240",
+    "target": null,
+    "exit_date": null,
+    "exit_price": null,
+    "exit_reason": null,
+    "fees": null,
+    "review": null,
+    "grade": null,
+    "tags": [],
+    "screenshot": null,
+    "created_at": "2026-12-16T04:53:52+00:00",
+    "updated_at": "2026-12-16T04:53:52+00:00",
+    "risk_per_share": 40.0,
+    "risk_amount": 400.0,
+    "reward_risk": null,
+    "r_multiple": null,
+    "pnl": null,
+    "return_pct": null,
+    "days_held": null
+   },
+   {
+    "id": 1,
+    "isin": "INE467B01029",
+    "symbol": "TCS",
+    "portfolio_id": null,
+    "direction": "long",
+    "status": "closed",
+    "setup": "Breakout",
+    "thesis": "Base breakout on volume",
+    "entry_date": "2024-03-01",
+    "entry_price": "4000",
+    "quantity": "4",
+    "stop": "3800",
+    "target": "4600",
+    "exit_date": "2024-05-02",
+    "exit_price": "4400",
+    "exit_reason": "Target zone",
+    "fees": null,
+    "review": null,
+    "grade": null,
+    "tags": [
+     "[]"
+    ],
+    "screenshot": null,
+    "created_at": "2026-12-16T04:53:52+00:00",
+    "updated_at": "2026-12-16T04:53:52+00:00",
+    "risk_per_share": 200.0,
+    "risk_amount": 800.0,
+    "reward_risk": 3.0,
+    "r_multiple": 2.0,
+    "pnl": 1600.0,
+    "return_pct": 10.0,
+    "days_held": 62
+   }
+  ],
+  "stats": {
+   "closed": 1,
+   "wins": 1,
+   "losses": 0,
+   "win_rate": 1.0,
+   "avg_r": 2.0,
+   "avg_win": 1600.0,
+   "avg_loss": null,
+   "profit_factor": null,
+   "total_pnl": 1600.0,
+   "setups": [
+    {
+     "setup": "Breakout",
+     "trades": 1,
+     "wins": 1,
+     "win_rate": 1.0,
+     "avg_r": 2.0,
+     "pnl": 1600.0
+    }
+   ],
+   "best_setup": "Breakout",
+   "worst_setup": null,
+   "open": 1,
+   "planned": 0,
+   "without_stop": 0,
+   "setups_known": [
+    "Breakout",
+    "Pullback"
+   ]
+  }
+ },
+ "master_tracker": {
+  "rows": [
+   {
+    "isin": "INE002A01018",
+    "symbol": "RELIANCE",
+    "name": "Reliance",
+    "price": 1300.0,
+    "change_pct": 4.0,
+    "market_cap": 1700000.0,
+    "pe": 25.0,
+    "rs_rank": 71.0,
+    "return_3m": null,
+    "return_1y": null,
+    "from_52w_high": null,
+    "composite_score": 60.0,
+    "score_growth": null,
+    "score_profitability": null,
+    "score_valuation": null,
+    "score_health": null,
+    "red_flags": 1.0,
+    "fii_holding": null,
+    "fii_change": 0.4,
+    "dii_holding": null,
+    "dii_change": 0.3,
+    "promoter_change": null,
+    "delivery_1m": null,
+    "sales_growth_qtr_yoy": null,
+    "profit_growth_qtr_yoy": null,
+    "basis": null,
+    "conviction": null,
+    "note": "Retail and Jio",
+    "added_at": "2026-12-16T04:53:52+00:00",
+    "position": 0,
+    "institutional_change": 0.7,
+    "acceleration": null,
+    "pead": null,
+    "held_in": [
+     "Long term"
+    ]
+   },
+   {
+    "isin": "INE467B01029",
+    "symbol": "TCS",
+    "name": "TCS",
+    "price": 4400.0,
+    "change_pct": 10.0,
+    "market_cap": 1500000.0,
+    "pe": 30.0,
+    "rs_rank": 88.0,
+    "return_3m": null,
+    "return_1y": null,
+    "from_52w_high": null,
+    "composite_score": 75.0,
+    "score_growth": null,
+    "score_profitability": null,
+    "score_valuation": null,
+    "score_health": null,
+    "red_flags": 0.0,
+    "fii_holding": null,
+    "fii_change": -0.2,
+    "dii_holding": null,
+    "dii_change": 0.5,
+    "promoter_change": null,
+    "delivery_1m": null,
+    "sales_growth_qtr_yoy": null,
+    "profit_growth_qtr_yoy": null,
+    "basis": null,
+    "conviction": null,
+    "note": null,
+    "added_at": "2026-12-16T04:53:52+00:00",
+    "position": 1,
+    "institutional_change": 0.3,
+    "acceleration": null,
+    "pead": null,
+    "held_in": [
+     "Long term"
+    ]
+   }
+  ],
+  "as_of": "2026-12-15",
+  "notes": {
+   "acceleration": "Year-on-year growth of quarterly sales and net profit for the latest three quarters (consolidated, else standalone; banks use interest earned). Acceleration = latest growth minus the quarter before, in percentage points. 'Accelerating' = each quarter's growth above the one before and positive.",
+   "institutional": "Change in FII plus DII holding over the latest quarter's shareholding pattern, percentage points.",
+   "pead": "Latest result within 130 sessions, from PEAD Research (stage and PEAD Score)."
+  }
+ },
+ "tax_rules": {
+  "periods": [
+   {
+    "from": null,
+    "to": "2018-03-31",
+    "stcg_rate": 15.0,
+    "ltcg_rate": 0.0,
+    "ltcg_exemption": 0,
+    "label": "Before 1 Apr 2018: long-term gains on listed shares were exempt"
+   },
+   {
+    "from": "2018-04-01",
+    "to": "2024-07-22",
+    "stcg_rate": 15.0,
+    "ltcg_rate": 10.0,
+    "ltcg_exemption": 100000,
+    "label": "1 Apr 2018 to 22 Jul 2024"
+   },
+   {
+    "from": "2024-07-23",
+    "to": null,
+    "stcg_rate": 20.0,
+    "ltcg_rate": 12.5,
+    "ltcg_exemption": 125000,
+    "label": "From 23 Jul 2024 (Budget July 2024; unchanged in the Budgets of 2025 and 2026)"
+   }
+  ],
+  "cess_pct": 4.0,
+  "lt_months_equity": 12,
+  "grandfather_date": "2018-01-31",
+  "confirmed": false
+ },
+ "pf_performance": {
+  "series": [
+   {
+    "date": "2024-01-15",
+    "value": 25000.0,
+    "net_invested": 25020.0,
+    "benchmark": 25020.0
+   },
+   {
+    "date": "2024-02-19",
+    "value": 40010.0,
+    "net_invested": 40060.0,
+    "benchmark": 40060.0
+   },
+   {
+    "date": "2024-03-25",
+    "value": 56010.0,
+    "net_invested": 56060.0,
+    "benchmark": 56060.0
+   },
+   {
+    "date": "2024-04-29",
+    "value": 56010.0,
+    "net_invested": 56060.0,
+    "benchmark": 56060.0
+   },
+   {
+    "date": "2024-06-03",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2024-07-08",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2024-08-12",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2024-09-16",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2024-10-21",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2024-11-25",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2024-12-30",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2025-02-03",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2025-03-10",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2025-04-14",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2025-05-19",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2025-06-23",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2025-07-28",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2025-09-01",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2025-10-06",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2025-11-10",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2025-12-15",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2026-01-19",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2026-02-23",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2026-03-30",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2026-05-04",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2026-06-08",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2026-07-13",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2026-08-17",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2026-09-21",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2026-10-26",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2026-11-30",
+    "value": 43510.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   },
+   {
+    "date": "2026-12-15",
+    "value": 45620.0,
+    "net_invested": 41575.0,
+    "benchmark": 41575.0
+   }
+  ],
+  "twr": {
+   "total": 0.0855281152831111,
+   "annualised": 0.02852538916164793,
+   "days": 1065
+  },
+  "benchmark": "Nifty 50",
+  "unit_value": [
+   {
+    "date": "2024-01-15",
+    "value": 99.9201
+   },
+   {
+    "date": "2024-02-19",
+    "value": 99.8452
+   },
+   {
+    "date": "2024-03-25",
+    "value": 99.8737
+   },
+   {
+    "date": "2024-04-29",
+    "value": 99.8737
+   },
+   {
+    "date": "2024-06-03",
+    "value": 103.4132
+   },
+   {
+    "date": "2024-07-08",
+    "value": 103.4132
+   },
+   {
+    "date": "2024-08-12",
+    "value": 103.4132
+   },
+   {
+    "date": "2024-09-16",
+    "value": 103.5321
+   },
+   {
+    "date": "2024-10-21",
+    "value": 103.5321
+   },
+   {
+    "date": "2024-11-25",
+    "value": 103.5321
+   },
+   {
+    "date": "2024-12-30",
+    "value": 103.5321
+   },
+   {
+    "date": "2025-02-03",
+    "value": 103.5321
+   },
+   {
+    "date": "2025-03-10",
+    "value": 103.5321
+   },
+   {
+    "date": "2025-04-14",
+    "value": 103.5321
+   },
+   {
+    "date": "2025-05-19",
+    "value": 103.5321
+   },
+   {
+    "date": "2025-06-23",
+    "value": 103.5321
+   },
+   {
+    "date": "2025-07-28",
+    "value": 103.5321
+   },
+   {
+    "date": "2025-09-01",
+    "value": 103.5321
+   },
+   {
+    "date": "2025-10-06",
+    "value": 103.5321
+   },
+   {
+    "date": "2025-11-10",
+    "value": 103.5321
+   },
+   {
+    "date": "2025-12-15",
+    "value": 103.5321
+   },
+   {
+    "date": "2026-01-19",
+    "value": 103.5321
+   },
+   {
+    "date": "2026-02-23",
+    "value": 103.5321
+   },
+   {
+    "date": "2026-03-30",
+    "value": 103.5321
+   },
+   {
+    "date": "2026-05-04",
+    "value": 103.5321
+   },
+   {
+    "date": "2026-06-08",
+    "value": 103.5321
+   },
+   {
+    "date": "2026-07-13",
+    "value": 103.5321
+   },
+   {
+    "date": "2026-08-17",
+    "value": 103.5321
+   },
+   {
+    "date": "2026-09-21",
+    "value": 103.5321
+   },
+   {
+    "date": "2026-10-26",
+    "value": 103.5321
+   },
+   {
+    "date": "2026-11-30",
+    "value": 103.5321
+   },
+   {
+    "date": "2026-12-15",
+    "value": 108.5528
+   }
+  ],
+  "yearly": [
+   {
+    "year": 2024,
+    "return": 0.03638705225740213,
+    "partial": true
+   },
+   {
+    "year": 2025,
+    "return": 0.00022977941176471894,
+    "partial": false
+   },
+   {
+    "year": 2026,
+    "return": 0.04801286469101784,
+    "partial": true
+   }
+  ]
+ }
+}

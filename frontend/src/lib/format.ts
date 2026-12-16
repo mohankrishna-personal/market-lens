@@ -149,3 +149,38 @@ export function cagr(start: number, end: number, days: number): number | null {
   if (!(start > 0) || !(end > 0) || days < 365) return null;
   return (Math.pow(end / start, 365.25 / days) - 1) * 100;
 }
+
+/** A rupee amount (not crore): "₹1,23,457" (no paise from ₹1,000 up), "₹512.40" below. `signed` adds + for gains. */
+export function fmtMoney(v: number | null | undefined, opts: { signed?: boolean; paise?: boolean } = {}, fmt: NumberFormat = current): string {
+  if (!isNum(v)) return DASH;
+  const a = Math.abs(v);
+  const dec = opts.paise || a < 1000 ? 2 : 0;
+  const sign = v < 0 ? "−" : opts.signed && v > 0 ? "+" : "";
+  return `${sign}₹${fmtNumber(a, dec, fmt)}`;
+}
+
+/** A rate held as a fraction (0.1234) shown as a percentage ("12.3%"). */
+export function fmtRate(v: number | null | undefined, decimals = 1, signed = true): string {
+  return isNum(v) ? fmtPct(v * 100, decimals, signed) : DASH;
+}
+
+/** A quantity that may hold fractions (mutual-fund units): whole numbers without decimals, else up to 3. */
+export function fmtQty(v: number | null | undefined, fmt: NumberFormat = current): string {
+  if (!isNum(v)) return DASH;
+  return Number.isInteger(v) ? fmtNumber(v, 0, fmt) : new Intl.NumberFormat(fmt === "indian" ? "en-IN" : "en-US", { maximumFractionDigits: 3 }).format(v);
+}
+
+/** A rupee amount short enough for a chart axis: "₹45,000", "₹1.4 L", "₹2.3 Cr" (international: "₹45K", "₹1.4M"). */
+export function fmtMoneyShort(v: number | null | undefined, fmt: NumberFormat = current): string {
+  if (!isNum(v)) return DASH;
+  const a = Math.abs(v);
+  const sign = v < 0 ? "−" : "";
+  if (fmt === "indian") {
+    if (a >= 1e7) return `${sign}₹${fmtNumber(a / 1e7, a >= 1e9 ? 0 : 1, fmt)} Cr`;
+    if (a >= 1e5) return `${sign}₹${fmtNumber(a / 1e5, 1, fmt)} L`;
+    return `${sign}₹${fmtNumber(a, 0, fmt)}`;
+  }
+  if (a >= 1e6) return `${sign}₹${fmtNumber(a / 1e6, 1, fmt)}M`;
+  if (a >= 1e3) return `${sign}₹${fmtNumber(a / 1e3, 0, fmt)}K`;
+  return `${sign}₹${fmtNumber(a, 0, fmt)}`;
+}

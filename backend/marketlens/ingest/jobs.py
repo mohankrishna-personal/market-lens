@@ -223,6 +223,17 @@ def job_eod_update(state: JobState) -> dict:
         stats["results_refreshed"] = filings.refresh_recent_results(days=4, state=state)
     except Exception as exc:     # the filings feed must never fail the price update
         stats["announcements_error"] = str(exc)
+    try:
+        # Mutual funds held in my portfolios: AMFI's latest NAVs (nothing is fetched when none are held).
+        from ..db import sqlite as app_db
+        from ..services import mf_nav
+
+        funds = {r["isin"] for r in app_db.query("SELECT DISTINCT isin FROM portfolio_txns WHERE isin LIKE 'INF%'")}
+        if funds:
+            state.progress = "mutual-fund NAVs"
+            stats["mf_nav"] = mf_nav.refresh_latest(funds, force=True)
+    except Exception as exc:
+        stats["mf_nav_error"] = str(exc)
     if state.cancel.is_set():
         return stats
     state.progress = "rebuilding screener snapshot"
@@ -334,7 +345,7 @@ def job_market_pulse(state: JobState) -> dict:
 
 
 def job_market_history(state: JobState, years: float = 2.0) -> dict:
-    """Participant-wise and option open interest for the Market Mood gauge (about 20 minutes for two years)."""
+    """Participant-wise and option open interest for the Market Mood gauge (about half an hour for two years while the Mac is awake)."""
     from . import market
 
     stats = market.run_history(years=max(0.1, min(float(years), 10.0)), state=state)

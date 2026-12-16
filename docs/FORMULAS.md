@@ -250,3 +250,49 @@ Conventions:
 | **FII / DII net cash flow** (`fii_dii_net`) | What foreign and domestic institutions bought minus what they sold in the cash market. | buy value - sell value, Rs crore (NSE provisional report, NSE + BSE + MSEI) | INR_CR |
 | **Large, mid and small caps** (`mcap_buckets`) | SEBI's size classes. | rank by market value: 1-100 large, 101-250 mid, 251 and below small | text |
 | **Tracker correlation** (`tracker_correlation`) | How a stock's monthly returns have moved with a tracked series. | Pearson correlation of month-end % changes (points for % series), last 36 months, at least 12 *Describes co-movement only; it is not presented as a cause.* | x |
+
+## Portfolio (Phase 5)
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **XIRR** (`pf_xirr`) | The yearly return on your money, allowing for when each rupee went in and came out. | Rate r with sum(flow / (1 + r)^(days since first flow / 365)) = 0; purchases (with charges) negative, sales (after charges), dividends and today's value positive *Excel's XIRR convention. A holding whose purchase price is unknown is left out and named.* | pct |
+| **Time-weighted CAGR** (`pf_twr`) | How the portfolio's investments grew, ignoring when you added or took out money. | Chain of daily (value + dividends - money added) / previous value; annualised as (product)^(365 / days) - 1, only for a year or more | pct |
+| **Average cost** (`pf_avg_cost`) | What the shares you still hold cost you per share. | Sum over open tax lots of (quantity x cost per share, charges included) / shares held; bonus shares cost nil | INR |
+| **Unrealised P&L** (`pf_unrealised`) | Gain or loss on shares still held, at the latest close. | Shares held x latest close (NAV for funds) - cost of the open lots | INR |
+| **Realised P&L** (`pf_realised`) | Gain or loss on shares sold, after all charges. | Sum over sales of (sale value - sale charges - cost of the lots sold, first in first out) | INR |
+| **Dividends** (`pf_dividend`) | Dividends you recorded, or those implied by the exchange's records. | Recorded amount; else shares held at the end of the day before the ex-date x dividend per share (gross) *Estimates are marked: the amount credited is after TDS and may differ.* | INR |
+| **Contribution** (`pf_contribution`) | This holding's share of the portfolio's total profit. | (Realised + unrealised + dividends of the holding) / the same for the whole portfolio x 100 | pct |
+| **Weight** (`pf_weight`) | This holding's share of the portfolio's value. | Value / total value x 100 | pct |
+| **Benchmark with the same money** (`pf_benchmark`) | What the index would be worth if every purchase and sale had been made in it instead. | Units += purchase amount / index close on that day (sales subtract); value = units x latest close *Price index: its dividends are not included.* | INR |
+| **Portfolio P/E** (`pf_pe`) | The price you pay for each rupee of the holdings' earnings. | Sum of holding values / sum of (holding value x TTM net profit / market cap) *Loss-makers count with their losses; not meaningful when combined earnings are negative.* | x |
+| **Concentration (HHI)** (`pf_hhi`) | How concentrated the portfolio is: 1 means everything in one holding. | Sum of squared weights (weights as fractions) | x |
+| **Effective number of holdings** (`pf_effective_n`) | How many equal-sized holdings would be as diversified. | 1 / HHI | x |
+| **Overlap** (`pf_overlap`) | How much of two portfolios is the same. | Sum over common holdings of the smaller weight | pct |
+| **Diversification score** (`pf_diversification`) | Our own 1-100 score of how spread out the portfolio is. | 100 x weighted average of: stocks = effective holdings / 20 (35%); sectors = effective sectors / 8 (30%); correlation = 1 - average pairwise correlation of daily returns / 0.6 (20%); size = effective size buckets / 2.5 (15%); each part capped at 1 *A part that cannot be computed is left out and the weights rescale.* | score |
+| **Size bucket** (`pf_size`) | Large, mid or small company by SEBI's rule. | Rank by full market cap: 1-100 large, 101-250 mid, the rest small | text |
+| **Style (value / blend / growth)** (`pf_style`) | Whether a company is priced and growing like a value or a growth stock. | Growth score (average percentile of 3-year sales and profit growth) - value score (average percentile of earnings yield, book-to-price, sales-to-price); lowest third of its size group = value, highest = growth | text |
+
+## Capital gains (India, Phase 5)
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **Short-term capital gain** (`tax_stcg`) | Gain on listed shares or equity funds held twelve months or less. | Sale value - sale charges except STT - (purchase cost + purchase charges except STT), first in first out *Same-day buys and sells are intraday (speculative business income) and shown apart.* | INR |
+| **Long-term capital gain** (`tax_ltcg`) | Gain on listed shares or equity funds held more than twelve months. | As short-term, with the grandfathered cost for shares bought on or before 31 Jan 2018 | INR |
+| **Grandfathered cost** (`tax_grandfather`) | Cost used for shares bought on or before 31 Jan 2018 and sold long term. | max(actual cost, min(highest price on 31 Jan 2018 x shares, sale value)) | INR |
+| **Set-off and exemption** (`tax_setoff`) | How a year's losses and the long-term exemption reduce the taxable gain. | Losses net within their kind; short-term loss then against long-term gains; long-term loss only against long-term gains; then the yearly long-term exemption; all applied to the most highly taxed gains first *Rates and the exemption are in Settings; check them against the latest Budget.* | INR |
+
+## Trade journal (Phase 5)
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **R-multiple** (`j_r_multiple`) | The result of a trade in units of the risk you planned to take. | Long: (exit - entry) / (entry - stop); short: (entry - exit) / (stop - entry) | x |
+| **Win rate** (`j_win_rate`) | The share of closed journal trades that made money. | Trades with P&L > 0 / closed trades | pct |
+| **Average R (expectancy)** (`j_avg_r`) | What an average trade earned, in units of risk. | Mean R-multiple of closed trades with a stop | x |
+| **Profit factor** (`j_profit_factor`) | Rupees won for each rupee lost. | Sum of winning P&L / sum of losing P&L (absolute) | x |
+
+## Master Tracker (Phase 5)
+
+| Metric | Meaning | Formula | Unit |
+|---|---|---|---|
+| **Earnings acceleration** (`mt_acceleration`) | Whether year-on-year growth is speeding up quarter after quarter. | Latest quarter's YoY growth - the previous quarter's YoY growth (percentage points); accelerating when each of the last three quarters grew faster than the one before and the latest is positive | pct |
+| **Institutional accumulation** (`mt_institutional`) | Whether funds and foreign investors raised their stake. | Change in FII holding + change in DII holding over the latest quarter (percentage points) | pct |

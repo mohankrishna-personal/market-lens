@@ -1361,3 +1361,281 @@ export interface PulseOverview {
   mood: { date: string; score: number | null; zone: string | null; readings: number } | null;
   fii_dii: Record<string, number | null>; fii_dii_date: string | null;
 }
+
+// ============================================================================ Phase 5: portfolios, journal, Master Tracker
+
+export type Asset = "equity" | "equity_fund" | "other_fund";
+
+export interface Portfolio {
+  id: number;
+  name: string;
+  description: string | null;
+  benchmark: string;
+  auto_actions: boolean;
+  txns: number;
+  securities: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Holding {
+  isin: string;
+  symbol: string;
+  name: string;
+  asset: Asset;
+  qty: number;
+  avg_cost: number | null;
+  invested: number | null;
+  price: number | null;
+  price_date: string | null;
+  price_source: string | null;
+  value: number | null;
+  unrealised: number | null;
+  unrealised_pct: number | null;
+  day_change: number | null;
+  day_change_pct: number | null;
+  realised: number | null;
+  dividends: number | null;
+  dividends_estimated: boolean;
+  total_pnl: number | null;
+  contribution_pct: number | null;
+  xirr: number | null;
+  qty_long_term: number;
+  qty_short_term: number;
+  next_long_term: string | null;
+  cost_unknown: boolean;
+  charges: number;
+  weight?: number | null;
+  last_sale?: string | null;
+  reason: string | null;
+}
+
+export interface PortfolioSummary {
+  portfolio: Portfolio;
+  as_of: string | null;
+  totals: {
+    value: number | null; invested: number | null; unrealised: number | null; unrealised_pct: number | null; realised: number;
+    dividends: number; charges: number; total_pnl: number; day_change: number | null; day_change_pct: number | null;
+    xirr: number | null; xirr_note: string | null; twr_total: number | null; twr_cagr: number | null; twr_reason: string | null;
+    since: string | null; holdings: number; value_incomplete: boolean; value_cost_unknown: number | null;
+  };
+  holdings: Holding[];
+  closed: Holding[];
+  benchmark: { name: string; value: number | null; xirr: number | null; note: string; reason?: string; as_of?: string };
+  excluded_from_xirr: { isin: string; symbol: string; reason: string }[];
+  warnings: { isin: string; text: string }[];
+  notes: string[];
+  corporate_actions: { isin: string; symbol: string; date: string; kind: string; ratio: number; held_before: number; held_after: number; note: string }[];
+  sources: Record<string, string>;
+}
+
+export interface PortfolioTxn {
+  id: number;
+  portfolio_id: number;
+  isin: string;
+  symbol: string;
+  name: string | null;
+  asset: Asset;
+  asset_label: string;
+  kind: "buy" | "sell" | "opening" | "bonus" | "split" | "dividend";
+  trade_date: string;
+  trade_time: string | null;
+  quantity: string;
+  price: string | null;
+  charges: string;
+  stt: string;
+  exchange: string | null;
+  broker: string | null;
+  symbol_raw: string | null;
+  source: string;
+  source_ref: string | null;
+  import_id: number | null;
+  note: string | null;
+}
+
+export interface PerformancePayload {
+  series: { date: string; value: number; net_invested: number; benchmark: number | null }[];
+  twr: { total: number | null; annualised: number | null; days: number };
+  unit_value: { date: string; value: number }[];
+  yearly: { year: number; return: number | null; partial: boolean }[];
+  benchmark?: string;
+}
+
+export interface TaxMatch {
+  isin: string; symbol: string; name: string; buy_date: string | null; sell_date: string; qty: number; sale_value: number;
+  proceeds: number; cost: number | null; fmv: number | null; cost_for_tax: number | null; gain: number | null;
+  gain_after_all_charges: number | null; term: "short" | "long" | "intraday" | "unmatched"; asset: Asset; grandfathered: boolean;
+  lot_origin: string | null; days: number | null; note: string | null;
+}
+
+export interface TaxYear {
+  fy: string;
+  short_term_gains: number; short_term_losses: number; long_term_gains: number; long_term_losses: number;
+  net_short_term: number; net_long_term: number; exemption_limit: number; exemption_used: number;
+  taxable_short_term: number; taxable_long_term: number; loss_carried_forward_short: number; loss_carried_forward_long: number;
+  tax_lines: { kind: string; rate: number; taxable: number; tax: number }[];
+  tax_before_cess: number; cess: number; tax_estimate: number; intraday_result: number; other_fund_gains: number;
+  unpriced_sales: number; grandfathering_benefit: number;
+  matches: TaxMatch[];
+}
+
+export interface TaxRules {
+  periods: { from: string | null; to: string | null; stcg_rate: number; ltcg_rate: number; ltcg_exemption: number; label: string }[];
+  cess_pct: number;
+  lt_months_equity: number;
+  grandfather_date: string;
+  confirmed: boolean;
+}
+
+export interface OpenLot {
+  isin: string; symbol: string; name: string; acquired: string; qty: number; origin: string; cost: number | null;
+  cost_for_tax: number | null; value: number | null; gain: number | null; term: "short" | "long"; long_term_from: string;
+  asset: Asset; grandfathered: boolean;
+}
+
+export interface TaxPayload {
+  years: TaxYear[];
+  this_fy: string;
+  rules: TaxRules;
+  exemption: { fy: string; limit: number; used: number; left: number };
+  unrealised: { short: number; long: number };
+  open_lots: OpenLot[];
+  turning_long_term: OpenLot[];
+  notes: string[];
+  confirm_rates: boolean;
+}
+
+export interface DiagnosticsPayload {
+  empty: boolean;
+  reason?: string;
+  as_of?: string;
+  holdings: { isin: string; symbol: string; name: string; weight: number; sector: string; size: string | null; style: string | null;
+    pe: number | null; red_flags: number | null; forensics_score: number | null; composite_score: number | null; flags?: string[] | null }[];
+  sectors: { name: string; weight: number }[];
+  sizes: { name: string; weight: number }[];
+  style_box: Record<string, number>;
+  unboxed: number;
+  pe: { pe: number | null; coverage: number | null; reason?: string; earnings_yield?: number; benchmarks: Record<string, { pe: number; date: string }> };
+  concentration: { top1: number; top5: number; hhi: number | null; effective_holdings: number | null; holdings: number;
+    sector_hhi: number | null; effective_sectors: number | null };
+  correlation: { average: number | null; pairs: number };
+  diversification: { score: number | null; parts: Record<string, number | null>; weights?: Record<string, number>; left_out?: string[];
+    reason?: string; effective_holdings?: number };
+  overlap: { portfolios: { id: number; name: string; overlap: number; common: string[] }[]; index_share: Record<string, number> };
+  red_flags: { weight: number; holdings: DiagnosticsPayload["holdings"]; not_scored: string[] };
+  surveillance: { isin: string; symbol: string; list: string; stage: string | null; weight: number }[];
+  notes: string[];
+}
+
+export interface TradeImportRow {
+  row: number | null; isin: string; symbol: string; name: string; kind: string; trade_date: string; trade_time: string | null;
+  quantity: string; price: string | null; charges: string; stt: string; exchange: string | null; matched_by: string; confidence: string;
+}
+
+export interface TradeImportPreview {
+  token: string;
+  kind: string;
+  kind_label: string;
+  filename: string;
+  sheet?: string;
+  header_row?: number;
+  columns?: string[];
+  mapping: Record<string, string> | null;
+  fields?: { key: string; label: string }[];
+  rows: TradeImportRow[];
+  rows_total: number;
+  rejects: { row: number | null; raw: Record<string, unknown>; reason: string }[];
+  rejects_total: number;
+  by_kind: Record<string, number>;
+  first_date: string | null;
+  last_date: string | null;
+  securities: number;
+  name_matches: number;
+  levies?: Record<string, string>;
+  cas?: { file_type: string; period: { from?: string; to?: string }; note?: string };
+}
+
+export interface PortfolioImport {
+  id: number; kind: string; filename: string | null; rows_total: number; rows_added: number; rows_duplicate: number;
+  rows_rejected: number; rows_present: number; created_at: string;
+}
+
+export interface JournalEntry {
+  id: number;
+  isin: string | null;
+  symbol: string | null;
+  portfolio_id: number | null;
+  direction: "long" | "short";
+  status: "planned" | "open" | "closed";
+  setup: string | null;
+  thesis: string | null;
+  entry_date: string | null;
+  entry_price: string | null;
+  quantity: string | null;
+  stop: string | null;
+  target: string | null;
+  exit_date: string | null;
+  exit_price: string | null;
+  exit_reason: string | null;
+  fees: string | null;
+  review: string | null;
+  grade: string | null;
+  tags: string[];
+  screenshot: string | null;
+  risk_per_share: number | null;
+  risk_amount: number | null;
+  reward_risk: number | null;
+  r_multiple: number | null;
+  pnl: number | null;
+  return_pct: number | null;
+  days_held: number | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface JournalStats {
+  closed: number; wins: number; losses: number; win_rate: number | null; avg_r: number | null; avg_win: number | null;
+  avg_loss: number | null; profit_factor: number | null; total_pnl: number | null;
+  setups: { setup: string; trades: number; wins: number; win_rate: number; avg_r: number | null; pnl: number }[];
+  best_setup: string | null; worst_setup: string | null; open: number; planned: number; without_stop: number; setups_known: string[];
+}
+
+export interface TrackerRow {
+  isin: string;
+  symbol: string;
+  name: string | null;
+  price?: number | null;
+  change_pct?: number | null;
+  market_cap?: number | null;
+  pe?: number | null;
+  rs_rank?: number | null;
+  return_3m?: number | null;
+  return_1y?: number | null;
+  from_52w_high?: number | null;
+  composite_score?: number | null;
+  score_growth?: number | null;
+  score_profitability?: number | null;
+  score_valuation?: number | null;
+  score_health?: number | null;
+  red_flags?: number | null;
+  fii_change?: number | null;
+  dii_change?: number | null;
+  promoter_change?: number | null;
+  delivery_1m?: number | null;
+  sales_growth_qtr_yoy?: number | null;
+  profit_growth_qtr_yoy?: number | null;
+  not_in_snapshot?: boolean;
+  conviction: number | null;
+  note: string | null;
+  added_at: string;
+  position: number;
+  institutional_change: number | null;
+  acceleration: { basis: string; quarters: string[]; sales_yoy: (number | null)[]; profit_yoy: (number | null)[];
+    sales_accel: number | null; profit_accel: number | null; accelerating: boolean | null } | null | undefined;
+  pead: { stage: string | null; pead_score: number | null; sue: number | null; sessions_since: number | null; event_id: string; day0: string } | null | undefined;
+  held_in: string[];
+}
+
+export interface BackupManifest {
+  app: string; format: number; app_version: string; created_at: string; counts: Record<string, number>; note: string;
+}

@@ -197,3 +197,115 @@ CREATE TABLE IF NOT EXISTS alert_events (
     dedup_key   TEXT UNIQUE
 );
 CREATE INDEX IF NOT EXISTS alert_events_fired ON alert_events (fired_at);
+
+-- ============================================================================ Phase 5: portfolios and journal
+-- My portfolios. Amounts are kept as exact decimal text (quantities, prices, charges), never floats.
+CREATE TABLE IF NOT EXISTS portfolios (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    name        TEXT NOT NULL UNIQUE,
+    description TEXT,
+    benchmark   TEXT NOT NULL DEFAULT 'Nifty 50',
+    auto_actions INTEGER NOT NULL DEFAULT 1,  -- apply splits, bonuses and dividends from the exchange's records
+    position    INTEGER NOT NULL DEFAULT 0,
+    created_at  TEXT NOT NULL,
+    updated_at  TEXT NOT NULL
+);
+
+-- One trade or event. kind: buy | sell | opening (a holding brought in without its trades) | bonus | split | dividend.
+CREATE TABLE IF NOT EXISTS portfolio_txns (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    portfolio_id INTEGER NOT NULL REFERENCES portfolios(id) ON DELETE CASCADE,
+    isin         TEXT NOT NULL,             -- current ISIN (a superseded one is mapped on entry)
+    asset        TEXT NOT NULL DEFAULT 'equity',   -- equity | equity_fund | other_fund
+    kind         TEXT NOT NULL,
+    trade_date   TEXT NOT NULL,             -- ISO date
+    trade_time   TEXT,
+    quantity     TEXT NOT NULL,             -- decimal text; for a split, new shares per old share
+    price        TEXT,                      -- per share (NULL: cost not known); for a dividend, the amount received
+    charges      TEXT NOT NULL DEFAULT '0', -- every charge on the trade, STT included
+    stt          TEXT NOT NULL DEFAULT '0', -- securities transaction tax inside `charges`
+    exchange     TEXT,
+    broker       TEXT,
+    symbol_raw   TEXT,                      -- as written in the imported file
+    source       TEXT NOT NULL,             -- manual | import:zerodha | import:groww | import:upstox | import:file | import:contract_note | import:cas
+    source_ref   TEXT,                      -- trade or order number from the file
+    import_id    INTEGER REFERENCES portfolio_imports(id) ON DELETE SET NULL,
+    dedup_key    TEXT NOT NULL,
+    note         TEXT,
+    created_at   TEXT NOT NULL,
+    updated_at   TEXT NOT NULL,
+    UNIQUE (portfolio_id, dedup_key)
+);
+CREATE INDEX IF NOT EXISTS portfolio_txns_pf ON portfolio_txns (portfolio_id, isin, trade_date);
+
+-- Every edit or deletion of a transaction keeps the earlier version here.
+CREATE TABLE IF NOT EXISTS portfolio_txn_revisions (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    txn_id     INTEGER NOT NULL,
+    action     TEXT NOT NULL,               -- edit | delete
+    old_value  TEXT NOT NULL,               -- JSON
+    new_value  TEXT,                        -- JSON
+    changed_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS portfolio_imports (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    portfolio_id   INTEGER NOT NULL REFERENCES portfolios(id) ON DELETE CASCADE,
+    kind           TEXT NOT NULL,           -- zerodha | groww | upstox | file | contract_note | cas
+    filename       TEXT,
+    file_sha256    TEXT,
+    rows_total     INTEGER NOT NULL DEFAULT 0,
+    rows_added     INTEGER NOT NULL DEFAULT 0,
+    rows_duplicate INTEGER NOT NULL DEFAULT 0,
+    rows_rejected  INTEGER NOT NULL DEFAULT 0,
+    mapping        TEXT,                    -- JSON: the column mapping used
+    note           TEXT,
+    created_at     TEXT NOT NULL
+);
+
+-- Rows of an imported file that were not taken in, with the reason (quarantine for my own files).
+CREATE TABLE IF NOT EXISTS portfolio_import_rejects (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    import_id INTEGER NOT NULL REFERENCES portfolio_imports(id) ON DELETE CASCADE,
+    row_no    INTEGER,
+    raw       TEXT NOT NULL,                -- JSON of the original row
+    reason    TEXT NOT NULL,
+    resolved  INTEGER NOT NULL DEFAULT 0
+);
+
+-- Trade journal: one planned, open or closed trade with its reasoning and review.
+CREATE TABLE IF NOT EXISTS journal_entries (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    isin         TEXT,
+    symbol       TEXT,
+    portfolio_id INTEGER REFERENCES portfolios(id) ON DELETE SET NULL,
+    direction    TEXT NOT NULL DEFAULT 'long',    -- long | short
+    status       TEXT NOT NULL DEFAULT 'open',    -- planned | open | closed
+    setup        TEXT,
+    thesis       TEXT,
+    entry_date   TEXT,
+    entry_price  TEXT,
+    quantity     TEXT,
+    stop         TEXT,
+    target       TEXT,
+    exit_date    TEXT,
+    exit_price   TEXT,
+    exit_reason  TEXT,
+    fees         TEXT,
+    review       TEXT,
+    grade        TEXT,                            -- my own A-F grade of how I followed the plan
+    tags         TEXT,                            -- JSON list
+    screenshot   TEXT,                            -- file name under documents/journal/
+    created_at   TEXT NOT NULL,
+    updated_at   TEXT NOT NULL
+);
+
+-- Master Tracker: my best ideas in one dense table.
+CREATE TABLE IF NOT EXISTS master_tracker (
+    isin       TEXT PRIMARY KEY,
+    position   INTEGER NOT NULL DEFAULT 0,
+    conviction INTEGER,                     -- 1 to 5, mine
+    note       TEXT,
+    added_at   TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);

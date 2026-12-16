@@ -522,6 +522,73 @@ reg("bt_win_rate", "Win rate", "The share of trades that made money after costs.
     "Trades with net return > 0 / all trades", "pct", "backtest", True)
 
 
+# --------------------------------------------------------------------------- portfolio, tax and journal (Phase 5)
+reg("pf_xirr", "XIRR", "The yearly return on your money, allowing for when each rupee went in and came out.",
+    "Rate r with sum(flow / (1 + r)^(days since first flow / 365)) = 0; purchases (with charges) negative, sales "
+    "(after charges), dividends and today's value positive", "pct", "portfolio", True,
+    notes="Excel's XIRR convention. A holding whose purchase price is unknown is left out and named.")
+reg("pf_twr", "Time-weighted CAGR", "How the portfolio's investments grew, ignoring when you added or took out money.",
+    "Chain of daily (value + dividends - money added) / previous value; annualised as (product)^(365 / days) - 1, "
+    "only for a year or more", "pct", "portfolio", True)
+reg("pf_avg_cost", "Average cost", "What the shares you still hold cost you per share.",
+    "Sum over open tax lots of (quantity x cost per share, charges included) / shares held; bonus shares cost nil",
+    "INR", "portfolio", None)
+reg("pf_unrealised", "Unrealised P&L", "Gain or loss on shares still held, at the latest close.",
+    "Shares held x latest close (NAV for funds) - cost of the open lots", "INR", "portfolio", True)
+reg("pf_realised", "Realised P&L", "Gain or loss on shares sold, after all charges.",
+    "Sum over sales of (sale value - sale charges - cost of the lots sold, first in first out)", "INR", "portfolio", True)
+reg("pf_dividend", "Dividends", "Dividends you recorded, or those implied by the exchange's records.",
+    "Recorded amount; else shares held at the end of the day before the ex-date x dividend per share (gross)", "INR",
+    "portfolio", True, notes="Estimates are marked: the amount credited is after TDS and may differ.")
+reg("pf_contribution", "Contribution", "This holding's share of the portfolio's total profit.",
+    "(Realised + unrealised + dividends of the holding) / the same for the whole portfolio x 100", "pct", "portfolio", None)
+reg("pf_weight", "Weight", "This holding's share of the portfolio's value.", "Value / total value x 100", "pct", "portfolio", None)
+reg("pf_benchmark", "Benchmark with the same money", "What the index would be worth if every purchase and sale had been made in it instead.",
+    "Units += purchase amount / index close on that day (sales subtract); value = units x latest close", "INR", "portfolio", None,
+    notes="Price index: its dividends are not included.")
+reg("pf_pe", "Portfolio P/E", "The price you pay for each rupee of the holdings' earnings.",
+    "Sum of holding values / sum of (holding value x TTM net profit / market cap)", "x", "portfolio", False,
+    notes="Loss-makers count with their losses; not meaningful when combined earnings are negative.")
+reg("pf_hhi", "Concentration (HHI)", "How concentrated the portfolio is: 1 means everything in one holding.",
+    "Sum of squared weights (weights as fractions)", "x", "portfolio", False)
+reg("pf_effective_n", "Effective number of holdings", "How many equal-sized holdings would be as diversified.",
+    "1 / HHI", "x", "portfolio", True)
+reg("pf_overlap", "Overlap", "How much of two portfolios is the same.", "Sum over common holdings of the smaller weight", "pct",
+    "portfolio", None)
+reg("pf_diversification", "Diversification score", "Our own 1-100 score of how spread out the portfolio is.",
+    "100 x weighted average of: stocks = effective holdings / 20 (35%); sectors = effective sectors / 8 (30%); "
+    "correlation = 1 - average pairwise correlation of daily returns / 0.6 (20%); size = effective size buckets / 2.5 (15%); "
+    "each part capped at 1", "score", "portfolio", True, notes="A part that cannot be computed is left out and the weights rescale.")
+reg("pf_size", "Size bucket", "Large, mid or small company by SEBI's rule.",
+    "Rank by full market cap: 1-100 large, 101-250 mid, the rest small", "text", "portfolio", None)
+reg("pf_style", "Style (value / blend / growth)", "Whether a company is priced and growing like a value or a growth stock.",
+    "Growth score (average percentile of 3-year sales and profit growth) - value score (average percentile of earnings yield, "
+    "book-to-price, sales-to-price); lowest third of its size group = value, highest = growth", "text", "portfolio", None)
+reg("tax_stcg", "Short-term capital gain", "Gain on listed shares or equity funds held twelve months or less.",
+    "Sale value - sale charges except STT - (purchase cost + purchase charges except STT), first in first out", "INR", "tax", None,
+    notes="Same-day buys and sells are intraday (speculative business income) and shown apart.")
+reg("tax_ltcg", "Long-term capital gain", "Gain on listed shares or equity funds held more than twelve months.",
+    "As short-term, with the grandfathered cost for shares bought on or before 31 Jan 2018", "INR", "tax", None)
+reg("tax_grandfather", "Grandfathered cost", "Cost used for shares bought on or before 31 Jan 2018 and sold long term.",
+    "max(actual cost, min(highest price on 31 Jan 2018 x shares, sale value))", "INR", "tax", None)
+reg("tax_setoff", "Set-off and exemption", "How a year's losses and the long-term exemption reduce the taxable gain.",
+    "Losses net within their kind; short-term loss then against long-term gains; long-term loss only against long-term gains; "
+    "then the yearly long-term exemption; all applied to the most highly taxed gains first", "INR", "tax", None,
+    notes="Rates and the exemption are in Settings; check them against the latest Budget.")
+reg("j_r_multiple", "R-multiple", "The result of a trade in units of the risk you planned to take.",
+    "Long: (exit - entry) / (entry - stop); short: (entry - exit) / (stop - entry)", "x", "journal", True)
+reg("j_win_rate", "Win rate", "The share of closed journal trades that made money.", "Trades with P&L > 0 / closed trades",
+    "pct", "journal", True)
+reg("j_avg_r", "Average R (expectancy)", "What an average trade earned, in units of risk.", "Mean R-multiple of closed trades with a stop",
+    "x", "journal", True)
+reg("j_profit_factor", "Profit factor", "Rupees won for each rupee lost.", "Sum of winning P&L / sum of losing P&L (absolute)",
+    "x", "journal", True)
+reg("mt_acceleration", "Earnings acceleration", "Whether year-on-year growth is speeding up quarter after quarter.",
+    "Latest quarter's YoY growth - the previous quarter's YoY growth (percentage points); accelerating when each of the last "
+    "three quarters grew faster than the one before and the latest is positive", "pct", "tracker", True)
+reg("mt_institutional", "Institutional accumulation", "Whether funds and foreign investors raised their stake.",
+    "Change in FII holding + change in DII holding over the latest quarter (percentage points)", "pct", "tracker", True)
+
 def formula(id: str) -> Formula:
     return FORMULAS[id]
 
@@ -537,7 +604,8 @@ CATEGORY_TITLES = {
     "bank": "Banks and NBFCs", "technical": "Technicals", "ownership": "Ownership",
     "models": "Standard models", "scores": "Scorecard and forensics (Market Lens's own model)",
     "valuation_models": "Valuation Lab", "pead": "PEAD research (post-earnings drift)",
-    "backtest": "Backtests", "pulse": "Market Pulse (Phase 4)",
+    "backtest": "Backtests", "pulse": "Market Pulse (Phase 4)", "portfolio": "Portfolio (Phase 5)",
+    "tax": "Capital gains (India, Phase 5)", "journal": "Trade journal (Phase 5)", "tracker": "Master Tracker (Phase 5)",
 }
 
 

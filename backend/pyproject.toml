@@ -19,6 +19,7 @@ dependencies = [
     "python-multipart>=0.0.12",
     "yfinance>=0.2.50",
     "psutil>=6.0",
+    "casparser>=1.5",
 ]
 
 [dependency-groups]

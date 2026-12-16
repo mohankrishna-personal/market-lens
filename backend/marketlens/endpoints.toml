@@ -107,3 +107,9 @@ sast = "{api}/corporate-sast-reg29?index=equities&from_date={from_date}&to_date=
 # Official statistics (MoSPI public API), verified 2026-12-16: monthly IIP.
 [mospi]
 iip_monthly = "https://api.mospi.gov.in/api/iip/getIIPMonthly?base_year={base_year}&type=General&format=json&limit=100&page={page}"
+
+# Mutual-fund NAVs (AMFI, the official industry body), verified 2026-12-16 (Phase 5). Fetched only for
+# funds held in a portfolio: the latest file at most once every six hours, the 31 Jan 2018 file once.
+[amfi]
+nav_latest = "https://portal.amfiindia.com/spages/NAVAll.txt"
+nav_on_date = "https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt={day}&todt={day}"

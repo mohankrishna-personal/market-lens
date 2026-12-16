@@ -52,7 +52,7 @@ Logs are in `~/Library/Application Support/Market Lens/logs/` (`backend.log`, `s
 | What you see | Why | What to do |
 |---|---|---|
 | Right after an update, "The backend did not become ready within 90 seconds" | The rebuilt app is new to macOS, which may be asking for permission to read the project in your Downloads folder, or the previous copy was still closing | If macOS asks, click Allow. Then press **Retry** (it starts in a few seconds) |
-| The mood gauge says readings are "building history" | The derivatives readings need 250 sessions; the two-year download runs by itself on first launch (about 20 minutes) | Wait, or run **Market Pulse history** in Data Management. Progress shows there |
+| The mood gauge says readings are "building history" | The derivatives readings need 250 sessions; the two-year download runs by itself on first launch: about half an hour while the Mac is awake, longer if it sleeps (on 16 Dec 2026 it ran overnight and took about seven hours) | Wait, or run **Market Pulse history** in Data Management (it continues where it stopped). Progress shows there |
 | A widget says "Switched off: the source did not answer" | NSE refused or did not answer that report on the last try | Nothing to fix; it tries again each evening, or press **Refresh data**. The other widgets are unaffected |
 | FII/DII flows or deals show only a few days | NSE publishes these for the latest day only; history builds up from 15 Dec 2026 | Expected |
 | No insider trades for a company | Insider trades are fetched per company | Press **Refresh** on its page; watchlist companies are fetched each evening |
@@ -85,3 +85,24 @@ Rebuild the PEAD events from the command line (quit the app first; it shares the
 ```bash
 cd backend && uv run python -m marketlens.cli pead
 ```
+
+## Portfolio imports (Phase 5)
+
+- **"The password did not open this CAS."** A CAS is usually locked with your PAN in capitals (CAMS/KFintech) or as the
+  email says (NSDL/CDSL). The password is used once and never stored.
+- **"This CAS could not be read"** for a file you saved from a browser or printed to PDF: the reader accepts only the
+  original PDF emailed by CAMS, KFintech, NSDL or CDSL. Request the statement again and import the original.
+- **"No trade lines in the common contract-note layout were found."** The note may be a scanned image or use a layout of
+  its own. Import the broker's tradebook (CSV/Excel) instead, and type the charges from the note on each trade if you want them.
+- **A row was refused as "Security not recognised".** Open the Imports tab to see the row. Check that the company is in the
+  security master (⌘K finds it), then add the trade by hand. Futures and options rows are refused on purpose.
+- **Fund values look old.** Press **NAVs** on the portfolio (AMFI publishes after about 21:00 IST); the evening update also refreshes them.
+- **A holding's quantity is wrong after a split or bonus.** Check the "Splits and bonuses applied" list on the Holdings tab. If the
+  exchange's records miss an action, add a *Split* or *Bonus shares* transaction; a split or bonus you record replaces the
+  record's within ten days of it.
+
+## Backup and restore
+
+- A restore first saves your current data as `backups/before-restore_….mlbackup.zip` in the app's data folder, so it can be undone
+  by restoring that file.
+- Exchange data (prices, filings) is not in the backup; on a new Mac the app downloads it again.

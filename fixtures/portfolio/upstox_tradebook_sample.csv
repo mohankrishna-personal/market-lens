@@ -1,0 +1,3 @@
+Date,Company,Amount,Exchange,Segment,Scrip Code,Instrument Type,Strike Price,Expiry,Trade Num,Trade Time,Side,Quantity,Price
+15-01-2024,RELIANCE INDUSTRIES LTD,25000.00,NSE,EQ,RELIANCE,EQ,,,77001,10:15:23,Buy,10,2500.00
+20-02-2024,HDFC BANK LTD,14500.00,BSE,EQ,500180,EQ,,,77002,11:01:00,Sell,10,1450.00

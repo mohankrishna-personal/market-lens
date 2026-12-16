@@ -47,8 +47,8 @@ function TipBox({ active, payload, label, series, fmt }: {
  * A date-indexed line chart with a crosshair tooltip. Gaps stay gaps (never drawn as zero). One y-axis only;
  * two series share it only when they share a unit. A legend appears for two or more series.
  */
-export function TimeChart({ rows, series, height = 180, fmt = (v) => v.toFixed(1), yDomain, refLines = [], bands = [], ariaLabel }: {
-  rows: Row[]; series: TimeSeriesDef[]; height?: number; fmt?: (v: number) => string; yDomain?: [number | "auto", number | "auto"];
+export function TimeChart({ rows, series, height = 180, fmt = (v) => v.toFixed(1), axisFmt, yDomain, refLines = [], bands = [], ariaLabel }: {
+  rows: Row[]; series: TimeSeriesDef[]; height?: number; fmt?: (v: number) => string; axisFmt?: (v: number) => string; yDomain?: [number | "auto", number | "auto"];
   refLines?: { y: number; label?: string }[]; bands?: { from: number; to: number; tone: "up" | "down" }[]; ariaLabel: string;
 }) {
   useThemeVersion();
@@ -66,7 +66,7 @@ export function TimeChart({ rows, series, height = 180, fmt = (v) => v.toFixed(1
             <XAxis dataKey="date" tickFormatter={shortDate} tick={{ fontSize: 10.5, fill: "var(--text-muted)" }} tickLine={false}
               axisLine={{ stroke: "var(--border)" }} minTickGap={36} />
             <YAxis width={48} domain={yDomain ?? ["auto", "auto"]} tick={{ fontSize: 10.5, fill: "var(--text-muted)" }} tickLine={false} axisLine={false}
-              tickFormatter={(v: number) => fmt(v)} />
+              tickFormatter={(v: number) => (axisFmt ?? fmt)(v)} />
             {refLines.map((r) => (
               <ReferenceLine key={r.y} y={r.y} stroke="var(--border-strong)" strokeDasharray="3 3"
                 label={r.label ? { value: r.label, position: "insideTopLeft", fontSize: 10, fill: "var(--text-faint)" } : undefined} />

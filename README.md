@@ -5,7 +5,7 @@ Research and analytics only: it never places orders, and nothing personal leaves
 
 *For education and research only. Not investment advice.*
 
-## What works today (Phases 1 to 4)
+## What works today (Phases 1 to 5)
 
 | Area | State | Data behind it |
 |---|---|---|
@@ -43,6 +43,14 @@ Research and analytics only: it never places orders, and nothing personal leaves
 | IPO calendar; event calendar (results, ex-dates, IPO dates, holidays); key announcements | working | NSE public issues, board meetings, corporate actions, holiday calendar, announcements |
 | Trackers: Brent, USD/INR, gold, silver, IIP with linked stocks and correlations; import any macro, commodity or production series | working | Yahoo (Brent, USD/INR, delayed), NSE (GOLDBEES, SILVERBEES), MoSPI (IIP), your files |
 | **Alerts**: 24 rule types (price, technicals, fundamentals, ownership, events, saved screens, market), inbox, Mac notifications, menu-bar mood and alerts | working | End-of-day data, checked after the evening update |
+| **Portfolios**: several portfolios, trades by hand, holdings and tax lots (first in, first out), average cost, realised and unrealised P&L, dividends, XIRR, time-weighted CAGR, each holding's contribution, the same money in Nifty 50 / Nifty 500 | working | Your trades; NSE closes; splits, bonuses and dividends from NSE's corporate-action records; mutual funds at AMFI's NAV |
+| Imports: Zerodha, Groww and Upstox tradebooks, contract notes (PDF, CSV, Excel), CAS statements (CAMS, KFintech, NSDL, CDSL), any CSV/Excel with column mapping; re-importing adds nothing twice; refused rows kept with the reason; undo | working | Your files, read on this Mac (tested on sample files in each layout, not yet on your own: see below) |
+| Diagnostics: sector, size (large/mid/small), **style box**, portfolio P/E vs Nifty 50 and Nifty 500, concentration, correlation, overlap with your other portfolios and the indices, red-flag and ASM/GSM exposure, **diversification score (1-100)** | working | The screener snapshot; companies without statements show as unclassified |
+| **Capital gains** by financial year: short and long term, set-off, the ₹1.25 lakh exemption, grandfathering at the 31-Jan-2018 price, intraday kept apart, estimated tax; lots turning long-term in the next 60 days; rates in Settings for you to confirm | working | Your trades; NSE highs of 31 Jan 2018; AMFI NAVs of that day for funds |
+| Excel export of holdings, trades and gains (with a privacy warning first) | working | — |
+| **Journal**: setup, thesis, entry, stop, target, exit and reason, chart screenshot, review and grade; win rate, average R, profit factor, best and worst setups | working | Your entries |
+| **Master Tracker** (on the Watchlists page): your best ideas with earnings acceleration, RS rank, FII + DII change, scores, PEAD stage and score, conviction and notes | working | The snapshot, quarterly results, PEAD Research |
+| **Backup and restore** of all your data to one file (Settings); a restore first saves a safety copy | working | — |
 
 **Still needs a data source or a later phase** (the app says so on each page; nothing is faked):
 
@@ -64,8 +72,20 @@ Research and analytics only: it never places orders, and nothing personal leaves
   cement or power data: no official source the app can reach automatically. Import them on Sectors → Trackers.
 - Technicals page (support/resistance, gaps, custom indicators): Phase 6. Crossovers, breakouts and RSI levels
   are available now as alerts and screener presets.
-- Portfolio and journal: Phase 5 (the calendars filter by watchlist until then). Documents, the AI assistant and
-  the concall tone score: Phase 6.
+- Documents, the AI assistant and the concall tone score: Phase 6.
+- Portfolio imports were tested on sample files built in each broker's published layout, not on your own files: the
+  import preview shows every row (and any refused row with the reason) before anything is saved. Contract-note PDFs
+  must be in SEBI's common layout and have selectable text; CAS PDFs must be the originals emailed by CAMS, KFintech,
+  NSDL or CDSL (a re-printed PDF is refused by the reader).
+- A demat CAS (NSDL/CDSL) lists holdings but not what you paid: those come in with the cost unknown and gains show "—"
+  until you enter the purchase price and date on the Transactions tab.
+- Mutual funds are valued at AMFI's latest NAV; between NAV files the chart uses the last NAV known. Debt, gold and
+  international funds are listed in the capital-gains view but not taxed by the app (their rules differ).
+- Demergers and rights issues are flagged on the portfolio, not applied: record them yourself as the message says.
+- Capital-gains figures are estimates at the rates in Settings (confirm them there): surcharge, your slab rate and
+  losses brought forward from earlier years are not included. Not tax advice.
+- The benchmark comparison uses price indices (NSE's total-return series is not loaded), so it understates the index
+  by roughly its dividend yield, and says so.
 - PEAD research covers only companies whose NSE filings are loaded (about 100, all still listed, so the
   event sample has survivorship bias; the momentum backtest does not). Load more filings to widen it.
 - Demergers and rights issues do not adjust the price history (by design, decision 5), and about a
@@ -119,6 +139,12 @@ remains as the fallback, and **Import statements** takes a file of your own.
 - **Market Pulse** opens with the standard layout. Press **Edit layout** to drag, resize, add or remove widgets and
   save the result as a named workspace; choose a watchlist in **Focus** to filter deals, surveillance, insider
   trades, calendar and announcements to it. **Refresh data** fetches today's NSE reports now.
+- **Portfolio**: name a portfolio, then **Add trade** or **Import** (tradebook, contract note, CAS or any CSV/Excel;
+  check the preview, then Import). Holdings, Transactions, Performance, Diagnostics, Capital gains and Imports are tabs.
+  Confirm the capital-gains rates once in **Settings → Capital-gains rates**.
+- **Journal** → **New entry**: write the setup, thesis, entry, stop and target before the trade; close it with the exit,
+  a screenshot and a review. Statistics build up from closed trades.
+- **Settings → Backup and restore**: **Back up now** saves one file with everything that is yours. Keep it private.
 - **Alerts** → **New alert** (or the Alert button on any company page). Each fires once when its condition becomes
   true or once per new item; results-based rules start from the next result. **Test notification** checks that
   macOS lets them through.

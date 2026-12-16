@@ -16,6 +16,7 @@ import { isNative, native } from "@/lib/native";
 import { useSettings } from "@/lib/settings";
 import type { ScoreWeights, ScoreWeightsPayload, SearchResult, Settings } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { BackupCard, TaxRatesCard } from "./settings/BackupTax";
 
 const ACCENTS: { value: Settings["accent"]; label: string; light: string; dark: string }[] = [
   { value: "indigo", label: "Indigo", light: "#4252d6", dark: "#8793f6" },
@@ -26,9 +27,6 @@ const ACCENTS: { value: Settings["accent"]; label: string; light: string; dark: 
 ];
 
 const LATER: [string, number, string][] = [
-  ["PEAD score weights", 3, "Weights for the post-earnings (PEAD) score."],
-  ["Transaction costs and tax rates", 3, "Brokerage, STT, stamp duty, exchange and SEBI fees, GST, DP charges; capital-gains rates (Phase 5)."],
-  ["Backup and restore", 5, "One file holding watchlists, portfolios, notes, screens, journal and settings."],
   ["AI model", 6, "Choice of the local model (Ollama or MLX) and an optional cloud key stored in the Keychain."],
 ];
 
@@ -347,6 +345,17 @@ export function SettingsPage() {
       <Brands />
 
       <ScoreWeightsCard />
+
+      <TaxRatesCard />
+
+      <BackupCard />
+
+      <Card title="Elsewhere in the app">
+        <div className="divide-y divide-line">
+          <Row title="PEAD score weights" hint="On PEAD Research → Scanner (weights and the starting preset)."><Badge tone="neutral">PEAD Research</Badge></Row>
+          <Row title="Transaction costs for backtests" hint="Brokerage, STT, stamp duty, exchange and SEBI fees, GST and DP charges, editable on the Backtests page."><Badge tone="neutral">Backtests</Badge></Row>
+        </div>
+      </Card>
 
       <Card title="Arriving in later phases">
         <div className="divide-y divide-line">

@@ -1,0 +1,17 @@
+Scheme Code;Scheme Name;Plan;Option;ISIN Div Payout/ISIN Growth;ISIN Div Reinvestment;Net Asset Value;Date
+
+Open Ended Schemes ( Income )
+
+
+Aditya Birla Sun Life Mutual Fund
+120704;Aditya Birla Sun Life MIP;;;INF209K01XB7;;46.7762;31-Jan-2018
+119640;Aditya Birla Sun Life MIP;;;INF209K01R21;;13.4574;31-Jan-2018
+100970;Aditya Birla Sun Life MIP;;;INF209K01694;;45.2981;31-Jan-2018
+100971;Aditya Birla Sun Life MIP;;;INF209K01702;;11.9984;31-Jan-2018
+101713;Aditya Birla Sun Life MIP II - Savings 5 Plan;;;INF209K01728;;33.1911;31-Jan-2018
+120706;Aditya Birla Sun Life MIP II - Savings 5 Plan;;;INF209K01XE1;;34.0700;31-Jan-2018
+100033;Aditya Birla Sun Life Large & Mid Cap Fund;Regular Plan;GROWTH;INF209K01165;;437.32;31-Jan-2018
+118989;HDFC Mid Cap Fund;Direct Plan;Growth Option;INF179K01XQ0;;61.1110;31-Jan-2018
+125497;SBI SMALL CAP FUND;Direct Plan;Growth;INF200K01T51;;64.8720;31-Jan-2018
+119551;Aditya Birla Sun Life Banking & PSU Debt Fund;Direct Plan;IDCW-Re-investment;INF209KA12Z1;INF209KA13Z9;149.7354;31-Jan-2018
+120503;Axis ELSS- Tax Saver Fund;Direct Plan;Growth Option;INF846K01EW2;;44.8938;31-Jan-2018

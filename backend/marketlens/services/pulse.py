@@ -270,7 +270,7 @@ def mood(days: int = 250) -> dict:
         reasons = [{"key": r.key, "name": r.name, "reason": READING_MISSING[r.key][1]} for r in M.READINGS]
         return {"as_of": None, "score": None, "zone": None, "readings": [], "history": [], "built_at": built_at(),
                 "note": "The gauge needs at least four of its seven readings with 250 sessions of history each. "
-                        "Run 'Market Pulse history' in Data Management (about 20 minutes) and the evening update.",
+                        "Run 'Market Pulse history' in Data Management (about half an hour while the Mac is awake) and the evening update.",
                 "missing": reasons, "zones": [{"from": lo, "label": z} for lo, z in M.ZONES], "window": M.WINDOW}
     as_of = latest["date"]
     since = duck.scalar("SELECT min(date) FROM (SELECT date FROM mood_daily WHERE date <= ? ORDER BY date DESC LIMIT ?)", [as_of, days])

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Check, Download, ListOrdered, Pencil, Plus, Star, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Card, EmptyState, ErrorState, PlannedState } from "@/components/States";
+import { Card, EmptyState, ErrorState } from "@/components/States";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SkeletonRows } from "@/components/ui/skeleton";
@@ -16,6 +16,7 @@ import { ColumnChooser } from "./screener/ColumnChooser";
 import { ConfirmDialog } from "./screener/shared";
 import { AddStock } from "./watchlists/AddStock";
 import { ListTable, type SortState } from "./watchlists/ListTable";
+import { MasterTracker } from "./watchlists/MasterTracker";
 import { ColorDot, tagName } from "./watchlists/palette";
 
 const DEFAULT_COLUMNS = ["price", "change_pct", "market_cap", "pe", "roce", "return_1m", "return_1y", "from_52w_high", "rs_rank", "delivery_1w"];
@@ -290,11 +291,8 @@ export function Watchlists() {
           </>
         )}
 
-        <Card title="Master Tracker" className="shrink-0" bodyClassName="p-0">
-          <PlannedState title="The Master Tracker" phase={5}>
-            One high-density table of your best ideas, combining earnings acceleration, relative strength rank, institutional accumulation,
-            scores, PEAD stage and your notes.
-          </PlannedState>
+        <Card title="Master Tracker" className="shrink-0" right={<span>Your best ideas: earnings acceleration, relative strength, institutional buying, scores, PEAD stage and your notes</span>}>
+          <MasterTracker />
         </Card>
       </div>
 

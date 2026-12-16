@@ -28,14 +28,16 @@ app/  (also reachable as ~/Downloads/Mohan/Investment/Market Lens, a symlink)
 │   │   │                     log, quarantine), fundamentals_import.py, yahoo_fundamentals.py,
 │   │   │                     filings.py (results, shareholding, pledge, announcements),
 │   │   │                     jobs.py (runner, schedule, catch-up), quality.py,
-│   │   │                     market.py (Market Pulse feeds, derivatives history, revision log)
+│   │   │                     market.py (Market Pulse feeds, derivatives history, revision log),
+│   │   │                     portfolio_import.py (tradebooks, contract notes, CAS)
 │   │   ├── calc/             the ONE calculation library: core.py (safe maths, Metric),
 │   │   │                     periods.py (FY, TTM), ratios.py, technicals.py, adjust.py,
 │   │   │                     models.py (Piotroski, Altman, Beneish), scores.py (scorecard),
 │   │   │                     flags.py (red flags, forensics), valuation.py (DCF and others),
 │   │   │                     pead.py (Day 0, SUE, surprise, AR/CAR, stage, PEAD Score),
 │   │   │                     backtest.py (Indian costs, portfolio engine, statistics),
-│   │   │                     mood.py (Market Mood gauge maths),
+│   │   │                     mood.py (Market Mood gauge maths), portfolio.py (XIRR, TWR, FIFO tax lots,
+│   │   │                     Indian capital gains, diagnostics, journal statistics),
 │   │   │                     catalogue.py (formulas + line items + statement layouts)
 │   │   ├── screener/         lang.py (parser + SQL compiler), fields.py, engine.py, presets.py
 │   │   ├── services/         snapshot.py (screener table), fundamentals.py, company.py,
@@ -44,8 +46,10 @@ app/  (also reachable as ~/Downloads/Mohan/Investment/Market Lens, a symlink)
 │   │   │                     pead.py (event database, scanner, study, calendar, price breaks),
 │   │   │                     backtests.py (signals, runs, saved strategies),
 │   │   │                     pulse.py (breadth, delivery, mood, widget payloads), alerts.py (rule engine,
-│   │   │                     notification queue), trackers.py (macro/commodity/production series)
-│   │   └── api/routes.py, api/routes_pulse.py (Phase 4: pulse, workspaces, trackers, alerts)
+│   │   │                     notification queue), trackers.py (macro/commodity/production series),
+│   │   │                     portfolio.py, mf_nav.py (AMFI NAVs), journal.py, master_tracker.py, backup.py
+│   │   └── api/routes.py, api/routes_pulse.py (Phase 4: pulse, workspaces, trackers, alerts),
+│   │       api/routes_portfolio.py (Phase 5: portfolios, imports, tax, journal, Master Tracker, backup)
 │   └── tests/
 ├── frontend/                 React + TS + Vite + Tailwind + shadcn/ui + TanStack
 │   └── src/ (pages/, components/, components/ui/, lib/api.ts, lib/types.ts, lib/format.ts,
@@ -160,6 +164,7 @@ It shows each queued notification once (`UNUserNotificationCenter`, else `osascr
 | `market_revisions` | every changed stored market value (flows, OI, tracker points, holidays, surveillance stage) | append-only |
 | `market_daily`, `mood_readings`, `mood_daily`, `pulse_meta` | derived: breadth, delivery, highs/lows; the seven readings with sub-scores; the gauge; build time and each feed's last success or error | rebuilt by `services/pulse.build` |
 | `tracker_series`, `tracker_points` | tracker definitions and links; official and imported points | `id`; `series_id, date` |
+| `mf_nav` | AMFI NAVs of funds held in a portfolio (latest, and 31 Jan 2018 for grandfathering) | `isin, date` |
 | `demo.*` | demonstration dataset in its own schema, never joined with real data | |
 
 Every fact row carries `source`, `retrieved_at`, period, `unit`, `basis` (C/S) and
@@ -174,7 +179,10 @@ Prices are stored **unadjusted**; adjusted series are computed on read from `adj
 `settings`, `watchlists`, `watchlist_items`, `saved_screens`, `saved_screen_versions`,
 `custom_ratios`, `brands`, `import_mappings`, `notes`, `valuation_snapshots`, `custom_kpis`,
 `strategies`, `strategy_versions`, `backtest_runs`, `workspaces` (Market Pulse layouts), `alerts`, `alert_state`
-(what each rule saw last), `alert_events` (inbox and notification queue) (later phases add portfolios and the journal). Score weights live in
+(what each rule saw last), `alert_events` (inbox and notification queue); Phase 5: `portfolios`, `portfolio_txns`
+(exact decimal text; `dedup_key` makes imports idempotent), `portfolio_txn_revisions`, `portfolio_imports`,
+`portfolio_import_rejects` (refused rows with the reason), `journal_entries` (screenshots in `documents/journal/`),
+`master_tracker`. Capital-gains rates live in `settings` (`tax_rules`). Score weights live in
 `settings` (`score_weights`, `pead_weights`, `pead_preset`).
 
 ## 4. API route map (all JSON, all under the token guard except `/health`)
@@ -230,6 +238,13 @@ Prices are stored **unadjusted**; adjusted series are computed on read from `adj
 | `GET /api/trackers`, `GET`, `PUT`, `DELETE /api/trackers/{id}`, `POST /api/trackers/import/preview`, `/import/commit`, `GET /api/trackers/industries` | trackers, linked stocks, imports |
 | `GET /api/alerts/rules`; CRUD `/api/alerts`; `GET /api/alerts/events`; `POST /api/alerts/events/read`, `/api/alerts/check`, `/api/alerts/test-notification` | alert rules, inbox, check now |
 | `POST /api/native/notifications/ack` | the Mac shell has shown these notifications |
+| CRUD `/api/portfolios`; `GET /api/portfolios/{id}/summary`, `/performance`, `/tax`, `/diagnostics`, `/export.xlsx`; `POST .../refresh-navs` | portfolios: holdings, XIRR and TWR, benchmark with the same money, capital gains by FY, diagnostics |
+| `GET`, `POST /api/portfolios/{id}/transactions`; `PATCH .../transactions/{tid}`; `POST .../transactions/delete` | trades (every edit and deletion revision-logged) |
+| `POST /api/portfolio-import/preview` (file, optional `kind`, `password`), `/remap`, `/commit`; `GET /api/portfolios/{id}/imports` (+ `/{iid}/rejects`), `DELETE .../imports/{iid}` | imports with mapping, refused rows, undo |
+| `GET`, `PUT`, `DELETE /api/portfolio/tax-rules` | capital-gains rates (effective-dated), confirm flag |
+| CRUD `/api/journal` (+ `/{id}/screenshot`) | trade journal and statistics |
+| `GET`, `POST /api/master-tracker`; `PATCH`, `DELETE /api/master-tracker/{isin}`; `PUT /api/master-tracker/order` | Master Tracker |
+| `GET /api/backup`; `POST /api/backup/inspect`, `/api/backup/restore` (`confirm=replace`); `GET /api/backup/safety` | one-file backup and restore |
 
 `{id}` accepts an ISIN, an NSE symbol or a BSE scrip code.
 
@@ -264,4 +279,5 @@ documentation cannot drift from the code.
 | 2 | NSE results XBRL (S and C, segments, schedules, bank and NBFC formats), filing timestamps, shareholding and pledge, announcements, ratings, news headlines; scorecard, composite, Piotroski/Altman/Beneish, red flags and forensics; Valuation Lab; sector pages; filings timeline |
 | 3 | PEAD event database (filing and announcement times, Day 0, point-in-time SUE and operating surprise, price reaction, AR vs Nifty 500 / sector / market model), scanner with built-in screens, preset, stages and PEAD Score, event study (AAR/CAR with bands, windows, deciles), results calendar; backtest engine with Indian costs, delistings, price-break guard and in/out-of-sample split; PEAD and momentum strategies, saved versions and runs |
 | 4 | Market Pulse workspaces (17 widgets, saved layouts), Market Mood gauge (seven readings, history), FII/DII cash, participant-wise OI, breadth and delivery history, ASM/GSM with history and the red flag, bulk/block/short deals, insider and SAST disclosures, IPO and event calendar, trackers (market, MoSPI IIP, imports with stock links), alert engine (24 rules), Mac notifications and menu-bar mood and alerts |
-| 5–6 | as in the master prompt; sidebar entries for later phases say so plainly rather than showing mock screens (Technicals moved to 6, decision 72) |
+| 5 | portfolios (manual trades; Zerodha, Groww, Upstox, contract-note, CAS and any CSV/XLSX imports with mapping), FIFO tax lots with splits, bonuses and dividends from exchange records, XIRR, time-weighted CAGR, contribution, benchmark with the same money, AMFI NAVs for funds, diagnostics (sector, size, style box, P/E vs Nifty, concentration, overlap, correlation, red flags, surveillance, diversification score), Indian capital-gains view (STCG/LTCG, set-off, exemption, grandfathering, effective-dated rates to confirm), Excel export with a privacy warning, trade journal with R-multiples and setup statistics, Master Tracker, one-file backup and restore |
+| 6 | as in the master prompt; sidebar entries for later phases say so plainly rather than showing mock screens (Technicals moved to 6, decision 72) |
