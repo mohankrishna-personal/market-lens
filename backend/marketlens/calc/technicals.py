@@ -208,3 +208,164 @@ def beta_matrix(close: pd.DataFrame, market_close: pd.Series, n: int = TRADING_D
         out = cov / var
     out[(count < min_obs) | ~np.isfinite(out)] = np.nan
     return pd.Series(out, index=close.columns)
+
+
+# ----------------------------------------------------------------------------- Technicals page
+# Event detection for one stock. Inputs are sequences in session order (split/bonus-adjusted);
+# results name sessions by position ("i") so the caller can attach dates. Nothing here reads storage.
+
+CROSS_EPS = 1e-9         # two averages closer than this (relative) count as equal, not as a cross
+
+
+def _arr(values) -> np.ndarray:
+    return np.asarray(values, dtype="float64")
+
+
+def atr_pct(high, low, close, n: int = 14):
+    """ATR as a percentage of the close: the typical daily range in percent."""
+    return (atr(high, low, close, n) / close * 100).where(close > 0)
+
+
+def volume_multiple(volume, n: int = 20):
+    """Volume divided by the average volume of the previous n sessions (the session itself excluded).
+    Empty until n earlier sessions exist, and when that average is zero."""
+    base = volume.shift(1).rolling(n, min_periods=n).mean()
+    return (volume / base).where(base > 0)
+
+
+def swing_points(high, low, window: int = 5) -> list[dict]:
+    """Swing highs and lows. A swing high is a session whose high is above every high of the `window`
+    sessions before it and not below any high of the `window` sessions after it (the first of equal
+    highs wins); a swing low mirrors that with lows. The first and last `window` sessions cannot
+    qualify, so a swing point is only known `window` sessions later. Flat prices have none."""
+    h, lo = pd.Series(_arr(high)), pd.Series(_arr(low))
+    if window < 1 or len(h) < 2 * window + 1:
+        return []
+
+    def before(s: pd.Series, how: str) -> pd.Series:
+        return getattr(s.shift(1).rolling(window, min_periods=window), how)()
+
+    def after(s: pd.Series, how: str) -> pd.Series:
+        return getattr(s[::-1].shift(1).rolling(window, min_periods=window), how)()[::-1]
+
+    is_high = (h > before(h, "max")) & (h >= after(h, "max"))
+    is_low = (lo < before(lo, "min")) & (lo <= after(lo, "min"))
+    out = [{"i": int(i), "kind": "high", "price": float(h.iloc[i])} for i in np.flatnonzero(is_high.to_numpy())]
+    out += [{"i": int(i), "kind": "low", "price": float(lo.iloc[i])} for i in np.flatnonzero(is_low.to_numpy())]
+    return sorted(out, key=lambda p: (p["i"], p["kind"]))
+
+
+def cluster_levels(pivots: list[dict], tolerance_pct: float, min_touches: int = 2) -> list[dict]:
+    """Group swing points into price levels. Walking up the prices, a swing point joins the current
+    level while it is within `tolerance_pct` percent of that level's average so far; otherwise it starts
+    a new one. A level's price is the average of its swing points; levels with fewer than
+    `min_touches` are dropped. Returned from the lowest price to the highest."""
+    if not pivots or not (tolerance_pct >= 0):
+        return []
+    groups: list[list[dict]] = []
+    mean = 0.0
+    for p in sorted(pivots, key=lambda x: x["price"]):
+        if groups and p["price"] <= mean * (1 + tolerance_pct / 100):
+            groups[-1].append(p)
+            mean += (p["price"] - mean) / len(groups[-1])
+        else:
+            groups.append([p])
+            mean = p["price"]
+    levels = []
+    for g in groups:
+        if len(g) < min_touches:
+            continue
+        prices = [p["price"] for p in g]
+        touches = sorted(p["i"] for p in g)
+        levels.append({"price": sum(prices) / len(prices), "low": min(prices), "high": max(prices), "touches": len(g),
+                       "highs": sum(1 for p in g if p["kind"] == "high"), "lows": sum(1 for p in g if p["kind"] == "low"),
+                       "first_i": touches[0], "last_i": touches[-1], "touch_i": touches})
+    return levels
+
+
+def find_gaps(open_, high, low, close, min_pct: float = 0.0) -> list[dict]:
+    """Opening gaps. A gap-up is an open above the previous session's high, a gap-down an open below
+    its low. `gap_pct` is the open against the previous close, `beyond_pct` the open against that high
+    or low (the edge). A gap is filled at the first session, the gap day included, that trades back to
+    the edge; until then `remaining` is the part of the gap no trade has touched (edge, nearest price since).
+    Gaps smaller than `min_pct` percent of the previous close are left out."""
+    o, h, lo, c = _arr(open_), _arr(high), _arr(low), _arr(close)
+    out: list[dict] = []
+    for t in range(1, len(o)):
+        if not (np.isfinite(o[t]) and np.isfinite(c[t - 1]) and c[t - 1] > 0):
+            continue
+        if np.isfinite(h[t - 1]) and o[t] > h[t - 1]:
+            direction, edge = "up", h[t - 1]
+            hit = np.flatnonzero(lo[t:] <= edge)
+        elif np.isfinite(lo[t - 1]) and o[t] < lo[t - 1]:
+            direction, edge = "down", lo[t - 1]
+            hit = np.flatnonzero(h[t:] >= edge)
+        else:
+            continue
+        gap_pct = (o[t] / c[t - 1] - 1) * 100
+        if abs(gap_pct) < min_pct or edge <= 0:
+            continue
+        filled_i = int(t + hit[0]) if len(hit) else None
+        remaining = None
+        if filled_i is None:
+            since = lo[t:] if direction == "up" else h[t:]
+            since = since[np.isfinite(since)]
+            if len(since):
+                nearest = float(since.min() if direction == "up" else since.max())
+                remaining = (float(edge), nearest) if direction == "up" else (nearest, float(edge))
+        out.append({"i": t, "direction": direction, "edge": float(edge), "prev_close": float(c[t - 1]), "open": float(o[t]),
+                    "gap_pct": float(gap_pct), "beyond_pct": float((o[t] / edge - 1) * 100),
+                    "filled_i": filled_i, "sessions_to_fill": None if filled_i is None else filled_i - t,
+                    "remaining": remaining})
+    return out
+
+
+def crossovers(fast, slow) -> list[dict]:
+    """Sessions where `fast` moves from at-or-below `slow` to above it ("up"), or from at-or-above to
+    below it ("down"). Both series must have a value on the session and on the one before. Values
+    within one part in a billion of each other count as equal, so rounding noise is never a cross."""
+    f, s = _arr(fast), _arr(slow)
+    if len(f) < 2:
+        return []
+    with np.errstate(invalid="ignore"):
+        gap = f - s
+        eps = CROSS_EPS * np.abs(s)
+        above, below = gap > eps, gap < -eps
+        known = np.isfinite(gap)
+    out = []
+    for t in np.flatnonzero(known[1:] & known[:-1]) + 1:
+        if above[t] and not above[t - 1]:
+            out.append({"i": int(t), "direction": "up"})
+        elif below[t] and not below[t - 1]:
+            out.append({"i": int(t), "direction": "down"})
+    return out
+
+
+def breakouts(high, low, close, n: int) -> list[dict]:
+    """Closes above the highest high of the previous `n` sessions ("up") or below their lowest low
+    ("down"). Only the first session of a run is reported: the session before it did not close beyond
+    its own previous-`n` extreme. Needs `n` earlier sessions. `level` is the extreme that was crossed."""
+    h, lo, c = pd.Series(_arr(high)), pd.Series(_arr(low)), pd.Series(_arr(close))
+    if len(c) <= n:
+        return []
+    prior_high = h.shift(1).rolling(n, min_periods=n).max()
+    prior_low = lo.shift(1).rolling(n, min_periods=n).min()
+    up = (c > prior_high).to_numpy()
+    down = (c < prior_low).to_numpy()
+    out = []
+    for t in np.flatnonzero(up | down):
+        if up[t] and not up[t - 1]:
+            out.append({"i": int(t), "direction": "up", "level": float(prior_high.iloc[t])})
+        elif down[t] and not down[t - 1]:
+            out.append({"i": int(t), "direction": "down", "level": float(prior_low.iloc[t])})
+    return out
+
+
+def held_after(close, i: int, level: float, direction: str, sessions: int) -> bool | None:
+    """Did a breakout hold: is the close `sessions` sessions after session `i` still beyond `level`?
+    None when that session has not happened yet or has no close."""
+    c = _arr(close)
+    j = i + sessions
+    if j >= len(c) or not np.isfinite(c[j]):
+        return None
+    return bool(c[j] > level) if direction == "up" else bool(c[j] < level)

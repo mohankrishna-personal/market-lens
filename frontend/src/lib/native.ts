@@ -77,4 +77,25 @@ export const native = {
     if (isNative()) return (await call("share", { filename, base64: await blobToBase64(blob), mime: blob.type })).ok;
     return native.saveBlob(blob, filename);
   },
+  /** The macOS print sheet (it also offers "Save as PDF") in the app; the browser's own print dialog otherwise. */
+  async print(): Promise<boolean> {
+    if (isNative()) return (await call("print")).ok;
+    window.print();
+    return true;
+  },
+  /**
+   * The page on screen as a vector PDF (text stays text): to the share sheet or a Save panel in the app.
+   * `rect` is the part of the page to capture, in page coordinates. A plain browser has no such call, so it
+   * opens its print dialog, where "Save as PDF" does the same job. Returns "printed" in that case.
+   */
+  async pagePdf(filename: string, mode: "share" | "save", rect?: { x: number; y: number; width: number; height: number }): Promise<"shared" | "saved" | "cancelled" | "printed"> {
+    if (!isNative()) {
+      window.print();
+      return "printed";
+    }
+    const reply = await call("pdf", { filename, mode, ...(rect ? { rect } : {}) });
+    if (!reply.ok) throw new Error(reply.error ?? "The PDF could not be made.");
+    if (mode === "save") return reply.result?.saved ? "saved" : "cancelled";
+    return "shared";
+  },
 };

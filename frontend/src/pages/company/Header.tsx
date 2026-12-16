@@ -1,5 +1,5 @@
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { Bell, Briefcase, Check, CircleCheck, Download, GitCompareArrows, NotebookPen, Share2, TriangleAlert } from "lucide-react";
+import { Bell, Briefcase, CircleCheck, Download, GitCompareArrows, NotebookPen, TriangleAlert } from "lucide-react";
 import { type RefObject, useState } from "react";
 import { BasisBadge, Change, Num } from "@/components/Num";
 import { FreshnessChip } from "@/components/States";
@@ -8,14 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Tip } from "@/components/ui/tooltip";
 import { WatchlistButton } from "@/components/WatchlistButton";
 import { download } from "@/lib/api";
-import { arrow, DASH, fmtCrore, fmtDate, fmtNumber, fmtPrice, fmtUnit, isNum } from "@/lib/format";
+import { DASH, fmtDate, fmtNumber, fmtPrice, fmtUnit, isNum } from "@/lib/format";
 import { useFormulas } from "@/lib/hooks";
-import { isNative, native } from "@/lib/native";
 import type { CompanyHeader, HeaderFlag, Metric } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { AlertDialog } from "@/pages/alerts/AlertDialog";
 import { RefreshButton } from "./RefreshButton";
 import { LightDot, lightWord, prettyPeriod } from "./ScorecardTab";
+import { ShareButton } from "./ShareButton";
 import { explain, LaterButton } from "./shared";
 
 const SEVERITY: Record<HeaderFlag["severity"], { word: string; pill: string }> = {
@@ -92,22 +92,6 @@ function ScoreStrip({ head, open }: { head: CompanyHeader; open: () => void }) {
   );
 }
 
-function shareText(h: CompanyHeader, names: Record<string, string>): string {
-  const symbol = h.nse_symbol ?? h.bse_code ?? h.isin;
-  const lines = [`${h.name} (${symbol})`];
-  if (isNum(h.price.v)) {
-    const chg = h.change_pct?.v;
-    lines.push(`Price: ${fmtPrice(h.price.v)}${isNum(chg) ? ` (${arrow(chg)} ${chg > 0 ? "+" : ""}${fmtNumber(chg, 2)}%)` : ""} · ${h.as_of_label ?? ""}`);
-  }
-  if (isNum(h.market_cap?.v)) lines.push(`Market cap: ${fmtCrore(h.market_cap?.v)}`);
-  const ratios = Object.entries(h.key_ratios ?? {}).filter(([, m]) => isNum(m.v)).slice(0, 6)
-    .map(([k, m]) => `${names[k] ?? k} ${fmtUnit(m.v, m.unit)}`);
-  if (ratios.length) lines.push(ratios.join(" · "));
-  if (h.fundamentals_source) lines.push(`Fundamentals: ${h.basis === "S" ? "standalone" : "consolidated"}, source ${h.fundamentals_source}`);
-  lines.push("From Market Lens (NSE/BSE end-of-day data). For education and research only. Not investment advice.");
-  return lines.join("\n");
-}
-
 function RangeBar({ h }: { h: CompanyHeader }) {
   const low = h.low_52w;
   const high = h.high_52w;
@@ -160,24 +144,11 @@ export function Header({ head, watchRef }: { head: CompanyHeader; watchRef: RefO
   const navigate = useNavigate();
   const params = useParams({ strict: false }) as { id?: string };
   const openScorecard = () => navigate({ to: "/company/$id", params: { id: params.id ?? head.isin }, search: { tab: "scorecard" }, replace: true });
-  const [shared, setShared] = useState<"idle" | "done" | "failed">("idle");
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const [alertOpen, setAlertOpen] = useState(false);
   const symbol = head.nse_symbol ?? head.bse_symbol ?? head.bse_code ?? head.isin;
-  const names = Object.fromEntries(Object.values(formulas).map((f) => [f.id, f.name]));
 
-  const onShare = async () => {
-    const text = shareText(head, names);
-    try {
-      if (isNative()) await native.shareBlob(new Blob([text], { type: "text/plain" }), `${symbol}_summary.txt`);
-      else await navigator.clipboard.writeText(text);
-      setShared("done");
-    } catch {
-      setShared("failed");
-    }
-    setTimeout(() => setShared("idle"), 2500);
-  };
   const onExport = async () => {
     setExporting(true);
     setExportError(null);
@@ -235,10 +206,7 @@ export function Header({ head, watchRef }: { head: CompanyHeader; watchRef: RefO
           <Button onClick={onExport} disabled={exporting} title="Download annual, quarterly and ratio history as an Excel workbook">
             <Download />{exporting ? "Exporting…" : "Export"}
           </Button>
-          <Button onClick={onShare} title={isNative() ? "Share a short text summary" : "Copy a short text summary to the clipboard"}>
-            {shared === "done" ? <Check /> : <Share2 />}
-            {shared === "done" ? (isNative() ? "Shared" : "Copied") : shared === "failed" ? "Could not share" : "Share"}
-          </Button>
+          <ShareButton head={head} />
           <Button asChild title="Compare this company with up to three others, side by side">
             <Link to="/compare" search={{ ids: head.isin }}><GitCompareArrows />Compare</Link>
           </Button>

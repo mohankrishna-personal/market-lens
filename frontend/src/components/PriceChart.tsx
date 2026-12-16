@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AreaSeries, CandlestickSeries, ColorType, createChart, createSeriesMarkers, CrosshairMode, HistogramSeries, type IChartApi,
   type IPriceLine, type ISeriesApi, LineSeries, LineStyle, LineType, type MouseEventParams, PriceScaleMode, type SeriesMarker,
@@ -15,12 +15,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Segmented } from "@/components/ui/segmented";
+import { ShareMenu } from "@/components/ShareMenu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tip } from "@/components/ui/tooltip";
 import { api, qs } from "@/lib/api";
 import { cagr, DASH, fmtCount, fmtDate, fmtNumber, fmtPct, fmtPrice, isNum } from "@/lib/format";
 import { useLocalState, useThemeVersion } from "@/lib/hooks";
-import type { PriceMarker, PriceSeries, ValuationBand, ValuationSummary } from "@/lib/types";
+import { chartSpec } from "@/lib/share/specs";
+import type { CompanyHeader, PriceMarker, PriceSeries, ValuationBand, ValuationSummary } from "@/lib/types";
 import { cn, cssVar } from "@/lib/utils";
 
 type ChartType = "candles" | "line" | "area";
@@ -380,6 +382,7 @@ const num2 = (v: number | null | undefined) => (isNum(v) ? fmtNumber(v, 2) : DAS
  */
 export function PriceChart({ id, isin, minimal = false, height }: { id: string; isin: string; minimal?: boolean; height?: number }) {
   const themeVersion = useThemeVersion();
+  const qc = useQueryClient();
   const [stored, setStored] = useLocalState<Prefs>("ml.chart.prefs", DEFAULT_PREFS);
   const prefs = useMemo<Prefs>(
     () => (minimal
@@ -888,6 +891,45 @@ export function PriceChart({ id, isin, minimal = false, height }: { id: string; 
     );
   }
 
+  /** The chart exactly as it is on screen (zoom, indicators, drawings), framed with what it shows and where the prices come from. */
+  const shareSpec = async () => {
+    const chart = chartRef.current;
+    const el = containerRef.current;
+    if (!chart || !el) throw new Error("The chart is not on screen yet.");
+    const shot = chart.takeScreenshot();
+    let company: CompanyHeader | null = null;
+    try {
+      company = await qc.fetchQuery({ queryKey: ["company", isin], staleTime: 60_000, queryFn: () => api<CompanyHeader>(`/api/company/${encodeURIComponent(isin)}`) });
+    } catch {
+      company = null;      // the picture is still honest without the name: it carries the ISIN
+    }
+    const range = chart.timeScale().getVisibleLogicalRange();
+    const from = range ? Math.min(n - 1, Math.max(0, Math.ceil(range.from))) : 0;
+    const to = range ? Math.min(n - 1, Math.max(0, Math.floor(range.to))) : n - 1;
+    const tfWord = prefs.tf === "D" ? "Daily" : prefs.tf === "W" ? "Weekly" : "Monthly";
+    const typeWord = prefs.type === "candles" ? "candles" : prefs.type === "line" ? "line" : "area";
+    const shownIndicators = [
+      ...[...MA_OVERLAYS, ...OTHER_OVERLAYS, ...PANE_INDICATORS].filter((o) => prefs.indicators.includes(o.key)).map((o) => o.label),
+      ...drawnBands.map((b) => b.label),
+      prefs.volume ? "Volume" : null, prefs.delivery ? "Delivery %" : null, comparing ? "compared with the Nifty 50 (percent change)" : null,
+    ].filter(Boolean);
+    const symbol = company ? company.nse_symbol ?? company.bse_symbol ?? company.bse_code ?? isin : isin;
+    return chartSpec({ source: shot, width: el.clientWidth, height: el.clientHeight }, {
+      title: `${company?.name ?? isin}: ${tfWord.toLowerCase()} price chart`,
+      subtitle: [
+        `${symbol}  ·  ${tfWord} ${typeWord}  ·  ${fmtDate(data.t[from])} to ${fmtDate(data.t[to])}`,
+        `${shownIndicators.length ? `Showing ${shownIndicators.join(", ")}` : "No indicators"}  ·  ${prefs.adjusted ? "adjusted for splits and bonuses" : "prices as published, not adjusted for splits and bonuses"}${prefs.log && !comparing ? "  ·  log scale" : ""}`,
+      ].join("\n"),
+      legend: [
+        ...(comparing && data.benchmark ? [{ label: symbol, color: cssVar("--s1") }, { label: data.benchmark.name, color: cssVar("--s2") }] : []),
+        ...MA_OVERLAYS.filter((o) => data.ind[o.key]).map((o) => ({ label: o.label, color: cssVar(o.slot), dashed: o.dashed || o.dotted })),
+      ],
+      caption: `${data.meta.note ?? ""} Indicators are calculated by Market Lens on these bars. Charting library: TradingView Lightweight Charts.`.trim(),
+      source: `${data.meta.source ?? "exchange end-of-day files"} (end of day)`,
+      asOf: fmtDate(data.t[n - 1]),
+    });
+  };
+
   const toggleIndicator = (key: string, on: boolean) =>
     setPrefs({ indicators: on ? [...new Set([...prefs.indicators, key])] : prefs.indicators.filter((k) => k !== key) });
   const toggleBand = (key: BandKey, on: boolean) =>
@@ -969,6 +1011,7 @@ export function PriceChart({ id, isin, minimal = false, height }: { id: string; 
               ) : null}
             </DropdownMenuContent>
           </DropdownMenu>
+          <ShareMenu size="sm" className="h-6 px-2 text-[11.5px]" what="this chart, as it is on screen," spec={shareSpec} filename={`${isin}_chart_${prefs.tf}`} />
         </div>
       </div>
 

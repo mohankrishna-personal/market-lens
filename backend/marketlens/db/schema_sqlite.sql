@@ -309,3 +309,29 @@ CREATE TABLE IF NOT EXISTS master_tracker (
     added_at   TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
+
+-- Excel templates: my own formatted workbooks. An export fills the data sheet of one of them and leaves
+-- everything else in the workbook as it is. The files live in documents/templates/.
+CREATE TABLE IF NOT EXISTS excel_templates (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    name       TEXT NOT NULL,
+    filename   TEXT NOT NULL,                -- the name of the file I uploaded
+    stored     TEXT NOT NULL UNIQUE,         -- file name under documents/templates/ (never the uploaded name)
+    sheet      TEXT NOT NULL,                -- the data sheet that gets filled
+    overrides  TEXT NOT NULL DEFAULT '{}',   -- JSON: my corrections {"rows": {row: line item | null}, "kinds": {header row: A | Q}}
+    is_default INTEGER NOT NULL DEFAULT 0,
+    size       INTEGER NOT NULL,
+    sha256     TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+-- AI assistant (Phase 6): my questions and the checked answers, kept on this Mac so I can read them again.
+CREATE TABLE IF NOT EXISTS ai_history (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at TEXT NOT NULL,
+    kind       TEXT NOT NULL,               -- ask | swot
+    question   TEXT,
+    isin       TEXT,
+    payload    TEXT NOT NULL                -- JSON: statements, sources, what was withheld
+);

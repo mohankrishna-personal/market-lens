@@ -327,6 +327,42 @@ def parse_old_result(detail: dict) -> dict[str, float]:
     return {k: v for k, v in items.items() if v is not None}
 
 
+SAFE_DOC = re.compile(r"^[A-Za-z0-9_.\-() ]{5,200}\.(pdf|zip)$", re.I)
+
+
+def parse_annual_reports(payload) -> list[dict]:
+    """Annual reports a company filed: financial year, when the exchange published it, and the file link.
+
+    Only links on the exchange's own hosts are kept. Older years are ZIP files that hold the PDF.
+    """
+    rows = payload.get("data") if isinstance(payload, dict) else payload
+    out: list[dict] = []
+    for r in rows or []:
+        link = safe_link(r.get("fileName"))
+        name = link.rsplit("/", 1)[-1] if link else None
+        try:
+            to_year = int(str(r.get("toYr")).strip())
+            from_year = int(str(r.get("fromYr")).strip())
+        except (TypeError, ValueError):
+            continue
+        if not link or not name or not SAFE_DOC.match(name) or not 1990 < to_year < 2100:
+            continue
+        out.append({
+            "from_year": from_year, "to_year": to_year, "period_end": date(to_year, 3, 31), "url": link, "file": name,
+            "is_zip": name.lower().endswith(".zip"), "broadcast_at": parse_ts(r.get("broadcast_dttm")),
+            "size_label": r.get("attFileSize") if isinstance(r.get("attFileSize"), str) else None,
+            "company": r.get("companyName"),
+        })
+    out.sort(key=lambda x: (x["to_year"], x["broadcast_at"] or datetime.min), reverse=True)
+    seen: set[int] = set()
+    latest = []
+    for row in out:                      # a revised report replaces the first one for the same year
+        if row["to_year"] not in seen:
+            seen.add(row["to_year"])
+            latest.append(row)
+    return latest
+
+
 class NseFilings:
     """Fetches listings and XBRL files into the raw cache (`cache/raw/nse/filings`, `.../xbrl`)."""
 
@@ -409,6 +445,18 @@ class NseFilings:
     def credit_ratings(self, max_age: float = 12 * 3600) -> list[dict]:
         payload = self._json(url("credit_ratings"), self._dir("filings") / "credit_ratings.json", max_age)
         return parse_credit_ratings(payload)
+
+    def annual_reports(self, symbol: str, max_age: float = 24 * 3600) -> list[dict]:
+        payload = self._json(url("annual_reports", symbol=symbol), self._dir("filings") / "annual_reports" / f"{self._key(symbol)}.json", max_age)
+        return parse_annual_reports(payload)
+
+    def document(self, link: str) -> Path | None:
+        """Download one filed PDF or ZIP from the exchange's archive host (once: filings do not change)."""
+        safe = safe_link(link)
+        name = safe.rsplit("/", 1)[-1] if safe else ""
+        if not safe or not SAFE_DOC.match(name):
+            return None
+        return self.http.fetch_cached(safe, self._dir("documents") / name, remember_missing=True)
 
     def xbrl_path(self, file_name: str) -> Path | None:
         """Download one XBRL file (once; filings never change after they are published)."""

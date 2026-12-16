@@ -1,6 +1,9 @@
+import { useRef } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { DASH, fmtDate, isNum } from "@/lib/format";
 import { useThemeVersion } from "@/lib/hooks";
+import { cssVar } from "@/lib/utils";
+import { ChartShareButton, type ChartShareInfo } from "./ShareMenu";
 
 /** One line of a time chart. Colours are the fixed series slots, in order; text never wears them. */
 export interface TimeSeriesDef {
@@ -46,17 +49,19 @@ function TipBox({ active, payload, label, series, fmt }: {
 /**
  * A date-indexed line chart with a crosshair tooltip. Gaps stay gaps (never drawn as zero). One y-axis only;
  * two series share it only when they share a unit. A legend appears for two or more series.
+ * `share` adds a small button that shares the chart as a picture or a PDF, with its source and date.
  */
-export function TimeChart({ rows, series, height = 180, fmt = (v) => v.toFixed(1), axisFmt, yDomain, refLines = [], bands = [], ariaLabel }: {
+export function TimeChart({ rows, series, height = 180, fmt = (v) => v.toFixed(1), axisFmt, yDomain, refLines = [], bands = [], ariaLabel, share }: {
   rows: Row[]; series: TimeSeriesDef[]; height?: number; fmt?: (v: number) => string; axisFmt?: (v: number) => string; yDomain?: [number | "auto", number | "auto"];
-  refLines?: { y: number; label?: string }[]; bands?: { from: number; to: number; tone: "up" | "down" }[]; ariaLabel: string;
+  refLines?: { y: number; label?: string }[]; bands?: { from: number; to: number; tone: "up" | "down" }[]; ariaLabel: string; share?: ChartShareInfo;
 }) {
   useThemeVersion();
+  const box = useRef<HTMLDivElement>(null);
   const present = rows.some((r) => series.some((s) => isNum(val(r, s.key))));
   if (!present) return <div className="flex items-center justify-center text-[12px] text-muted" style={{ height }}>No values to chart yet.</div>;
   return (
     <figure className="m-0">
-      <div style={{ height }} role="img" aria-label={ariaLabel}>
+      <div ref={box} style={{ height }} role="img" aria-label={ariaLabel}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={rows as object[]} margin={{ top: 6, right: 8, bottom: 0, left: 0 }}>
             <CartesianGrid stroke="var(--grid)" vertical={false} />
@@ -79,13 +84,17 @@ export function TimeChart({ rows, series, height = 180, fmt = (v) => v.toFixed(1
           </LineChart>
         </ResponsiveContainer>
       </div>
-      {series.length > 1 ? (
-        <figcaption className="mt-1 flex flex-wrap gap-3 text-[11px] text-muted">
-          {series.map((s) => (
+      {series.length > 1 || share ? (
+        <figcaption className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-muted">
+          {series.length > 1 ? series.map((s) => (
             <span key={s.key} className="flex items-center gap-1.5">
               <span className="inline-block h-0.5 w-3.5 rounded" style={{ background: `var(--s${s.slot ?? 1})` }} />{s.name}
             </span>
-          ))}
+          )) : null}
+          {share ? (
+            <ChartShareButton target={box} className="ml-auto"
+              info={{ ...share, legend: share.legend ?? (series.length > 1 ? series.map((s) => ({ label: s.name, color: cssVar(`--s${s.slot ?? 1}`) })) : undefined) }} />
+          ) : null}
         </figcaption>
       ) : null}
     </figure>

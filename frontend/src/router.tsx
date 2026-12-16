@@ -14,6 +14,7 @@ import { PeadResearch } from "@/pages/pead/PeadResearch";
 import { Planned } from "@/pages/Planned";
 import { Portfolio, type PortfolioSearch } from "@/pages/portfolio/Portfolio";
 import { MarketPulse } from "@/pages/pulse/MarketPulse";
+import { CompanyReport } from "@/pages/report/CompanyReport";
 import { Screener } from "@/pages/Screener";
 import { Sectors } from "@/pages/Sectors";
 import { SettingsPage } from "@/pages/Settings";
@@ -160,6 +161,8 @@ const routes = [
   createRoute({ getParentRoute: () => rootRoute, path: "/data", component: DataManagement }),
   createRoute({ getParentRoute: () => rootRoute, path: "/settings", component: SettingsPage }),
   createRoute({ getParentRoute: () => rootRoute, path: "/formulas", component: Formulas }),
+  // /report/RELIANCE : the print-ready one-page company report (spec 6.14).
+  createRoute({ getParentRoute: () => rootRoute, path: "/report/$id", component: CompanyReport }),
   ...plannedPaths.map((path) => createRoute({ getParentRoute: () => rootRoute, path, component: Planned })),
 ];
 

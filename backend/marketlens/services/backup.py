@@ -4,6 +4,7 @@ The file is a zip:
 * `app.sqlite`: watchlists, portfolios and their transactions, notes, saved screens, the journal, alerts,
   Market Pulse workspaces, valuations, strategies and settings (a consistent copy made with SQLite's backup API);
 * `journal/`: journal screenshots;
+* `templates/`: my Excel templates (the workbooks themselves; their settings are in `app.sqlite`);
 * `imported/`: market data I imported myself (statements and KPI schedules from my files, tracker series I
   imported), which cannot be downloaded again;
 * `manifest.json`: what is inside, with a SHA-256 of each part.
@@ -35,10 +36,11 @@ from . import journal
 FORMAT = 1
 APP = "market-lens"
 SHOT_RE = re.compile(r"^journal/[0-9a-f]{32}\.(png|jpg|gif|webp)$")
+TEMPLATE_RE = re.compile(r"^templates/[0-9a-f]{32}\.(xlsx|xlsm)$")
 MAX_SIZE = 300 * 1024 * 1024
 USER_TABLES = ["watchlists", "watchlist_items", "portfolios", "portfolio_txns", "journal_entries", "master_tracker", "notes",
                "saved_screens", "alerts", "workspaces", "valuation_snapshots", "strategies", "backtest_runs", "custom_kpis",
-               "custom_ratios", "brands", "settings"]
+               "custom_ratios", "brands", "excel_templates", "settings"]
 
 
 def _json_default(v):
@@ -73,6 +75,18 @@ def _imported() -> dict[str, list[dict]]:
     return out
 
 
+def _templates_dir() -> Path:
+    d = config.data_dir() / "documents" / "templates"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _template_files() -> list[str]:
+    """The stored workbooks of the templates in the list (a file nothing points at is not backed up)."""
+    names = [r["stored"] for r in sqlite.query("SELECT stored FROM excel_templates ORDER BY id")]
+    return [n for n in names if TEMPLATE_RE.match(f"templates/{n}") and (_templates_dir() / n).is_file()]
+
+
 def counts_of(db: sqlite3.Connection) -> dict[str, int]:
     have = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
     return {t: db.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in USER_TABLES if t in have}
@@ -85,6 +99,8 @@ def create() -> tuple[bytes, str, dict]:
         name = f"journal/{p.name}"
         if SHOT_RE.match(name):
             parts[name] = p.read_bytes()
+    for name in _template_files():
+        parts[f"templates/{name}"] = (_templates_dir() / name).read_bytes()
     imported = _imported()
     for key, rows in imported.items():
         parts[f"imported/{key}.jsonl"] = "\n".join(json.dumps(r, default=_json_default) for r in rows).encode()
@@ -98,7 +114,7 @@ def create() -> tuple[bytes, str, dict]:
         "app": APP, "format": FORMAT, "app_version": config.APP_VERSION,
         "created_at": datetime.now(UTC).replace(microsecond=0).isoformat(),
         "counts": counts | {f"imported_{k}": len(v) for k, v in imported.items()} | {"journal_screenshots": sum(
-            1 for k in parts if k.startswith("journal/"))},
+            1 for k in parts if k.startswith("journal/")), "template_files": sum(1 for k in parts if k.startswith("templates/"))},
         "files": {k: hashlib.sha256(v).hexdigest() for k, v in parts.items()},
         "note": "Personal data: watchlists, portfolios, journal, notes, screens, alerts and settings. Keep it private.",
     }
@@ -134,7 +150,8 @@ def inspect(data: bytes) -> tuple[dict, dict[str, bytes]]:
     for name in names:
         if name == "manifest.json":
             continue
-        if name != "app.sqlite" and not SHOT_RE.match(name) and not re.match(r"^imported/[a-z_]+\.jsonl$", name):
+        if name != "app.sqlite" and not SHOT_RE.match(name) and not TEMPLATE_RE.match(name) \
+                and not re.match(r"^imported/[a-z_]+\.jsonl$", name):
             continue                              # anything unexpected is ignored, never extracted
         body = z.read(name)
         want = manifest.get("files", {}).get(name)
@@ -182,6 +199,12 @@ def restore(data: bytes) -> dict:
         if SHOT_RE.match(k):
             (journal.shots_dir() / k.split("/", 1)[1]).write_bytes(v)
             shots += 1
+    # 3b. Excel templates (the rows came back with the database; these are the workbooks).
+    templates = 0
+    for k, v in parts.items():
+        if TEMPLATE_RE.match(k):
+            (_templates_dir() / k.split("/", 1)[1]).write_bytes(v)
+            templates += 1
     # 4. Market data I imported myself, through the revision-logged upserts.
     restored = _restore_imported(parts)
     from . import search, snapshot
@@ -190,7 +213,7 @@ def restore(data: bytes) -> dict:
         snapshot.rebuild()
         search.invalidate()
     return {"restored": True, "manifest": manifest, "counts": counts_of(sqlite.conn()), "journal_screenshots": shots,
-            "imported": restored, "safety_backup": str(safety_path)}
+            "template_files": templates, "imported": restored, "safety_backup": str(safety_path)}
 
 
 def _rows(parts: dict[str, bytes], key: str) -> list[dict]:

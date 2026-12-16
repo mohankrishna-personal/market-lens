@@ -69,6 +69,8 @@ pledge = "{api}/corporate-pledgedata?index=equities&symbol={symbol}"
 announcements = "{api}/corporate-announcements?index=equities&symbol={symbol}&from_date={from_date}&to_date={to_date}"
 announcements_range = "{api}/corporate-announcements?index=equities&from_date={from_date}&to_date={to_date}"
 credit_ratings = "{api}/corporate-credit-rating?index=equities"
+# Annual reports a company has filed (PDF, or a ZIP holding the PDF for older years). Verified 16 Dec 2026.
+annual_reports = "{api}/annual-reports?index=equities&symbol={symbol}"
 xbrl_file = "{archives}/corporate/xbrl/{file}"
 # Hosts a filing link may point at (links are shown to me; they are never fetched from any other host).
 link_hosts = ["nsearchives.nseindia.com", "nsearchives.nseindia.in", "www.nseindia.com", "archives.nseindia.com"]

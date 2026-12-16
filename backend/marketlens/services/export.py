@@ -26,7 +26,57 @@ def _formats(wb) -> dict:
         "bold": wb.add_format({"bold": True}),
         "muted": wb.add_format({"font_color": "#666666", "italic": True}),
         "wrap": wb.add_format({"text_wrap": True, "valign": "top"}),
+        "raw": wb.add_format({"num_format": "#,##0.00"}),
+        "date": wb.add_format({"num_format": "mmm yyyy", "bold": True, "bg_color": "#E8EEF7", "border": 1, "align": "right"}),
     }
+
+
+def _data_sheet(wb, fmt: dict, isin: str, basis: str | None) -> None:
+    """The sheet "Data": raw figures in the fixed layout of `excel_template.DATA_SECTIONS`, so a workbook built
+    on top of this export can be added as an Excel template and refilled for any company. Blank = not available."""
+    from . import excel_template as xt
+
+    try:
+        cd = xt.company_data(isin, basis)
+    except (xt.TemplateError, xt.NotFound):
+        cd = None                                     # no statements yet: the layout is still written, with blanks
+    ws = wb.add_worksheet("Data")
+    ws.write(0, 0, xt.DATA_MARKER, fmt["title"])
+    ws.write(0, 1, "Rs crore unless the label says otherwise. A blank cell means the figure is not available.", fmt["muted"])
+    r = 1
+    for block in xt.data_sheet_cells(cd):
+        if block["kind"] == "meta":
+            for label, _key, value in block["rows"]:
+                ws.write(r, 0, label, fmt["bold"])
+                if value is None:
+                    ws.write_blank(r, 1, None, fmt["raw"])
+                elif isinstance(value, str):
+                    ws.write_string(r, 1, value)
+                else:
+                    ws.write_number(r, 1, value, fmt["raw"])
+                r += 1
+            r += 1
+            continue
+        ws.write(r, 0, block["title"], fmt["bold"])
+        ws.write(r + 1, 0, "Report Date", fmt["head_left"])
+        for j, d in enumerate(block["dates"]):
+            if d is None:
+                ws.write_blank(r + 1, j + 1, None, fmt["date"])
+            else:
+                ws.write_datetime(r + 1, j + 1, datetime(d.year, d.month, d.day), fmt["date"])
+        r += 2
+        for label, _key, values in block["rows"]:
+            ws.write(r, 0, label)
+            for j, v in enumerate(values):
+                if v is None:
+                    ws.write_blank(r, j + 1, None, fmt["raw"])
+                else:
+                    ws.write_number(r, j + 1, v, fmt["raw"])
+            r += 1
+        r += 1
+    ws.set_column(0, 0, 42)
+    ws.set_column(1, 15, 13)
+    ws.freeze_panes(0, 1)
 
 
 def company_workbook(isin: str, basis: str | None = None) -> tuple[bytes, str]:
@@ -84,6 +134,7 @@ def company_workbook(isin: str, basis: str | None = None) -> tuple[bytes, str]:
         ws.set_column(1, 1, 60)
         ws.set_column(2, len(periods) + 1, 12)
         ws.freeze_panes(3, 1)
+    _data_sheet(wb, fmt, isin, basis)
     ws = wb.add_worksheet("About this file")
     lines = [
         ("Company", name), ("ISIN", isin), ("NSE symbol", head.get("nse_symbol") or "—"), ("BSE code", head.get("bse_code") or "—"),
@@ -93,6 +144,10 @@ def company_workbook(isin: str, basis: str | None = None) -> tuple[bytes, str]:
         ("Price as of", head.get("as_of_label") or "—"),
         ("Exported", datetime.now(config.IST).strftime("%d %b %Y %H:%M IST")),
         ("Units", "Rs crore unless stated; per-share figures in Rs; missing data shown as —"),
+        ("Data sheet", "The sheet 'Data' holds the raw figures in a fixed layout (annual and quarterly profit and loss, "
+                       "balance sheet, cash flow; blank = not available). Build your own sheets on formulas that point to "
+                       "it, then add the workbook under Settings > Excel templates: later exports fill it for any company "
+                       "and keep your formulas."),
         ("Note", DISCLAIMER),
     ] + [("Note", n) for n in dict.fromkeys(notes)]
     for i, (k, v) in enumerate(lines):

@@ -328,6 +328,49 @@ reg("avg_traded_value", "Average traded value", "Average rupee value traded per 
 reg("delivery_pct", "Delivery %", "Share of traded shares that were actually delivered rather than squared off intraday.",
     "Delivered quantity / traded quantity x 100 (as published by NSE); period values are the average of daily figures", "pct", "technical")
 reg("volume_ratio", "Volume vs 20-day average", "Today's volume compared with its recent average.", "Volume / average volume of the previous 20 sessions", "x", "technical")
+# Technicals page (Phase 6): levels, gaps, crossovers, breakouts
+reg("atr_pct", "ATR %", "The typical daily trading range as a percentage of the price.", "ATR(14) / close x 100", "pct", "technical")
+reg("dist_ma", "Distance from a moving average", "How far the latest close sits above (+) or below (-) the average.",
+    "(Close / simple moving average of the last N closes - 1) x 100", "pct", "technical")
+reg("dist_52w_low", "Distance from 52-week low", "How far the price sits above its lowest low of the last year.",
+    "(Close / lowest low of last 252 sessions - 1) x 100", "pct", "technical")
+reg("tech_swing", "Swing high and swing low", "A local peak or trough in the price: the turning points that levels are built from.",
+    "Swing high: a session's high is above every high of the 5 sessions before it and not below any high of the 5 sessions after it; "
+    "swing low: the same with lows, mirrored", "INR", "technical", None,
+    "A swing point is confirmed only 5 sessions later, so the latest 5 sessions never carry one. Flat prices have none.")
+reg("tech_level", "Support and resistance level", "A price the stock has turned at more than once. Below the latest close it is called "
+    "support, above it resistance.", "Average price of the swing highs and lows that lie within the tolerance of each other "
+    "(at least 2 of them); touches = how many swing points form the level", "INR", "technical", None,
+    "Our own transparent rule. Swing points before a data break are not used. A description of where the price has turned, not a forecast.")
+reg("tech_level_tolerance", "Level tolerance", "How close two turning points must be to count as the same level; wider for more volatile stocks.",
+    "0.5 x ATR % (ATR(14) / close x 100) of the latest session, applied as a percentage of the level's price", "pct", "technical")
+reg("tech_level_distance", "Distance to a level", "How far a level is from the latest close.", "(Level price / latest close - 1) x 100",
+    "pct", "technical")
+reg("tech_gap", "Opening gap", "The stock opened above the whole of the previous session's range (gap-up) or below it (gap-down).",
+    "Gap-up: open > previous high; gap-down: open < previous low. Size = (open / previous close - 1) x 100; "
+    "beyond the range = (open / previous high or low - 1) x 100", "pct", "technical", None,
+    "Listed when the size is at least 1% (adjustable). The first session after a break in trading of more than 7 days is marked. "
+    "A day that is a data break is not a gap.")
+reg("tech_gap_fill", "Gap filled", "Whether the price has since traded back through the gap.",
+    "Gap-up: the first session (the gap day included) whose low <= the previous session's high; gap-down: whose high >= the previous "
+    "session's low. Until then the gap is open, from that high or low to the nearest price traded since", "text", "technical")
+reg("tech_ma_cross", "Moving-average crossover", "One average (or the price) moved from one side of a slower average to the other.",
+    "Up: fast <= slow on the previous session and fast > slow on this one; down: the reverse. Pairs: SMA50 / SMA200 "
+    "(golden cross up, death cross down), SMA20 / SMA50, and close / SMA200", "text", "technical", None,
+    "Simple moving averages of the adjusted close. An average whose window contains a data break is marked.")
+reg("tech_return_since", "Return since the event", "Price change from the close on the day of the event to the latest close.",
+    "(Latest close / close on the event day - 1) x 100", "pct", "technical", None, "Price return; dividends are not included.")
+reg("tech_breakout", "Breakout and breakdown", "A close beyond the range of the previous N sessions.",
+    "Breakout: close > highest high of the previous N sessions; breakdown: close < lowest low of the previous N sessions "
+    "(N = 20, 55 or 252). Only the first session of a run is listed. By = (close / that high or low - 1) x 100", "pct", "technical", None,
+    "Needs N earlier sessions. A day that is a data break is not a breakout; a window that contains one is marked.")
+reg("tech_breakout_held", "Breakout held", "Whether the price was still beyond the broken level some sessions later.",
+    "Breakout: close 5 (or 10) sessions later > the level; breakdown: close 5 (or 10) sessions later < the level", "text", "technical",
+    None, "Empty until that many sessions have passed.")
+reg("tech_data_break", "Data break", "A price jump that comes from a corporate action the series is not adjusted for, not from trading.",
+    "The adjusted close moves 25% or more in one session within 3 days of a corporate action (other than a dividend or a general "
+    "meeting) or an ISIN change", "pct", "technical", None,
+    "Typically a demerger or a rights issue. Such a day is never reported as a gap or a breakout.")
 
 
 # Ownership

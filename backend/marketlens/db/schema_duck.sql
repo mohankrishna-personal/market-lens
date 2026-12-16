@@ -804,5 +804,67 @@ CREATE TABLE IF NOT EXISTS mf_nav (
     PRIMARY KEY (isin, date)
 );
 
+-- Document library (Phase 6): my annual reports, presentations and concall transcripts. The PDFs stay in
+-- documents/library/; their text is extracted on this Mac. `filed_by` says whether the company, type and
+-- period were recognised automatically ('auto', with the evidence) or set by me ('user').
+CREATE TABLE IF NOT EXISTS documents (
+    id              VARCHAR PRIMARY KEY,   -- first 16 hex characters of the file's SHA-256
+    sha256          VARCHAR,
+    filename        VARCHAR,               -- the name the file arrived with
+    stored_name     VARCHAR,               -- the file under documents/library/
+    bytes           BIGINT,
+    isin            VARCHAR,
+    doc_type        VARCHAR,               -- concall_transcript | annual_report | presentation | results | other
+    period_end      DATE,                  -- the quarter or year the document is about
+    period_type     VARCHAR,               -- Q | A
+    title           VARCHAR,
+    pages           INTEGER,
+    text_pages      INTEGER,               -- pages that have selectable text
+    chars           BIGINT,
+    status          VARCHAR,               -- ready | no_text | error
+    note            VARCHAR,
+    filed_by        VARCHAR,               -- auto | user
+    filing_evidence VARCHAR,               -- JSON: what the automatic filing matched
+    source          VARCHAR,               -- upload | nse_announcement | nse_annual_report
+    source_url      VARCHAR,
+    published_at    TIMESTAMP,             -- exchange broadcast time (IST wall clock) when it came from the exchange
+    added_at        TIMESTAMP              -- UTC
+);
+
+CREATE TABLE IF NOT EXISTS document_pages (
+    doc_id VARCHAR,
+    page   INTEGER,                        -- 1-based, as a PDF reader shows it
+    text   VARCHAR,
+    PRIMARY KEY (doc_id, page)
+);
+
+-- Search units: a page cut into passages. The full-text index (DuckDB FTS) is built over `text`.
+CREATE TABLE IF NOT EXISTS document_chunks (
+    chunk_id VARCHAR PRIMARY KEY,          -- doc_id:page:seq
+    doc_id   VARCHAR,
+    page     INTEGER,
+    seq      INTEGER,
+    text     VARCHAR,
+    speaker  VARCHAR,                      -- transcripts: who is speaking when the passage starts
+    role     VARCHAR                       -- management | analyst | moderator
+);
+
+-- AI output about a document (concall summary). Derived: it can be rebuilt; every item in the payload
+-- carries the page and the quoted words it rests on.
+CREATE TABLE IF NOT EXISTS document_summaries (
+    doc_id     VARCHAR,
+    kind       VARCHAR,                    -- concall
+    created_at TIMESTAMP,
+    engine     VARCHAR,                    -- ollama | anthropic
+    model      VARCHAR,
+    payload    VARCHAR,                    -- JSON
+    PRIMARY KEY (doc_id, kind)
+);
+
+CREATE TABLE IF NOT EXISTS document_meta (
+    key   VARCHAR PRIMARY KEY,
+    value VARCHAR
+);
+
 -- Demonstration data lives in its own schema and is never joined with the tables above.
 CREATE SCHEMA IF NOT EXISTS demo;

@@ -1,6 +1,8 @@
+import { useRef } from "react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { DASH, fmtNumber, fmtStatement, fmtUnit, isNum, statementUnit } from "@/lib/format";
 import { useSettings } from "@/lib/settings";
+import { ChartShareButton, type ChartShareInfo } from "./ShareMenu";
 
 interface Point {
   label: string;
@@ -33,11 +35,13 @@ function ChartTip({ active, payload, title, unit }: { active?: boolean; payload?
 /**
  * One statement row or ratio across periods. A single series, so a single colour (slot 1) and
  * no legend; the title names it. Missing periods are left as gaps, never drawn as zero.
+ * `share` adds a small button that shares the chart as a picture or a PDF, with its source and date.
  */
-export function FinChart({ title, unit, labels, values, kind = "bar", height = 190 }: {
-  title: string; unit: string; labels: string[]; values: (number | null)[]; kind?: "bar" | "line"; height?: number;
+export function FinChart({ title, unit, labels, values, kind = "bar", height = 190, share }: {
+  title: string; unit: string; labels: string[]; values: (number | null)[]; kind?: "bar" | "line"; height?: number; share?: ChartShareInfo;
 }) {
   useSettings();
+  const box = useRef<HTMLDivElement>(null);
   const data: Point[] = labels.map((label, i) => ({ label, v: isNum(values[i]) ? (values[i] as number) : null }));
   const present = data.filter((d) => d.v !== null);
   if (present.length === 0) {
@@ -58,9 +62,11 @@ export function FinChart({ title, unit, labels, values, kind = "bar", height = 1
       <Tooltip cursor={{ fill: "var(--surface-2)", stroke: "var(--border-strong)" }} content={<ChartTip title={title} unit={unit} />} isAnimationActive={false} />
     </>
   );
+  const caption = `${title}${unit === "INR_CR" ? `, ${statementUnit()}` : unit === "pct" ? ", %" : unit === "days" ? ", days" : unit === "INR" ? ", Rs" : ""}`
+    + (missing ? ` · ${missing} period${missing > 1 ? "s" : ""} not available (left blank)` : "");
   return (
     <figure className="m-0">
-      <div style={{ height }} role="img" aria-label={`${title} by period`}>
+      <div ref={box} style={{ height }} role="img" aria-label={`${title} by period`}>
         <ResponsiveContainer width="100%" height="100%">
           {kind === "line" ? (
             <LineChart {...common}>
@@ -76,9 +82,9 @@ export function FinChart({ title, unit, labels, values, kind = "bar", height = 1
           )}
         </ResponsiveContainer>
       </div>
-      <figcaption className="mt-1 text-[10.5px] text-faint">
-        {title}{unit === "INR_CR" ? `, ${statementUnit()}` : unit === "pct" ? ", %" : unit === "days" ? ", days" : unit === "INR" ? ", Rs" : ""}
-        {missing ? ` · ${missing} period${missing > 1 ? "s" : ""} not available (left blank)` : ""}
+      <figcaption className="mt-1 flex items-center justify-between gap-2 text-[10.5px] text-faint">
+        <span>{caption}</span>
+        {share ? <ChartShareButton target={box} info={{ ...share, caption: share.caption ?? caption }} /> : null}
       </figcaption>
     </figure>
   );

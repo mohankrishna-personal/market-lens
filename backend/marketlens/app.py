@@ -18,10 +18,14 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from . import config
 from .api.routes import router
+from .api.routes_docs import router as docs_router
 from .api.routes_portfolio import router as portfolio_router
 from .api.routes_pulse import router as pulse_router
+from .api.routes_technicals import router as technicals_router
+from .api.routes_templates import router as templates_router
 from .db import duck, sqlite
 from .ingest.jobs import runner
+from .providers import llm
 from .services import snapshot
 
 log = logging.getLogger("marketlens.app")
@@ -94,6 +98,7 @@ def create_app(token: str, static_dir: str | None = None, port: int | None = Non
         runner.start(schedule=schedule)
         yield
         runner.stop()
+        llm.shutdown()
         duck.close()
 
     app = FastAPI(title="Market Lens (local)", version=config.APP_VERSION, docs_url=None, redoc_url=None,
@@ -121,6 +126,9 @@ def create_app(token: str, static_dir: str | None = None, port: int | None = Non
     app.include_router(router)
     app.include_router(pulse_router)
     app.include_router(portfolio_router)
+    app.include_router(docs_router)
+    app.include_router(technicals_router)
+    app.include_router(templates_router)
 
     root = Path(static_dir) if static_dir else None
     if root and (root / "index.html").exists():

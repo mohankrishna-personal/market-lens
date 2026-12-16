@@ -135,7 +135,40 @@ button:disabled { cursor: not-allowed; }
 .fade-in { animation: ml-fade-in 0.16s ease-out; }
 @media (prefers-reduced-motion: reduce) { .skeleton, .fade-in { animation: none; } }
 
-@media print {
-  body { overflow: visible; background: #fff; }
-  .no-print { display: none !important; }
+/* ---------- One-page report, printing and PDF capture (spec 6.14) ---------- */
+/* A sheet of paper: always light, whatever the app theme, so it prints and shares the same way. */
+.ml-paper {
+  color-scheme: light;
+  --bg: #ffffff; --surface: #ffffff; --surface-2: #f2f4f7; --surface-3: #e7eaef; --border: #e0e4ea; --border-strong: #c9d0da;
+  --text: #141a22; --text-muted: #566070; --text-faint: #8791a0; --accent: #4252d6; --accent-fg: #ffffff; --accent-soft: #eceefc;
+  --up: #0a7a33; --down: #c22a2b; --up-fill: #1ea457; --down-fill: #dc3c3d; --up-soft: #e6f5ec; --down-soft: #fdecec;
+  --warn: #8a5a00; --warn-soft: #fff3d1; --info-soft: #e8f1fd; --grid: #eceff3;
+  background: #fff; color: var(--text);
 }
+[data-accent="teal"] .ml-paper { --accent: #0b7d73; --accent-soft: #e2f4f2; }
+[data-accent="blue"] .ml-paper { --accent: #1c6dcf; --accent-soft: #e6f0fc; }
+[data-accent="violet"] .ml-paper { --accent: #6a4ce2; --accent-soft: #efebfd; }
+[data-accent="amber"] .ml-paper { --accent: #9a5b00; --accent-soft: #fbf0dc; }
+[data-cvd="1"] .ml-paper { --up: #1b5fb4; --down: #b24d07; --up-fill: #257de0; --down-fill: #f47230; --up-soft: #e6f0fc; --down-soft: #fdeee4; }
+/* A4 at its real size; on screen it is enlarged a little so the small print is comfortable to read. */
+.ml-sheet { box-sizing: border-box; width: 210mm; min-height: 297mm; margin: 0 auto; padding: 9mm 10mm; border-radius: 2px; box-shadow: var(--shadow); zoom: 1.25; }
+.ml-avoid-break { break-inside: avoid; page-break-inside: avoid; }
+
+@page { size: A4; margin: 9mm; }
+@media print {
+  html, body, #root { height: auto !important; overflow: visible !important; }
+  body { background: #fff; }
+  .no-print { display: none !important; }
+  /* the app frame stops clipping: the page flows down the paper */
+  #root > div, #root > div > div { display: block !important; height: auto !important; min-height: 0 !important; overflow: visible !important; }
+  #main { display: block !important; height: auto !important; overflow: visible !important; }
+  .ml-sheet { width: auto; min-height: 0; margin: 0; padding: 0; border-radius: 0; box-shadow: none; zoom: 1; }
+}
+/* While the Mac app takes a PDF of the page (WKWebView.createPDF works from the screen, not the print layout). */
+html.ml-capture, html.ml-capture body, html.ml-capture #root { height: auto !important; overflow: visible !important; }
+html.ml-capture body { background: #fff; }
+html.ml-capture .no-print { display: none !important; }
+html.ml-capture #root > div, html.ml-capture #root > div > div { display: block !important; height: auto !important; min-height: 0 !important; overflow: visible !important; }
+html.ml-capture #main { display: block !important; height: auto !important; overflow: visible !important; }
+html.ml-capture #main > div { padding: 0 !important; background: #fff !important; }
+html.ml-capture .ml-sheet { margin: 0; border-radius: 0; box-shadow: none; zoom: 1; }
