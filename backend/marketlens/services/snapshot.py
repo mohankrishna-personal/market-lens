@@ -103,7 +103,29 @@ def price_block(as_of: date | None = None) -> tuple[pd.DataFrame, date | None]:
     out["delivery_1w"] = deliv.tail(5).mean()
     out["delivery_1m"] = deliv.tail(21).mean()
     out["sessions_loaded"] = sessions
+    if as_of is not None:
+        _to_basis_of(out, latest)
     return out.replace([np.inf, -np.inf], np.nan), latest
+
+
+PRICE_LEVEL_COLUMNS = ("price", "dma_20", "dma_50", "dma_100", "dma_200", "macd", "macd_signal", "macd_hist", "high_52w", "low_52w")
+
+
+def _to_basis_of(out: pd.DataFrame, day: date) -> None:
+    """`price_bars_adj` is on today's share basis (every later split and bonus applied). A point-in-time row must
+    be on the share basis of `day`: price levels are divided, and share volumes multiplied, by the product of the
+    adjustment factors with an ex-date after `day`. Ratios (returns, RSI, distances) are unchanged by this."""
+    later = duck.cursor().execute(
+        "SELECT isin, product(factor) AS f FROM adjustment_factors WHERE ex_date > ? GROUP BY isin", [day]).df()
+    if later.empty:
+        return
+    f = later.set_index("isin")["f"].reindex(out.index)
+    f = f.where(f.notna() & (f > 0), 1.0)
+    for col in PRICE_LEVEL_COLUMNS:
+        if col in out.columns:
+            out[col] = out[col] / f
+    if "volume" in out.columns:
+        out["volume"] = out["volume"] * f
 
 
 def _shares_and_mcap(as_of: date) -> pd.DataFrame:
@@ -261,10 +283,10 @@ def build_frame(as_of: date | None = None) -> tuple[pd.DataFrame, date | None]:
     actions = _later_factor(latest)
     from . import ownership, scores
 
-    events = scores.EventContext.load()
+    events = scores.EventContext.load(as_of=as_of)
     year_ends = scores.year_end_prices(latest, actions)
     five_years_ago = scores.price_five_years_ago(latest, actions)
-    holdings = ownership.latest_for_all() if as_of is None else {}
+    holdings = ownership.latest_for_all(as_of)
     any_basis = F.latest_reported() if as_of is None else {}
     rows = []
     for isin in prices.index:

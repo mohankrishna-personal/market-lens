@@ -40,7 +40,7 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
   const navigate = useNavigate();
   if (q.isLoading) return <SkeletonRows rows={10} />;
   if (q.isError || !q.data) return <ErrorState error={q.error} retry={() => q.refetch()} />;
-  const { event: e, figures, returns, history, sue_flags_text } = q.data;
+  const { event: e, figures, returns, history, sue_flags_text, concall_tone: tone, concall_tone_note: toneNote } = q.data;
   const chart = returns.map((r) => ({ day: r.rel_day, mkt: isNum(r.car_mkt) ? r.car_mkt * 100 : null, sector: isNum(r.car_sector) ? r.car_sector * 100 : null, mm: isNum(r.car_mm) ? r.car_mm * 100 : null }));
   const lines = [{ key: "mkt", label: "vs Nifty 500" }, { key: "sector", label: `vs ${e.sector_index ?? "sector index"}` }, { key: "mm", label: "vs market model" }]
     .filter((l) => chart.some((c) => isNum(c[l.key as "mkt"])));
@@ -79,6 +79,14 @@ function Detail({ id, onClose }: { id: string; onClose: () => void }) {
           <Row k="PAT YoY / excl. exceptionals"><SignedNum v={e.pat_yoy} why="Missing or non-positive base" /> <span className="text-faint">·</span> <SignedNum v={e.pat_ex_yoy} why="Missing or non-positive base" /></Row>
           <Row k="Exceptional items">{isNum(e.exceptional_share_pct) ? `${fmtNumber(e.exceptional_share_pct, 1)}% of PBT` : <Dash why="PBT missing or not positive" />}</Row>
           <Row k="EBITDA margin change"><SignedNum v={e.margin_yoy_bps} decimals={0} suffix=" bps" why={e.is_lender ? "Not used for lenders" : "Missing figures"} /></Row>
+          <Row k="Concall tone">{tone ? (
+            <span title={toneNote}>
+              <button type="button" className="num text-accent hover:underline" onClick={() => navigate({ to: "/documents", search: { doc: tone.doc_id } })}>
+                {isNum(tone.score) ? `${tone.score > 0 ? "+" : tone.score < 0 ? "−" : ""}${fmtNumber(Math.abs(tone.score), 2)}` : "—"}
+              </button>
+              <span className="ml-1.5 text-muted">{isNum(tone.score) ? tone.label : tone.reason}</span>
+            </span>
+          ) : <span className="text-muted" title={toneNote}>no transcript in your library</span>}</Row>
           <Row k="CFO / PAT, ROCE (last year)"><span className="num">{isNum(e.cfo_to_pat) ? `${fmtNumber(e.cfo_to_pat, 2)}×` : "—"} · {isNum(e.roce) ? `${fmtNumber(e.roce, 1)}%` : "—"}</span></Row>
         </Card>
       </div>

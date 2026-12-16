@@ -473,3 +473,79 @@ def test_documents_and_ai_routes(fresh_db, fake_llm):
         assert client.get(f"/api/documents/{doc_id}/summary", headers=h).json()["summary"] is None
         assert client.delete(f"/api/documents/{doc_id}", headers=h).json() == {"deleted": True}
         assert client.get(f"/api/documents/{doc_id}", headers=h).status_code == 404
+
+
+# ----------------------------------------------------------------------------- company notes (Phase 6: the Notes tab)
+
+def test_company_notes_are_dated_reviewed_and_validated(fresh_db):
+    from datetime import date, timedelta
+
+    from fastapi.testclient import TestClient
+
+    from marketlens.app import create_app
+
+    seed_security()
+    past = (date.today() - timedelta(days=1)).isoformat()
+    later = (date.today() + timedelta(days=30)).isoformat()
+    with TestClient(create_app("tok", schedule=False), base_url="http://127.0.0.1") as client:
+        h = {"X-ML-Token": "tok"}
+        assert client.get("/api/company/TEST/notes").status_code == 401
+        assert client.get("/api/company/NOPE/notes", headers=h).status_code == 404
+        assert client.get("/api/company/TEST/notes", headers=h).json() == {"isin": ISIN, "notes": [], "due": 0}
+        first = client.post("/api/company/TEST/notes", headers=h, json={"body": "  Thesis: capacity doubles by FY28.  ", "review_on": later}).json()
+        assert first["notes"][0]["body"] == "Thesis: capacity doubles by FY28." and first["notes"][0]["due"] is False and first["due"] == 0
+        nid = first["id"]
+        assert client.post("/api/company/TEST/notes", headers=h, json={"body": "x", "review_on": "31/03/2027"}).status_code == 422
+        assert client.post("/api/company/TEST/notes", headers=h, json={"body": "   "}).status_code == 422
+        changed = client.put(f"/api/notes/{nid}", headers=h, json={"body": "Check the margin guidance.", "review_on": past}).json()
+        assert changed["notes"][0]["due"] is True and changed["due"] == 1
+        due = client.get("/api/notes/due", headers=h).json()["notes"]
+        assert [(n["id"], n["symbol"]) for n in due] == [(nid, "TEST")]
+        assert client.delete(f"/api/notes/{nid}", headers=h).json()["notes"] == []
+        assert client.delete(f"/api/notes/{nid}", headers=h).status_code == 404
+
+
+def test_pead_event_detail_carries_the_concall_tone_only_when_a_transcript_is_in_the_library(library):
+    from datetime import date
+
+    from marketlens.services import concall
+
+    assert concall.tone_for_event(ISIN, date(2020, 3, 31)) is None
+    doc = next(d for d in __import__("marketlens.services.documents", fromlist=["listing"]).listing()["documents"]
+               if d["doc_type"] == "concall_transcript")
+    tone = concall.tone_for_event(ISIN, date.fromisoformat(str(doc["period_end"])))
+    assert tone is not None and tone["doc_id"] == doc["id"] and tone["formula_id"] == "concall_tone"
+
+
+def test_a_summary_part_whose_reply_cannot_be_read_is_named_not_dropped_silently(library, fake_llm):
+    from marketlens.services import concall
+
+    doc_id = library[1]["id"]
+    cut = '{"metrics": [{"metric": "Revenue", "value": "Rs 1,250 cr'                # cut short by the length limit
+    fake = fake_llm([cut] * 5)
+    s = concall.summarise(doc_id)["summary"]
+    # Pages 1-3 fail, so page 1 and pages 2-3 are read apart; 2-3 fail again and are split; every page fails: each is named.
+    assert s["unread_pages"] == ["1", "2", "3"] and s["metrics"] == [] and s["parts"] == 5 and len(fake.calls) == 5
+
+
+def test_a_part_cut_short_is_read_again_in_halves(library, fake_llm):
+    from marketlens.services import concall
+
+    doc_id = library[1]["id"]
+    good = {"metrics": [{"metric": "Revenue", "value": "Rs 1,250 crore", "period": "Q2 FY27", "page": 2,
+                         "quote": "Revenue for the quarter was Rs 1,250 crore"}], "guidance": [], "highlights": [], "risks": []}
+    fake = fake_llm(['{"metrics": [', {}, good])                                  # pages 1-3 cut short; then page 1; then pages 2-3
+    s = concall.summarise(doc_id)["summary"]
+    assert s["unread_pages"] == [] and [m["value"] for m in s["metrics"]] == ["Rs 1,250 crore"] and s["parts"] == 3
+    assert "[page 1]" in fake.calls[1]["user"] and "[page 2]" not in fake.calls[1]["user"] and "[page 2]" in fake.calls[2]["user"]
+
+
+def test_a_metric_without_a_figure_is_dropped(library, fake_llm):
+    from marketlens.services import concall
+
+    doc_id = library[1]["id"]
+    fake_llm([{"metrics": [{"metric": "Order density", "value": "defined targets", "period": "this quarter", "page": 2,
+                            "quote": "Revenue for the quarter was Rs 1,250 crore"}],
+               "guidance": [], "highlights": [], "risks": []}])
+    s = concall.summarise(doc_id)["summary"]
+    assert s["metrics"] == [] and s["dropped"][0]["reason"] == "its value has no figure"

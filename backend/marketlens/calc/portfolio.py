@@ -17,6 +17,7 @@ Conventions (see docs/DECISIONS.md, decisions 74-80):
 """
 from __future__ import annotations
 
+import bisect
 import math
 from collections import defaultdict
 from collections.abc import Sequence
@@ -668,8 +669,8 @@ def percentile_ranks(values: list[float | None]) -> list[float | None]:
         if v is None:
             out.append(None)
             continue
-        lo = sum(1 for x in present if x < v)
-        eq = sum(1 for x in present if x == v)
+        lo = bisect.bisect_left(present, v)              # how many are below v
+        eq = bisect.bisect_right(present, v) - lo        # how many equal it (ties share the average rank)
         out.append(100.0 * (lo + 0.5 * eq) / n)
     return out
 

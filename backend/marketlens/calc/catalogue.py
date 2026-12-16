@@ -300,7 +300,8 @@ reg("sma", "Simple moving average", "Average closing price over the last N sessi
 reg("ema", "Exponential moving average", "Moving average that weights recent prices more.",
     "EMA today = close x k + EMA yesterday x (1 - k), k = 2 / (N + 1); seeded with the first close", "INR", "technical")
 reg("rsi", "RSI (14)", "Momentum gauge from 0 to 100; above 70 is often called overbought, below 30 oversold.",
-    "100 - 100 / (1 + average gain / average loss), Wilder smoothing over 14 sessions", "score", "technical")
+    "100 - 100 / (1 + average gain / average loss), Wilder smoothing over 14 sessions; 100 when there are gains but no "
+    "losses; not available when the price did not move at all (no gains and no losses)", "score", "technical")
 reg("macd", "MACD (12, 26, 9)", "Trend gauge from the gap between a fast and a slow moving average.",
     "MACD = EMA12 - EMA26; signal = EMA9 of MACD; histogram = MACD - signal", "INR", "technical")
 reg("bollinger", "Bollinger Bands (20, 2)", "A band two standard deviations either side of the 20-day average.",
@@ -371,6 +372,17 @@ reg("tech_data_break", "Data break", "A price jump that comes from a corporate a
     "The adjusted close moves 25% or more in one session within 3 days of a corporate action (other than a dividend or a general "
     "meeting) or an ISIN change", "pct", "technical", None,
     "Typically a demerger or a rights issue. Such a day is never reported as a gap or a breakout.")
+
+
+# Documents (Phase 6)
+reg("concall_tone", "Concall tone score", "Whether the words used on an earnings call lean positive or negative. A word count, "
+    "not a judgement of the results.",
+    "(positive words - negative words) / (positive words + negative words), from -1 to +1; a positive word within three words after "
+    "a negation (not, no, never...) counts as negative; uncertain words (may, might, uncertain...) are counted apart per 100 words",
+    "score", "documents", None,
+    "Our own short word lists, shown in calc/tone.py. Management's remarks and answers are scored when the speakers can be told "
+    "apart, else the whole transcript (the moderator is left out). Not scored with too few tone words. Kept out of SUE, the PEAD "
+    "Score and every backtest.")
 
 
 # Ownership

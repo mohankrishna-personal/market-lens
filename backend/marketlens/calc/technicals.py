@@ -33,8 +33,9 @@ def rsi(close, n: int = 14):
     avg_loss = wilder(loss, n)
     rs = avg_gain / avg_loss
     out = 100 - 100 / (1 + rs)
-    # No losses in the window: RSI is 100 by definition (the division above gives inf).
-    out = out.where(~((avg_loss == 0) & avg_gain.notna()), 100.0)
+    # No losses but some gains: RSI is 100 by definition (the division above gives inf). No gains and no
+    # losses (the price did not move): 0 / 0, so RSI is undefined and stays missing rather than 100.
+    out = out.where(~((avg_loss == 0) & (avg_gain > 0)), 100.0)
     return out.where(avg_gain.notna())
 
 

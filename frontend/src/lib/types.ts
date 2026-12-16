@@ -365,6 +365,11 @@ export interface ScreenResult {
   param_count: number;
   as_of: string | null;
   universe: number;
+  /** How many securities in the universe have a value for each field the query uses (missing never matches). */
+  coverage?: { key: string; name: string; with_value: number; of: number }[];
+  /** Set when the screen ran as of a past date (only what had been filed by then). */
+  point_in_time?: { requested: string; as_of: string; rows: number; built_at: string; seconds: number;
+    unavailable: { key: string; name: string }[]; notes: string[] } | null;
 }
 export interface QueryErrorDetail {
   message: string;
@@ -1135,6 +1140,9 @@ export interface PeadEventDetail {
   history: { event_id: string; fiscal_label: string; day0: string | null; sue: number | null; car_d2_20: number | null; car_d2_60: number | null; timing_class: string | null }[];
   sue_flags_text: string[];
   timing_labels: Record<string, string>;
+  /** Word-count tone of this quarter's concall transcript, when it is in the document library (context only). */
+  concall_tone?: { doc_id: string; score: number | null; label: string; scope: string; positive: number; negative: number; words: number; reason: string | null } | null;
+  concall_tone_note?: string;
 }
 
 export interface PeadCalendarRow {

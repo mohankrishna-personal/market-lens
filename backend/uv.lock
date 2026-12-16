@@ -459,7 +459,7 @@ wheels = [
 
 [[package]]
 name = "marketlens"
-version = "0.1.0"
+version = "1.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "casparser" },
@@ -472,6 +472,7 @@ dependencies = [
     { name = "polars" },
     { name = "psutil" },
     { name = "pyarrow" },
+    { name = "pypdfium2" },
     { name = "python-multipart" },
     { name = "scipy" },
     { name = "statsmodels" },
@@ -500,6 +501,7 @@ requires-dist = [
     { name = "polars", specifier = ">=1.12" },
     { name = "psutil", specifier = ">=6.0" },
     { name = "pyarrow", specifier = ">=18" },
+    { name = "pypdfium2", specifier = ">=4.30" },
     { name = "python-multipart", specifier = ">=0.0.12" },
     { name = "scipy", specifier = ">=1.14" },
     { name = "statsmodels", specifier = ">=0.14" },

@@ -165,6 +165,9 @@ It shows each queued notification once (`UNUserNotificationCenter`, else `osascr
 | `market_daily`, `mood_readings`, `mood_daily`, `pulse_meta` | derived: breadth, delivery, highs/lows; the seven readings with sub-scores; the gauge; build time and each feed's last success or error | rebuilt by `services/pulse.build` |
 | `tracker_series`, `tracker_points` | tracker definitions and links; official and imported points | `id`; `series_id, date` |
 | `mf_nav` | AMFI NAVs of funds held in a portfolio (latest, and 31 Jan 2018 for grandfathering) | `isin, date` |
+| `documents` | Phase 6 document library: file (stored in `documents/library/`), company, type, period, pages, text status, filing evidence, exchange link | `id` (first 16 hex of the SHA-256) |
+| `document_pages`, `document_chunks` | each page's text; passages (about 900 characters, with speaker and role in transcripts) indexed by DuckDB full-text search (`fts_main_document_chunks`) | `doc_id, page`; `chunk_id` |
+| `document_summaries`, `document_meta` | concall summaries (checked items, dropped items, engine and model); the index's dirty flag | `doc_id, kind` |
 | `demo.*` | demonstration dataset in its own schema, never joined with real data | |
 
 Every fact row carries `source`, `retrieved_at`, period, `unit`, `basis` (C/S) and
@@ -183,7 +186,9 @@ Prices are stored **unadjusted**; adjusted series are computed on read from `adj
 (exact decimal text; `dedup_key` makes imports idempotent), `portfolio_txn_revisions`, `portfolio_imports`,
 `portfolio_import_rejects` (refused rows with the reason), `journal_entries` (screenshots in `documents/journal/`),
 `master_tracker`. Capital-gains rates live in `settings` (`tax_rules`). Score weights live in
-`settings` (`score_weights`, `pead_weights`, `pead_preset`).
+`settings` (`score_weights`, `pead_weights`, `pead_preset`). Phase 6: `excel_templates` (workbooks in
+`documents/templates/`), `ai_history` (the assistant's last 200 answers), `notes` (now used by the Notes tab);
+my technical indicators and the AI model choice live in `settings` (`technical_indicators`, `ai_model`).
 
 ## 4. API route map (all JSON, all under the token guard except `/health`)
 
@@ -245,6 +250,17 @@ Prices are stored **unadjusted**; adjusted series are computed on read from `adj
 | CRUD `/api/journal` (+ `/{id}/screenshot`) | trade journal and statistics |
 | `GET`, `POST /api/master-tracker`; `PATCH`, `DELETE /api/master-tracker/{isin}`; `PUT /api/master-tracker/order` | Master Tracker |
 | `GET /api/backup`; `POST /api/backup/inspect`, `/api/backup/restore` (`confirm=replace`); `GET /api/backup/safety` | one-file backup and restore |
+| `GET /api/documents`; `POST /api/documents/upload`; `GET`, `PATCH`, `DELETE /api/documents/{doc}`; `GET .../pages/{n}` (+ `/image`), `.../file`; `POST .../open` | Phase 6 document library: list, add a PDF, correct the filing, read a page, page image, the PDF, open in Preview |
+| `GET /api/documents/search?q=&isin=&doc_type=` | full-text search (BM25), passages with document, page and highlights |
+| `GET`, `POST /api/documents/{doc}/summary` | concall summary view (tone, reported results, last quarter's guidance) and the background job that writes it |
+| `GET /api/company/{id}/documents`; `POST .../documents/fetch` | the company's library documents and the exchange filings that can be fetched |
+| `GET /api/ai/status`; `POST /api/ai/start`, `/api/ai/pull`; `PUT /api/ai/model` | the local engine (Ollama), model choice and download |
+| `POST /api/ai/ask`, `/api/ai/swot`; `GET /api/ai/jobs/{job}`; `GET`, `DELETE /api/ai/history` (+ `/{id}`) | grounded answers and SWOT drafts as background jobs, and their history |
+| `POST /api/ai/screen` | plain English to a screener query (compiled, shown, never run) |
+| `GET /api/company/{id}/technicals?lookback=&min_gap=`; `GET .../technicals/indicators?ids=&tf=`; `GET /api/technicals/scan`; CRUD `/api/technicals/indicators` | Technicals page: levels, gaps, crossovers, breakouts; the market scan; my indicators |
+| `GET`, `POST /api/templates` (+ `/preview`); `GET`, `PUT`, `DELETE /api/templates/{t}`; `POST .../default`; `GET .../file`; `GET /api/company/{id}/export-template/{t}.xlsx` | Excel templates: preview, corrections, default, original, the filled export |
+| `GET`, `POST /api/company/{id}/notes`; `PUT`, `DELETE /api/notes/{n}`; `GET /api/notes/due` | my notes with review dates |
+| `POST /api/screener/run` and `/export` with `as_of` | a screen as of a past date: point-in-time table `snap_pit_YYYYMMDD` (cached, `snapshot_pit_meta`), coverage per field |
 
 `{id}` accepts an ISIN, an NSE symbol or a BSE scrip code.
 
@@ -280,4 +296,4 @@ documentation cannot drift from the code.
 | 3 | PEAD event database (filing and announcement times, Day 0, point-in-time SUE and operating surprise, price reaction, AR vs Nifty 500 / sector / market model), scanner with built-in screens, preset, stages and PEAD Score, event study (AAR/CAR with bands, windows, deciles), results calendar; backtest engine with Indian costs, delistings, price-break guard and in/out-of-sample split; PEAD and momentum strategies, saved versions and runs |
 | 4 | Market Pulse workspaces (17 widgets, saved layouts), Market Mood gauge (seven readings, history), FII/DII cash, participant-wise OI, breadth and delivery history, ASM/GSM with history and the red flag, bulk/block/short deals, insider and SAST disclosures, IPO and event calendar, trackers (market, MoSPI IIP, imports with stock links), alert engine (24 rules), Mac notifications and menu-bar mood and alerts |
 | 5 | portfolios (manual trades; Zerodha, Groww, Upstox, contract-note, CAS and any CSV/XLSX imports with mapping), FIFO tax lots with splits, bonuses and dividends from exchange records, XIRR, time-weighted CAGR, contribution, benchmark with the same money, AMFI NAVs for funds, diagnostics (sector, size, style box, P/E vs Nifty, concentration, overlap, correlation, red flags, surveillance, diversification score), Indian capital-gains view (STCG/LTCG, set-off, exemption, grandfathering, effective-dated rates to confirm), Excel export with a privacy warning, trade journal with R-multiples and setup statistics, Master Tracker, one-file backup and restore |
-| 6 | as in the master prompt; sidebar entries for later phases say so plainly rather than showing mock screens (Technicals moved to 6, decision 72) |
+| 6 | document library (PDF text on this Mac, DuckDB full-text search, exchange transcripts, presentations and annual reports), local AI assistant (Ollama) with code-checked citations, SWOT drafts and history, concall summaries with quote and figure checks, tone score and guidance against reported results, plain-English screening, Technicals page (levels, gaps, crossovers, breakouts, market scan, my indicators), PNG/PDF share cards on charts, company, screener, PEAD, valuation and portfolio, Excel template sync, company Documents and Notes tabs, lazy-loaded pages, version 1.0.0 (decisions 81-91); banks' pre-XBRL annual results and screens as of a past date (decisions 92-93) |

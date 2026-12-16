@@ -67,10 +67,23 @@ def run(query: str, columns: list[str] | None = None, sort: str | None = None, d
         if isinstance(row.get("last_trade_date"), date):
             row["last_trade_date"] = row["last_trade_date"].isoformat()
         rows.append(row)
+    # How many securities in the universe have a value for each field the query uses (missing never matches).
+    used = [k for k in compiled.fields if k in F.FIELDS and F.FIELDS[k].kind == "number"]
+    coverage = []
+    if used:
+        counts = cur.execute("SELECT count(*) AS n, " + ", ".join(f'count("{k}")' for k in used) +
+                             f" FROM {table} WHERE instrument IN ({placeholders})", kinds).fetchall()[0]
+        coverage = [{"key": k, "name": F.FIELDS[k].name, "with_value": int(counts[i + 1]), "of": int(counts[0])}
+                    for i, k in enumerate(used)]
     elapsed_ms = (time.perf_counter() - started) * 1000
     return {"rows": rows, "total": total, "columns": cols, "custom_columns": extra_names, "fields_used": compiled.fields,
+            "coverage": coverage,
             "sort": sort_key, "descending": descending, "elapsed_ms": round(elapsed_ms, 2),
             "compiled_where": compiled.where, "param_count": len(compiled.params)}
+
+
+def validate_or_raise(query: str) -> None:
+    compile_query(query, custom_ratios())
 
 
 def validate(query: str) -> dict:

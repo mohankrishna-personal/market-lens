@@ -1,12 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, Loader2, Minus, Plus, RotateCcw, Trash2, TrendingDown, TrendingUp } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { ShareMenu } from "@/components/ShareMenu";
 import { Card, ErrorState } from "@/components/States";
 import { Button } from "@/components/ui/button";
 import { SkeletonRows } from "@/components/ui/skeleton";
 import { ApiError, post } from "@/lib/api";
 import { DASH, fmtCount, fmtCrore, fmtDate, fmtNumber, fmtPct, fmtStatement, isNum, statementUnit } from "@/lib/format";
 import { useSettings } from "@/lib/settings";
+import { dcfSpec } from "@/lib/share/specs";
 import type { DcfInputs, DcfResult, ValuationSummary } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import {
@@ -447,7 +449,12 @@ export function DcfPanel({ id, summary, method, form, onForm, onCurrent }: {
             {shown ? `${shown.method === "fcfe" ? "Free cash flow to equity" : "Free cash flow to the firm"}, ${shown.rows.length}-year forecast` : ""}
             {shown && !fresh && message ? <span className="ml-2 font-medium text-warn">Showing the last result that worked, not your current inputs.</span> : null}
           </span>
-          {waiting ? <span className="flex items-center gap-1 text-faint"><Loader2 className="size-3.5 animate-spin" /> Recalculating…</span> : null}
+          <span className="flex items-center gap-2">
+            {waiting ? <span className="flex items-center gap-1 text-faint"><Loader2 className="size-3.5 animate-spin" /> Recalculating…</span> : null}
+            <ShareMenu size="sm" className="h-6 px-2 text-[11.5px]" what="this valuation (an estimate under your assumptions, not a target)"
+              disabled={!fresh} spec={() => dcfSpec(summary, fresh as DcfResult)}
+              filename={`${(summary.symbol || id).replace(/[^A-Za-z0-9]+/g, "_")}_DCF_${method}`} />
+          </span>
         </div>
         {failed ? <ErrorState error={failed} retry={() => q.refetch()} className="rounded-xl border border-line bg-surface py-8" /> : null}
         {shown ? (

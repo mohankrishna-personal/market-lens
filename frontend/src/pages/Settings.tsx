@@ -17,6 +17,8 @@ import { useSettings } from "@/lib/settings";
 import type { ScoreWeights, ScoreWeightsPayload, SearchResult, Settings } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { BackupCard, TaxRatesCard } from "./settings/BackupTax";
+import { AiStatusCard } from "@/pages/documents/shared";
+import { ExcelTemplatesCard } from "@/pages/settings/ExcelTemplates";
 
 const ACCENTS: { value: Settings["accent"]; label: string; light: string; dark: string }[] = [
   { value: "indigo", label: "Indigo", light: "#4252d6", dark: "#8793f6" },
@@ -26,9 +28,6 @@ const ACCENTS: { value: Settings["accent"]; label: string; light: string; dark: 
   { value: "amber", label: "Amber", light: "#9a5b00", dark: "#e2a640" },
 ];
 
-const LATER: [string, number, string][] = [
-  ["AI model", 6, "Choice of the local model (Ollama or MLX) and an optional cloud key stored in the Keychain."],
-];
 
 function Row({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -348,6 +347,17 @@ export function SettingsPage() {
 
       <TaxRatesCard />
 
+      <Card title="AI assistant" right={<span>Runs on this Mac with Ollama; used by Documents & AI and the Screener's plain-English box</span>}>
+        <AiStatusCard />
+        <div className="mt-3 border-t border-line pt-2.5 text-[12px] text-muted">
+          The assistant answers only from your documents and the app's own figures, cites a source for every statement, and a check in code withholds any
+          statement with a figure that is not in its source. Earlier answers are kept on this Mac (the last 200) and can be cleared on the assistant page.
+          No cloud model is offered: one would send your documents' text off this Mac and needs a paid account you would choose.
+        </div>
+      </Card>
+
+      <ExcelTemplatesCard />
+
       <BackupCard />
 
       <Card title="Elsewhere in the app">
@@ -357,13 +367,6 @@ export function SettingsPage() {
         </div>
       </Card>
 
-      <Card title="Arriving in later phases">
-        <div className="divide-y divide-line">
-          {LATER.map(([title, phase, text]) => (
-            <Row key={title} title={title} hint={text}><Badge tone="neutral">Phase {phase}</Badge></Row>
-          ))}
-        </div>
-      </Card>
     </div>
   );
 }

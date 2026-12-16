@@ -72,9 +72,12 @@ test("data management lists sources, jobs and quality checks", async ({ page }) 
   await expect(page.getByText("Data quality")).toBeVisible();
 });
 
-test("pages for later phases say so instead of showing mock data", async ({ page }) => {
-  await open(page, "/documents");
-  await expect(page.getByText(/arrives in Phase 6/)).toBeVisible();
+test("no page is left as a placeholder for a later phase", async ({ page }) => {
+  for (const path of ["/documents", "/technicals", "/company/RELIANCE?tab=notes"]) {
+    await open(page, path);
+    await expect(page.locator("main")).toBeVisible();
+    await expect(page.locator("body")).not.toContainText(/arrives in Phase/);
+  }
 });
 
 test("company page: the price graph can be hidden and shown, and Refresh is offered", async ({ page }) => {

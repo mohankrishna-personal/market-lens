@@ -1,0 +1,140 @@
+{
+ "documents": [
+  {
+   "id": "0c33aee54acafd8d",
+   "sha256": "0c33aee54acafd8d9aba1f8bece9cc242809b0b8c3e73a42d056fdd4327bea40",
+   "filename": "kavinavora_30102026194557_SE_30102026_IP.pdf",
+   "stored_name": "0c33aee54acafd8d_kavinavora_30102026194557_SE_30102026_IP.pdf",
+   "bytes": 2074192,
+   "isin": "INE002A01018",
+   "doc_type": "presentation",
+   "period_end": "2026-09-30",
+   "period_type": "Q",
+   "title": "October 30, 2026",
+   "pages": 69,
+   "text_pages": 68,
+   "chars": 50235,
+   "status": "ready",
+   "note": null,
+   "filed_by": "auto",
+   "filing_evidence": {
+    "period": "'Q2 FY27'"
+   },
+   "source": "nse_announcement",
+   "source_url": "https://nsearchives.nseindia.in/corporate/kavinavora_30102026194557_SE_30102026_IP.pdf",
+   "published_at": "2026-10-30T19:47:12",
+   "added_at": "2026-12-16T07:21:10.142427",
+   "company": "Reliance Industries Limited",
+   "symbol": "RELIANCE",
+   "summaries": 0,
+   "doc_type_label": "Investor presentation",
+   "period_label": "Q2 FY27",
+   "searchable": true,
+   "display_title": "Reliance Industries Limited: Investor presentation, Q2 FY27"
+  },
+  {
+   "id": "075c98ba6154dbb2",
+   "sha256": "075c98ba6154dbb24137bb45b717410f1928f24d732cbc761768c6db13c41abe",
+   "filename": "kavinavora_01112026230907_SE_01112026.pdf",
+   "stored_name": "075c98ba6154dbb2_kavinavora_01112026230907_SE_01112026.pdf",
+   "bytes": 579520,
+   "isin": "INE002A01018",
+   "doc_type": "concall_transcript",
+   "period_end": "2026-09-30",
+   "period_type": "Q",
+   "title": "November 1, 2026",
+   "pages": 29,
+   "text_pages": 29,
+   "chars": 94063,
+   "status": "ready",
+   "note": null,
+   "filed_by": "auto",
+   "filing_evidence": {
+    "period": "'Q2 FY2026 - 2027'"
+   },
+   "source": "nse_announcement",
+   "source_url": "https://nsearchives.nseindia.in/corporate/kavinavora_01112026230907_SE_01112026.pdf",
+   "published_at": "2026-11-01T23:09:22",
+   "added_at": "2026-12-16T07:21:07.908052",
+   "company": "Reliance Industries Limited",
+   "symbol": "RELIANCE",
+   "summaries": 0,
+   "doc_type_label": "Concall transcript",
+   "period_label": "Q2 FY27",
+   "searchable": true,
+   "display_title": "Reliance Industries Limited: Concall transcript, Q2 FY27"
+  },
+  {
+   "id": "15b62bccf89efd41",
+   "sha256": "15b62bccf89efd419db6ce21d7a30d27b3caba4f3ecf9b9d3cf9da5943a34e81",
+   "filename": "kavinavora_19072026180618_SE_Transcript.pdf",
+   "stored_name": "15b62bccf89efd41_kavinavora_19072026180618_SE_Transcript.pdf",
+   "bytes": 607452,
+   "isin": "INE002A01018",
+   "doc_type": "concall_transcript",
+   "period_end": "2026-06-30",
+   "period_type": "Q",
+   "title": "July 19, 2026",
+   "pages": 32,
+   "text_pages": 32,
+   "chars": 98250,
+   "status": "ready",
+   "note": null,
+   "filed_by": "auto",
+   "filing_evidence": {
+    "period": "'Q1 FY2026 - 2027'"
+   },
+   "source": "nse_announcement",
+   "source_url": "https://nsearchives.nseindia.in/corporate/kavinavora_19072026180618_SE_Transcript.pdf",
+   "published_at": "2026-07-19T18:06:37",
+   "added_at": "2026-12-16T07:21:08.790845",
+   "company": "Reliance Industries Limited",
+   "symbol": "RELIANCE",
+   "summaries": 0,
+   "doc_type_label": "Concall transcript",
+   "period_label": "Q1 FY27",
+   "searchable": true,
+   "display_title": "Reliance Industries Limited: Concall transcript, Q1 FY27"
+  }
+ ],
+ "companies": [
+  {
+   "isin": "INE002A01018",
+   "name": "Reliance Industries Limited",
+   "symbol": "RELIANCE",
+   "documents": 3
+  }
+ ],
+ "totals": {
+  "documents": 3,
+  "pages": 130,
+  "bytes": 3261164,
+  "not_searchable": 0
+ },
+ "types": [
+  {
+   "key": "concall_transcript",
+   "label": "Concall transcript"
+  },
+  {
+   "key": "annual_report",
+   "label": "Annual report"
+  },
+  {
+   "key": "presentation",
+   "label": "Investor presentation"
+  },
+  {
+   "key": "results",
+   "label": "Results"
+  },
+  {
+   "key": "other",
+   "label": "Other"
+  }
+ ],
+ "search_engine": {
+  "kind": "fts",
+  "label": "DuckDB full-text search (BM25 ranking)"
+ }
+}

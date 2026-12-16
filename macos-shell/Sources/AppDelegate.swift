@@ -114,7 +114,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return (Bundle.main.resourceURL ?? Bundle.main.bundleURL).appendingPathComponent("ui", isDirectory: true).path
     }
 
-    private func startBackend() {
+    private func startBackend(attempt: Int = 1) {
         launchGeneration += 1
         let generation = launchGeneration
         uiReady = false
@@ -162,10 +162,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             return
         }
         backend = process
+        if attempt == 1 {
+            // The first launch after an install sometimes stalls before Python starts (uv is waiting on macOS and
+            // does nothing; a second start is quick). If no Python process exists after 40 s, start once more.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 40) { [weak self, weak process] in
+                guard let self = self, let process = process, generation == self.launchGeneration, !self.terminating,
+                      self.poller != nil, process.isRunning, !BackendProcess.hasChild(process.pid) else { return }
+                Log.write("backend pid=\(process.pid) has not started Python after 40 s; starting it once more")
+                self.startBackend(attempt: 2)
+            }
+        }
 
         let health = HealthPoller()
         poller = health
-        health.wait(port: process.port, token: process.token, timeout: 90,
+        health.wait(port: process.port, token: process.token, timeout: 300,   // generous: the first launch after an update may migrate data
                     stillRunning: { [weak process] in process?.isRunning ?? false },
                     completion: { [weak self] problem in
             guard let self = self, generation == self.launchGeneration, !self.terminating else { return }

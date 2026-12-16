@@ -253,12 +253,114 @@ class OldResultUnsupported(OldResultError):
     """Nothing is wrong with the filing; this layout (or an empty record) is simply not something we read."""
 
 
+# Bumped whenever the results-viewer reader below changes: every pre-XBRL year it handled is read again
+# (from the raw cache) so all years come from the same rules; changed figures go to the revision log.
+OLD_RESULT_PARSER_VERSION = 3
+
+
+def _close(x: float, y: float) -> bool:
+    return abs(x - y) <= max(1.0, 0.005 * abs(y))
+
+
+def _verify_unit(items: dict, n, lakh) -> None:
+    """Profit / shares must land near the reported EPS, otherwise the unit is wrong and nothing is stored."""
+    eps = n("re_basic_eps") or n("re_bsc_eps_bfr_exi") or n("re_basic_eps_for_cont_dic_opr")
+    capital, face = lakh("re_pdup"), n("re_face_val")
+    pat = items.get("pat")
+    if not (eps and capital and face) or pat is None:
+        raise OldResultError("cannot verify the unit (EPS, paid-up capital or face value is missing)")
+    shares = capital * 1e7 / face
+    implied = pat * 1e7 / shares
+    if not (0.5 <= implied / eps <= 2.0):
+        raise OldResultError(f"unit check failed: profit / shares gives EPS {implied:.2f} but the filing reports {eps:.2f}")
+    items.update({"eps_basic": eps, "eps_diluted": n("re_diluted_eps") or n("re_dil_eps_bfr_exi") or n("re_dilut_eps_for_cont_dic_opr"),
+                  "equity_capital": capital, "face_value": face, "shares_outstanding": shares})
+
+
+def _owners_profit(n, lakh) -> tuple[float | None, float | None]:
+    """(profit attributable to the owners, profit for the period). Ind-AS consolidated filings state the owners'
+    share apart (`re_pl_own_par`); older ones give it as the profit after minority interest."""
+    owners, attributable, net = lakh("re_pl_own_par"), lakh("re_con_pro_loss"), lakh("re_net_profit")
+    total = net if net not in (None, 0.0) else (attributable if attributable not in (None, 0.0) else lakh("re_proloss_ord_act"))
+    if owners not in (None, 0.0):
+        return owners, total
+    return (attributable if attributable not in (None, 0.0) else total), total
+
+
+def _old_bank(n, lakh, fmt: str) -> dict[str, float | None]:
+    """A bank's results (the banking layout, used in format1 before 2017 and in format3): interest earned and
+    expended, other income, operating expenses, provisions. Every subtotal the filing states is checked."""
+    earned, expended, other = lakh("re_int_earned"), lakh("re_int_expd"), lakh("re_oth_inc")
+    total_income, opex = lakh("re_tot_inc"), lakh("re_oper_exp")
+    total_exp, op_profit = lakh("re_tot_exp_exc_pro_cont"), lakh("re_oper_exp_bef_pro_cont")
+    provisions, exceptional = lakh("re_oth_pro_cont"), lakh("re_excepn_items") or 0.0
+    pbt, tax = lakh("re_pro_loss_bef_tax"), lakh("re_tax")
+    pat, total = _owners_profit(n, lakh)
+    if earned is None or expended is None or pbt is None or pat is None:
+        raise OldResultUnsupported("interest earned, interest expended, profit before tax or net profit is missing")
+    problems = []
+    if total_income is not None and other is not None and not _close(earned + other, total_income):
+        problems.append("interest earned plus other income does not give the total income")
+    if total_exp is not None and opex is not None and not _close(expended + opex, total_exp):
+        problems.append("interest expended plus operating expenses does not give the total expenditure")
+    if op_profit is not None and total_income is not None and total_exp is not None and not _close(total_income - total_exp, op_profit):
+        problems.append("total income less expenditure does not give the operating profit before provisions")
+    if op_profit is not None and provisions is not None and not any(
+            _close(op_profit - provisions + sign * exceptional, pbt) for sign in (1, -1)):
+        problems.append("operating profit less provisions does not give the profit before tax")
+    after_tax = lakh("re_proloss_ord_act")
+    if tax is not None and after_tax is not None and not _close(pbt - tax, after_tax):
+        problems.append("profit before tax less tax does not give the profit after tax")
+    if problems:
+        raise OldResultError("the bank layout check failed: " + "; ".join(problems))
+    items: dict[str, float | None] = {
+        "interest_earned": earned, "interest_expended": expended, "other_income": other, "operating_expenses": opex,
+        "employee_cost": lakh("re_prov_emp_pay"), "provisions": provisions, "pbt": pbt, "tax": tax, "pat": pat, "pat_total": total,
+        "minority_pat": lakh("re_minority_int") or None,
+    }
+    if exceptional:
+        items["exceptional_items"] = exceptional
+    # Year-end ratios the filing states. A 0 means "not given" (consolidated filings leave them at 0), never a ratio of 0.
+    for key, source_field in (("car_pct", "re_cap_ade_rat"), ("cet1_pct", "re_cet_1_ret")):
+        v = n(source_field)
+        if v is not None and 0 < v < 100:
+            items[key] = v
+    # NPAs only from the layout that labels gross and net apart (format3): in the older layout the field named
+    # "gross NPA" holds the net figure for some banks, so it is not used at all.
+    gross, net, gross_pct, net_pct = lakh("re_amt_grs_np_asst"), lakh("re_grs_npa"), n("re_per_grs_npa"), n("re_grs_npa_per")
+    if fmt == "format3" and gross and net and gross_pct and net_pct and gross >= net > 0 and gross_pct >= net_pct > 0:
+        items.update(gnpa=gross, nnpa=net, gnpa_pct=gross_pct, nnpa_pct=net_pct)
+    return items
+
+
+def _old_nbfc_indas(n, lakh) -> dict[str, float | None]:
+    """An NBFC's Ind-AS results (format5): interest income, fees, fair-value gains; finance costs, impairment."""
+    revenue, total_income, total = lakh("re_net_sale"), lakh("re_total_inc"), lakh("re_oth_tot_exp")
+    pbt, interest_income = lakh("re_pro_loss_bef_tax"), lakh("re_interest_inc")
+    finance, impairment, dep = lakh("re_int_new"), lakh("re_impair_fin_instr") or 0.0, lakh("re_depr_und_exp")
+    exceptional = lakh("re_excepn_items_new") or 0.0
+    if not revenue or total_income is None or total is None or pbt is None:
+        raise OldResultUnsupported("revenue, total income, total expenses or profit before tax is missing")
+    if not any(_close(total_income - total + sign * exceptional, pbt) for sign in (0, 1, -1)):
+        raise OldResultError("the layout check failed: total income less total expenses does not give the profit before tax")
+    pat, net = _owners_profit(n, lakh)
+    opex = None if finance is None else total - finance - impairment
+    return {
+        "revenue": revenue, "interest_earned": interest_income, "interest_expended": finance, "interest": finance,
+        "other_income": None if interest_income is None else total_income - interest_income, "operating_expenses": opex,
+        "employee_cost": lakh("re_staff_cost"), "depreciation": dep, "provisions": impairment or None,
+        "pbt": pbt, "tax": lakh("re_tax"), "pat": pat, "pat_total": net,
+    }
+
+
 def parse_old_result(detail: dict) -> dict[str, float]:
     """Annual P&L from the exchange's results viewer, for years filed before XBRL (figures in Rs lakh).
 
     Returns canonical line items in Rs crore (per-share items in Rs). The scale is verified, not
     assumed: profit divided by the share count must land near the reported EPS, otherwise the
-    filing is refused rather than guessed at.
+    filing is refused rather than guessed at. Layouts read: the general pre-2016 layout (format1),
+    the Ind-AS layouts (format2 and format4, and format3 when it carries those lines), the banking
+    layout (in format1 and format3) and the NBFC Ind-AS layout (format5).
     """
     d = detail.get("resultsData2") or detail.get("resultsData")
     if not isinstance(d, dict):
@@ -271,25 +373,34 @@ def parse_old_result(detail: dict) -> dict[str, float]:
         return None if v is None else v / 100.0
 
     fmt = detail.get("resultFormat")
-    if fmt not in ("format1", "format2"):
-        raise OldResultUnsupported(f"results layout '{fmt}' is not mapped (banks, NBFCs and insurers filed different layouts)")
+    if fmt not in ("format1", "format2", "format3", "format4", "format5"):
+        raise OldResultUnsupported(f"results layout '{fmt}' is not mapped (insurers and some older filings used other layouts)")
+    items: dict[str, float | None]
+    if n("re_int_earned") is not None and n("re_int_expd") is not None:
+        items = _old_bank(n, lakh, fmt)
+        items["depreciation"] = None
+    elif fmt == "format5":
+        items = _old_nbfc_indas(n, lakh)
+    else:
+        items = _old_general(n, lakh, "format1" if fmt == "format1" else "indas")
+    _verify_unit(items, n, lakh)
+    return {k: v for k, v in items.items() if v is not None}
+
+
+def _old_general(n, lakh, layout: str) -> dict[str, float | None]:
+    """A company's results in the general layouts: format1 (before Ind-AS) or the Ind-AS ones."""
     pbt, tax = lakh("re_pro_loss_bef_tax"), lakh("re_tax")
     total, dep = lakh("re_oth_tot_exp"), lakh("re_depr_und_exp")
-    attributable, net = lakh("re_con_pro_loss"), lakh("re_net_profit")
-    pat = attributable if attributable not in (None, 0.0) else net
+    pat, net = _owners_profit(n, lakh)
     if pat is None or pbt is None or total is None or dep is None:
         raise OldResultUnsupported("profit before tax, net profit, total expenditure or depreciation is missing")
-
-    def close(x: float, y: float) -> bool:
-        return abs(x - y) <= max(1.0, 0.005 * abs(y))
-
     items: dict[str, float | None] = {}
-    if fmt == "format1":
+    if layout == "format1":
         # Pre-2016 layout: net sales + other operating income = total income from operations; total expenditure
         # includes depreciation and excludes interest; the filing states the resulting operating profit.
         sales, other_operating, stated = lakh("re_net_sale"), lakh("re_oth_opr_inc") or 0.0, lakh("re_pro_bef_inc_int_excep")
         revenue = lakh("re_gro_inc") or (None if sales is None else sales + other_operating)
-        if not revenue or stated is None or not close(revenue - total, stated):
+        if not revenue or stated is None or not _close(revenue - total, stated):
             raise OldResultError("the layout check failed: income from operations less total expenditure does not give the "
                                  "operating profit the filing states")
         items.update(revenue=revenue, total_expenses=total - dep, interest=lakh("re_int_new"), other_income=lakh("re_oth_inc_new"))
@@ -298,8 +409,7 @@ def parse_old_result(detail: dict) -> dict[str, float]:
         # finance costs and depreciation, so finance costs are what remains after the listed lines.
         revenue, total_income = lakh("re_net_sale"), lakh("re_total_inc") or lakh("re_gro_inc")
         exceptional = lakh("re_excepn_items_new") or 0.0
-        if not revenue or total_income is None or not (close(total_income - total, pbt) or close(total_income - total - exceptional, pbt)
-                                                       or close(total_income - total + exceptional, pbt)):
+        if not revenue or total_income is None or not any(_close(total_income - total + sign * exceptional, pbt) for sign in (0, 1, -1)):
             raise OldResultError("the layout check failed: total income less total expenses does not give the profit before tax")
         parts = [lakh(k) for k in ("re_rawmat_consump", "re_pur_trd_goods", "re_inc_dre_sttr", "re_staff_cost", "re_oth_exp")]
         operating = sum(x for x in parts if x is not None)
@@ -307,24 +417,12 @@ def parse_old_result(detail: dict) -> dict[str, float]:
         items.update(revenue=revenue, other_income=total_income - revenue)
         if all(x is not None for x in parts) and finance >= -0.5:
             items.update(total_expenses=operating, interest=max(finance, 0.0))
-    eps = n("re_basic_eps") or n("re_bsc_eps_bfr_exi")
-    capital, face = lakh("re_pdup"), n("re_face_val")
-    if not (eps and capital and face):
-        raise OldResultError("cannot verify the unit (EPS, paid-up capital or face value is missing)")
-    shares = capital * 1e7 / face
-    implied = pat * 1e7 / shares
-    if not (0.5 <= implied / eps <= 2.0):
-        raise OldResultError(f"unit check failed: profit / shares gives EPS {implied:.2f} but the filing reports {eps:.2f}")
-    items.update({
-        "pbt": pbt, "tax": tax, "pat": pat, "pat_total": net, "eps_basic": eps,
-        "eps_diluted": n("re_diluted_eps") or n("re_dil_eps_bfr_exi"), "equity_capital": capital, "face_value": face,
-        "shares_outstanding": shares, "depreciation": dep, "minority_pat": lakh("re_minority_int"),
-    })
+    items.update({"pbt": pbt, "tax": tax, "pat": pat, "pat_total": net, "depreciation": dep, "minority_pat": lakh("re_minority_int")})
     if "total_expenses" in items:
         items.update({"employee_cost": lakh("re_staff_cost"), "raw_material_cost": lakh("re_rawmat_consump"),
                       "purchases_stock_in_trade": lakh("re_pur_trd_goods"), "change_in_inventory": lakh("re_inc_dre_sttr"),
                       "other_expenses": lakh("re_oth_exp")})
-    return {k: v for k, v in items.items() if v is not None}
+    return items
 
 
 SAFE_DOC = re.compile(r"^[A-Za-z0-9_.\-() ]{5,200}\.(pdf|zip)$", re.I)

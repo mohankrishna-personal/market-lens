@@ -1,0 +1,210 @@
+{
+ "document": {
+  "id": "075c98ba6154dbb2",
+  "sha256": "075c98ba6154dbb24137bb45b717410f1928f24d732cbc761768c6db13c41abe",
+  "filename": "kavinavora_01112026230907_SE_01112026.pdf",
+  "stored_name": "075c98ba6154dbb2_kavinavora_01112026230907_SE_01112026.pdf",
+  "bytes": 579520,
+  "isin": "INE002A01018",
+  "doc_type": "concall_transcript",
+  "period_end": "2026-09-30",
+  "period_type": "Q",
+  "title": "November 1, 2026",
+  "pages": 29,
+  "text_pages": 29,
+  "chars": 94063,
+  "status": "ready",
+  "note": null,
+  "filed_by": "auto",
+  "filing_evidence": {
+   "period": "'Q2 FY2026 - 2027'"
+  },
+  "source": "nse_announcement",
+  "source_url": "https://nsearchives.nseindia.in/corporate/kavinavora_01112026230907_SE_01112026.pdf",
+  "published_at": "2026-11-01T23:09:22",
+  "added_at": "2026-12-16T07:21:07.908052",
+  "company": "Reliance Industries Limited",
+  "symbol": "RELIANCE",
+  "summaries": 0,
+  "doc_type_label": "Concall transcript",
+  "period_label": "Q2 FY27",
+  "searchable": true,
+  "display_title": "Reliance Industries Limited: Concall transcript, Q2 FY27"
+ },
+ "summary": null,
+ "tone": {
+  "scope": "the whole transcript (speakers could not be told apart)",
+  "score": 0.631,
+  "positive": 230,
+  "negative": 52,
+  "uncertain": 70,
+  "words": 16238,
+  "negated_positive": 2,
+  "uncertain_per_100": 0.43,
+  "top_positive": [
+   [
+    "growth",
+    60
+   ],
+   [
+    "strong",
+    21
+   ],
+   [
+    "growing",
+    15
+   ],
+   [
+    "improve",
+    11
+   ],
+   [
+    "benefit",
+    8
+   ],
+   [
+    "better",
+    8
+   ],
+   [
+    "expand",
+    6
+   ],
+   [
+    "positive",
+    6
+   ]
+  ],
+  "top_negative": [
+   [
+    "dropped",
+    5
+   ],
+   [
+    "risk",
+    5
+   ],
+   [
+    "decline",
+    4
+   ],
+   [
+    "loss",
+    3
+   ],
+   [
+    "problem",
+    3
+   ],
+   [
+    "volatility",
+    3
+   ],
+   [
+    "concerned",
+    2
+   ],
+   [
+    "disruption",
+    2
+   ]
+  ],
+  "reason": null,
+  "label": "clearly positive wording",
+  "formula_id": "concall_tone",
+  "method": "(positive words \u2212 negative words) / (positive + negative words); a negated positive word counts as negative. A word count, not a judgement of the results."
+ },
+ "reported": {
+  "columns": [
+   {
+    "label": "This quarter",
+    "period": "Q2 FY27",
+    "period_end": "2026-09-30"
+   },
+   {
+    "label": "Previous quarter",
+    "period": "Q1 FY27",
+    "period_end": "2026-06-30"
+   },
+   {
+    "label": "Same quarter last year",
+    "period": "Q2 FY26",
+    "period_end": "2025-09-30"
+   }
+  ],
+  "rows": [
+   {
+    "key": "revenue",
+    "label": "Sales",
+    "unit": "INR_CR",
+    "values": [
+     332861.0,
+     311850.0,
+     258898.0
+    ],
+    "yoy_pct": 28.5684
+   },
+   {
+    "key": "operating_profit",
+    "label": "Operating profit",
+    "unit": "INR_CR",
+    "values": [
+     56616.0,
+     47517.0,
+     45885.0
+    ],
+    "yoy_pct": 23.3867
+   },
+   {
+    "key": "opm",
+    "label": "OPM %",
+    "unit": "pct",
+    "values": [
+     17.0089,
+     15.2371,
+     17.7232
+    ],
+    "yoy_pct": null
+   },
+   {
+    "key": "pat",
+    "label": "Net profit",
+    "unit": "INR_CR",
+    "values": [
+     25548.0,
+     20946.0,
+     18165.0
+    ],
+    "yoy_pct": 40.6441
+   },
+   {
+    "key": "eps",
+    "label": "EPS (Rs)",
+    "unit": "INR",
+    "values": [
+     18.8783,
+     15.4777,
+     13.4237
+    ],
+    "yoy_pct": 40.6337
+   }
+  ],
+  "basis": "C",
+  "unit": "Rs crore",
+  "source": "nse_results, nse_xbrl",
+  "status": "reported",
+  "filed_at": "2026-10-30T21:32:55",
+  "link": {
+   "path": "/company/INE002A01018",
+   "tab": "financials"
+  }
+ },
+ "previous_guidance": {
+  "available": false,
+  "period": "Q1 FY27",
+  "doc_id": "15b62bccf89efd41",
+  "reason": "The previous quarter's transcript is in the library but has not been summarised yet."
+ },
+ "can_summarise": true,
+ "job": null
+}

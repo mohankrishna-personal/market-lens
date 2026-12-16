@@ -4,7 +4,7 @@ import { LineChart, SearchX, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Change } from "@/components/Num";
 import { PriceChart } from "@/components/PriceChart";
-import { Card, EmptyState, ErrorState, PlannedState } from "@/components/States";
+import { Card, EmptyState, ErrorState } from "@/components/States";
 import { Button } from "@/components/ui/button";
 import { Skeleton, SkeletonRows } from "@/components/ui/skeleton";
 import { api, ApiError } from "@/lib/api";
@@ -14,6 +14,8 @@ import { openTab } from "@/lib/tabs";
 import type { Basis, CompanyHeader } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { FilingsTab } from "./FilingsTab";
+import { DocumentsTab } from "./DocumentsTab";
+import { NotesTab } from "./NotesTab";
 import { FinancialsTab } from "./FinancialsTab";
 import { Header } from "./Header";
 import { OverviewTab } from "./OverviewTab";
@@ -27,8 +29,6 @@ import { ValuationTab } from "./ValuationTab";
 interface TabDef {
   key: string;
   label: string;
-  phase?: number;
-  coming?: string;
 }
 
 const TABS: TabDef[] = [
@@ -42,8 +42,8 @@ const TABS: TabDef[] = [
   { key: "valuation", label: "Valuation" },
   { key: "scorecard", label: "Scorecard & red flags" },
   { key: "filings", label: "Filings & news" },
-  { key: "notes", label: "Notes", phase: 5,
-    coming: "Your investment thesis with dates, review reminders and an add-to-journal option." },
+  { key: "documents", label: "Documents" },
+  { key: "notes", label: "Notes" },
 ];
 
 export function Company() {
@@ -134,7 +134,7 @@ export function Company() {
   return (
     <div className="min-w-0">
       <div className="px-4 pt-4">
-        <Header head={h} watchRef={watchRef} />
+        <Header head={h} watchRef={watchRef} basis={basis} />
       </div>
 
       <div className="no-print sticky top-0 z-30 mt-3 border-b border-line bg-bg px-4">
@@ -146,7 +146,7 @@ export function Company() {
                 role="tab"
                 type="button"
                 aria-selected={t.key === tab}
-                title={`${t.label}${t.phase ? ` (arrives in Phase ${t.phase})` : ""}${i < 9 ? ` · press ${i + 1}` : ""}`}
+                title={`${t.label}${i < 9 ? ` · press ${i + 1}` : ""}`}
                 onClick={() => setTab(t.key)}
                 className={cn(
                   "flex h-9 shrink-0 items-center gap-1.5 border-b-2 px-2.5 text-[12.5px] font-medium transition-colors",
@@ -154,7 +154,6 @@ export function Company() {
                 )}
               >
                 {t.label}
-                {t.phase ? <span className="rounded bg-surface-3 px-1 text-[9.5px] font-semibold text-faint">P{t.phase}</span> : null}
               </button>
             ))}
           </div>
@@ -206,14 +205,8 @@ export function Company() {
         {tab === "valuation" ? <ValuationTab head={h} /> : null}
         {tab === "scorecard" ? <ScorecardTab head={h} onOpenTab={setTab} /> : null}
         {tab === "filings" ? <FilingsTab head={h} /> : null}
-        {active.phase ? (
-          <div className="rounded-xl border border-dashed border-line-strong bg-surface">
-            <PlannedState title={active.label} phase={active.phase}>
-              <p>{active.coming}</p>
-              <p className="mt-2 text-faint">Nothing is shown here until it works with real data.</p>
-            </PlannedState>
-          </div>
-        ) : null}
+        {tab === "documents" ? <DocumentsTab head={h} /> : null}
+        {tab === "notes" ? <NotesTab head={h} /> : null}
       </div>
     </div>
   );

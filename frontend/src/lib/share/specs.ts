@@ -194,27 +194,28 @@ export function peadScannerSpec(data: PeadScanner, opts: { screen: string; sessi
   const screen = data.screens[opts.screen];
   const rows = opts.rows ?? data.rows;
   const ar = (v: number | null | undefined): Cell => (isNum(v) ? signedPct(v * 100, 2) : null);
+  // Most important first: when the card is too narrow for every column, the ones on the right are left out (and counted).
   const columns: TableColumn[] = [
-    { header: "Company", minWidth: 110 }, { header: "Quarter" }, { header: "Day 0" },
-    { header: "SUE", align: "right" }, { header: "Sales YoY", align: "right" }, { header: "PAT YoY", align: "right" }, { header: "Margin Δ", align: "right" },
-    { header: "Gap", align: "right" }, { header: "Vol ×", align: "right" }, { header: "AR Day 0", align: "right" }, { header: "CAR so far", align: "right" },
-    { header: "M-cap", align: "right" }, { header: "Stage" }, { header: "Score", align: "right" },
+    { header: "Company", minWidth: 110 }, { header: "Quarter" }, { header: "Day 0" }, { header: "Stage" }, { header: "Score", align: "right" },
+    { header: "SUE", align: "right" }, { header: "Gap", align: "right" }, { header: "Vol ×", align: "right" }, { header: "AR Day 0", align: "right" },
+    { header: "CAR so far", align: "right" }, { header: "Sales YoY", align: "right" }, { header: "PAT YoY", align: "right" },
+    { header: "Margin Δ", align: "right" }, { header: "M-cap", align: "right" },
   ];
   const table: Cell[][] = rows.map((r) => [
     { text: `${r.symbol ?? r.isin}${r.basis === "S" ? " (S)" : ""}`, bold: true },
     r.fiscal_label,
     r.day0 ? fmtDate(r.day0) : null,
+    STAGE_WORDS[r.stage] ?? r.stage,
+    isNum(r.pead_score) ? { text: fmtNumber(r.pead_score, 0), bold: true } : null,
     isNum(r.sue) ? { text: `${r.sue > 0 ? "+" : r.sue < 0 ? "−" : ""}${fmtNumber(Math.abs(r.sue), 2, "international")}`, tone: toneOf(r.sue) } : null,
-    signedPct(r.rev_yoy),
-    signedPct(r.pat_yoy),
-    isNum(r.margin_yoy_bps) ? { text: `${r.margin_yoy_bps > 0 ? "+" : r.margin_yoy_bps < 0 ? "−" : ""}${fmtNumber(Math.abs(r.margin_yoy_bps), 0, "international")} bps`, tone: toneOf(r.margin_yoy_bps) } : null,
     r.gap_meaningful === false ? null : signedPct(r.gap_pct),
     isNum(r.vol_ratio) ? `${fmtNumber(r.vol_ratio, 1)}×` : null,
     ar(r.ar0),
     ar(r.car_so_far),
+    signedPct(r.rev_yoy),
+    signedPct(r.pat_yoy),
+    isNum(r.margin_yoy_bps) ? { text: `${r.margin_yoy_bps > 0 ? "+" : r.margin_yoy_bps < 0 ? "−" : ""}${fmtNumber(Math.abs(r.margin_yoy_bps), 0, "international")} bps`, tone: toneOf(r.margin_yoy_bps) } : null,
     isNum(r.mcap_cr) ? fmtCrore(r.mcap_cr) : null,
-    STAGE_WORDS[r.stage] ?? r.stage,
-    isNum(r.pead_score) ? { text: fmtNumber(r.pead_score, 0), bold: true } : null,
   ]);
   return {
     title: `PEAD scanner: ${screen?.name ?? "Latest results"}`,

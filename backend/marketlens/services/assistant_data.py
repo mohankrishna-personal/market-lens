@@ -32,7 +32,7 @@ def fmt(v, unit: str = "") -> str:
     digits = str(n)
     if len(digits) > 3:
         head, tail = digits[:-3], digits[-3:]
-        groups = []
+        groups: list[str] = []
         while len(head) > 2:
             groups.insert(0, head[-2:])
             head = head[:-2]
@@ -214,7 +214,7 @@ def scores_and_flags(isin: str, head: dict | None = None) -> dict | None:
     checked = [f for f in flags if f.get("triggered") is not None]
     if checked and not fired:
         lines.append(f"No red flag fired among the {len(checked)} checks that could be run.")
-    unchecked = [f.get("title") for f in flags if f.get("triggered") is None and f.get("title")]
+    unchecked = [str(f["title"]) for f in flags if f.get("triggered") is None and f.get("title")]
     if unchecked:
         lines.append("Checks that could not be run (the data they need is not loaded): " + "; ".join(unchecked) + ".")
     fz = sc.get("forensics") or {}

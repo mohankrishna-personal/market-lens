@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import statistics
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 import numpy as np
 import pandas as pd
@@ -107,29 +107,38 @@ class EventContext:
     surveillance: dict[str, list[str]] | None = None      # ISIN -> lists it is on today; None: lists not fetched
 
     @classmethod
-    def load(cls, isin: str | None = None) -> EventContext:
+    def load(cls, isin: str | None = None, as_of: date | None = None) -> EventContext:
+        """With `as_of`, only what had been published by the end of that day (point-in-time screens)."""
         ctx = cls()
         where, params = ("WHERE isin = ?", [isin]) if isin else ("", [])
-        for r in duck.rows(f"SELECT isin, as_of, pledged_pct_promoter, source FROM promoter_pledge {where} "
-                           f"ORDER BY isin, as_of, CASE source WHEN 'nse_pledge' THEN 1 ELSE 0 END", params):
+        pledge_pit = ""
+        if as_of is not None:
+            pledge_pit = f"{'AND' if where else 'WHERE'} COALESCE(CAST(broadcast_at AS DATE), as_of + INTERVAL 30 DAY) <= ?"
+        for r in duck.rows(f"SELECT isin, as_of, pledged_pct_promoter, source FROM promoter_pledge {where} {pledge_pit} "
+                           f"ORDER BY isin, as_of, CASE source WHEN 'nse_pledge' THEN 1 ELSE 0 END",
+                           [*params, *([as_of] if as_of is not None else [])]):
             series = ctx.pledge.setdefault(r["isin"], [])
             if series and series[-1][0] == r["as_of"]:
                 series[-1] = (r["as_of"], r["pledged_pct_promoter"])
             else:
                 series.append((r["as_of"], r["pledged_pct_promoter"]))
         best: dict[tuple[str, date], tuple[int, float | None]] = {}
-        for r in duck.rows(f"SELECT isin, period_end, pct, source FROM shareholding {where} {'AND' if where else 'WHERE'} category = 'promoter'", params):
+        holding_pit = " AND COALESCE(CAST(filed_at AS DATE), period_end + INTERVAL 30 DAY) <= ?" if as_of is not None else ""
+        for r in duck.rows(f"SELECT isin, period_end, pct, source FROM shareholding {where} {'AND' if where else 'WHERE'} "
+                           f"category = 'promoter'{holding_pit}", [*params, *([as_of] if as_of is not None else [])]):
             rank = 2 if r["source"] == "nse_shp_xbrl" else 1
             k = (r["isin"], r["period_end"])
             if k not in best or rank > best[k][0]:
                 best[k] = (rank, r["pct"])
         for (i, d), (_, pct) in sorted(best.items()):
             ctx.promoter.setdefault(i, []).append((d, pct))
-        since = duck.now() - timedelta(days=730)
+        # Today: everything published (no upper bound). A past date: what was published by the end of that day.
+        end = datetime.combine(as_of, datetime.max.time()) if as_of is not None else datetime(2999, 1, 1)
+        since = (end if as_of is not None else duck.now()) - timedelta(days=730)
         and_ = "AND isin = ?" if isin else ""
         for r in duck.rows(f"SELECT isin, subject, text, category, broadcast_at FROM announcements WHERE broadcast_at >= ? "
-                           f"AND category IN ('auditor', 'rating') AND isin IS NOT NULL {and_} ORDER BY broadcast_at DESC",
-                           [since, *params]):
+                           f"AND broadcast_at <= ? AND category IN ('auditor', 'rating') AND isin IS NOT NULL {and_} "
+                           f"ORDER BY broadcast_at DESC", [since, end, *params]):
             row = {"subject": r["subject"], "text": r["text"], "date": r["broadcast_at"].date().isoformat()}
             if r["category"] == "auditor":
                 ctx.auditor.setdefault(r["isin"], []).append(row)
@@ -139,14 +148,16 @@ class EventContext:
             if r["category"] == "rating":
                 ctx.with_ratings.add(r["isin"])
         ctx.with_announcements = {r["isin"] for r in duck.rows(
-            f"SELECT DISTINCT isin FROM announcements WHERE isin IS NOT NULL {and_}", params)}
+            f"SELECT DISTINCT isin FROM announcements WHERE isin IS NOT NULL AND broadcast_at <= ? {and_}", [end, *params])}
         for r in duck.rows(f"SELECT isin, agency, rating, action, rated_on FROM credit_ratings WHERE isin IS NOT NULL {and_} "
-                           f"AND COALESCE(rated_on, CAST(broadcast_at AS DATE)) >= ? ORDER BY rated_on DESC NULLS LAST",
-                           [*params, since.date()]):
+                           f"AND COALESCE(rated_on, CAST(broadcast_at AS DATE)) >= ? "
+                           f"AND COALESCE(CAST(broadcast_at AS DATE), rated_on) <= ? ORDER BY rated_on DESC NULLS LAST",
+                           [*params, since.date(), end.date()]):
             ctx.ratings.setdefault(r["isin"], []).append({"action": r["action"], "agency": r["agency"], "rating": r["rating"],
                                                           "date": r["rated_on"].isoformat() if r["rated_on"] else None})
             ctx.with_ratings.add(r["isin"])
-        if duck.scalar("SELECT count(*) FROM surveillance_meta"):
+        if as_of is None and duck.scalar("SELECT count(*) FROM surveillance_meta"):
+            # Today's lists only: for a past date the check stays "not checked" (the lists are tracked from Dec 2026).
             ctx.surveillance = {}
             for r in duck.rows("SELECT s.isin, s.list, s.stage FROM surveillance s JOIN surveillance_meta m ON m.list = s.list "
                                f"AND m.as_of = s.last_seen WHERE s.isin IS NOT NULL {and_}", params):

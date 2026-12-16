@@ -84,3 +84,11 @@ describe("measure tool", () => {
     expect(cagr(0, 150, 800)).toBeNull();
   });
 });
+
+describe("negative rupee amounts", () => {
+  it("put the minus sign before the rupee symbol", () => {
+    expect(fmtPrice(-4.06, "indian")).toBe("-₹4.06");
+    expect(fmtCrore(-1234, "indian")).toBe("-₹1,234 Cr");
+    expect(fmtCrore(-250000, "indian")).toBe("-₹2.50 L Cr");
+  });
+});

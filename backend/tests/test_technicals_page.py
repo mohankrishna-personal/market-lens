@@ -467,7 +467,12 @@ def test_scan_finds_the_planted_events_and_matches_each_stock_page(market):
     assert sc["data_breaks"][0]["move_pct"] == pytest.approx(-40.0, abs=1.5)
 
     assert sc["rsi"]["reason"] is None and sc["rsi"]["as_of"] == sc["as_of"]
-    assert "GOLD" in {r["symbol"] for r in sc["rsi"]["overbought"]} and [r["symbol"] for r in sc["rsi"]["oversold"]] == ["FALL"]
+    # FLAT never moved: no RSI (not 100). DEMT's last session is a data break: left out, not "oversold".
+    # WAVE and DEMR end in a long slide of their sine path, so they are genuinely oversold; FALL (straight down) is lowest.
+    overbought = {r["symbol"] for r in sc["rsi"]["overbought"]}
+    assert "GOLD" in overbought and "FLAT" not in overbought and "DEMT" not in overbought
+    assert {r["symbol"] for r in sc["rsi"]["oversold"]} == {"FALL", "WAVE", "DEMR"} and sc["rsi"]["oversold"][0]["symbol"] == "FALL"
+    assert sc["rsi"]["left_out"] == 1 and all(r["spans_break"] is False for r in sc["rsi"]["oversold"])
     assert sc["rsi"]["oversold"][0]["rsi"] == pytest.approx(S.analysis(FALL)["summary"]["rsi"]["v"], abs=0.01)
 
     # Every scan row is on that stock's own page with the same numbers.

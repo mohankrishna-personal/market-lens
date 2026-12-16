@@ -19,6 +19,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from . import config
 from .api.routes import router
 from .api.routes_docs import router as docs_router
+from .api.routes_notes import router as notes_router
 from .api.routes_portfolio import router as portfolio_router
 from .api.routes_pulse import router as pulse_router
 from .api.routes_technicals import router as technicals_router
@@ -129,6 +130,7 @@ def create_app(token: str, static_dir: str | None = None, port: int | None = Non
     app.include_router(docs_router)
     app.include_router(technicals_router)
     app.include_router(templates_router)
+    app.include_router(notes_router)
 
     root = Path(static_dir) if static_dir else None
     if root and (root / "index.html").exists():

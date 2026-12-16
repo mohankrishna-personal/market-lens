@@ -6,6 +6,7 @@ load      load cached files into the database (the app must be closed)
 formulas  print the formula catalogue as Markdown
 adjust    re-read stored corporate actions and rebuild the price-adjustment factors (the app must be closed)
 pead      rebuild adjustment factors, then the PEAD event database (the app must be closed)
+old-results  re-read annual results filed before XBRL with the current reader, from the cache (the app must be closed)
 """
 from __future__ import annotations
 
@@ -32,6 +33,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("formulas")
     sub.add_parser("adjust", help="re-read stored corporate actions and rebuild the adjustment factors (no network)")
     sub.add_parser("pead", help="rebuild adjustment factors, then the PEAD event database (no network)")
+    sub.add_parser("old-results", help="re-read annual results filed before XBRL with the current reader, from the cache (the app must be closed)")
     pu = sub.add_parser("pulse", help="Market Pulse: fetch today's NSE reports, optionally derivatives history, then rebuild breadth and mood")
     pu.add_argument("--history-years", type=float, default=0.0, help="also backfill participant and option open interest (2 = about half an hour; it pauses while the Mac sleeps)")
     pu.add_argument("--no-fetch", action="store_true", help="only rebuild breadth and mood from what is stored (no network)")
@@ -96,6 +98,13 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{i}/{len(symbols)} {symbol}: {'ok' if path else 'no data'}", flush=True)
             time.sleep(1.0)
         print({"ok": ok, "failed": failed, "already_cached": skipped}, flush=True)
+        return 0
+    if args.command == "old-results":
+        from .ingest import filings
+        from .services import snapshot
+
+        print(filings.reread_old_annuals(), flush=True)
+        print({"snapshot_rows": snapshot.rebuild()}, flush=True)
         return 0
     if args.command in ("adjust", "pead"):
         from .db import sqlite

@@ -440,3 +440,82 @@ def test_original_and_restated_year_are_applied_in_filing_order(fresh_db, fixtur
     rev = duck.one("SELECT CAST(old_value AS DOUBLE) AS o, CAST(new_value AS DOUBLE) AS n FROM fundamental_revisions WHERE line_item = 'other_income'")
     assert rev == {"o": pytest.approx(8495.19), "n": pytest.approx(8595.19)}
     assert filings._load_old_annuals(RIL, "RELIANCE", FakeApi(), later_first, 8, stats) == 0       # nothing is re-read
+
+
+# ----------------------------------------------------------------------------- results viewer: banks, NBFCs, FY2018 layouts
+# Real filings from the exchange's results viewer (figures in Rs lakh), copied from the raw cache on 16 Dec 2026.
+# Expected values are the filing's own lines divided by 100 (crore), checked by hand against each other below.
+
+def test_bank_results_before_xbrl_in_the_general_layout(fixtures):
+    from marketlens.providers import nse_filings as N
+
+    s = N.parse_old_result(_json(fixtures, "detail_HDFCBANK_1006252.json"))          # HDFC Bank standalone, FY2016 (format1)
+    assert s["interest_earned"] == pytest.approx(60221.45) and s["interest_expended"] == pytest.approx(32629.93)
+    assert s["other_income"] == pytest.approx(10751.72) and s["operating_expenses"] == pytest.approx(16979.69)
+    assert s["employee_cost"] == pytest.approx(5702.20) and s["provisions"] == pytest.approx(2725.61)
+    # 60,221.45 + 10,751.72 - 32,629.93 - 16,979.69 - 2,725.61 = 18,637.94 profit before tax; less 6,341.71 tax = 12,296.23
+    assert s["pbt"] == pytest.approx(18637.94) and s["tax"] == pytest.approx(6341.71) and s["pat"] == pytest.approx(12296.23)
+    assert s["eps_basic"] == pytest.approx(48.8) and s["car_pct"] == pytest.approx(15.5)
+    assert "revenue" not in s and "depreciation" not in s and "gnpa" not in s      # no NPA from this layout's ambiguous field
+    c = N.parse_old_result(_json(fixtures, "detail_HDFCBANK_1006253.json"))          # consolidated: profit after minority interest
+    assert c["pat"] == pytest.approx(12793.89) and c["pat_total"] == pytest.approx(12817.33) and c["minority_pat"] == pytest.approx(19.72)
+    assert "car_pct" not in c                                                         # filed as 0: not given, never "0%"
+
+
+def test_bank_layout_with_npas_a_loss_and_an_exceptional_gain(fixtures):
+    from marketlens.providers import nse_filings as N
+
+    h = N.parse_old_result(_json(fixtures, "detail_HDFCBANK_1038632.json"))          # HDFC Bank standalone, FY2018 (format3)
+    assert (h["gnpa"], h["nnpa"], h["gnpa_pct"], h["nnpa_pct"]) == pytest.approx((8606.97, 2601.02, 1.3, 0.4))
+    assert h["cet1_pct"] == pytest.approx(14.8) and h["pat"] == pytest.approx(17486.75)
+    sbi = _json(fixtures, "detail_SBIN_1046383.json")                                # SBI standalone, FY2018: a loss year
+    s = N.parse_old_result(sbi)
+    # Operating profit 54,074.78 - provisions 75,039.19 + exceptional gain 5,436.17 = -15,528.24; tax credit 8,980.79.
+    assert s["pbt"] == pytest.approx(-15528.24) and s["exceptional_items"] == pytest.approx(5436.17)
+    assert s["pat"] == pytest.approx(-6547.45) and s["eps_basic"] == pytest.approx(-7.67) and s["gnpa"] == pytest.approx(223427.46)
+    broken = json.loads(json.dumps(sbi))
+    broken["resultsData2"]["re_oth_pro_cont"] = "6503919"                            # provisions off by Rs 10,000 crore
+    with pytest.raises(N.OldResultError, match="bank layout check failed: operating profit less provisions"):
+        N.parse_old_result(broken)
+
+
+def test_fy2018_general_and_nbfc_layouts(fixtures):
+    from marketlens.providers import nse_filings as N
+
+    r = N.parse_old_result(_json(fixtures, "detail_RELIANCE_1038931.json"))         # Reliance consolidated, FY2018 (format4)
+    assert r["revenue"] == pytest.approx(408265.0) and r["pbt"] == pytest.approx(49367.0)
+    assert r["pat"] == pytest.approx(36075.0) and r["pat_total"] == pytest.approx(36080.0)   # owners' share, apart from minority
+    assert r["eps_basic"] == pytest.approx(60.94) and r["depreciation"] == pytest.approx(16706.0)
+    b = N.parse_old_result(_json(fixtures, "detail_BAJFINANCE_1064622.json"))       # Bajaj Finance standalone, FY2019 (format5)
+    # Revenue 15,345.64 interest + 1,630.90 fees + 256.73 fair-value gains + 62.90 services + 87.80 other = 17,383.97;
+    # expenses 11,365.55 = 5,938.85 finance + 1,476.29 impairment + 3,950.41 the rest; PBT 17,400.85 - 11,365.55 = 6,035.30.
+    assert b["revenue"] == pytest.approx(17383.97) and b["interest_earned"] == pytest.approx(15345.64)
+    assert b["interest_expended"] == pytest.approx(5938.85) and b["provisions"] == pytest.approx(1476.29)
+    assert b["operating_expenses"] == pytest.approx(3950.41) and b["pbt"] == pytest.approx(6035.30)
+    assert b["pat"] == pytest.approx(3890.34) and b["eps_basic"] == pytest.approx(67.52)
+    p = N.parse_old_result(_json(fixtures, "detail_PFC_1049466.json"))              # PFC standalone, FY2018 (format3, general lines)
+    assert p["revenue"] == pytest.approx(26414.47) and p["pat"] == pytest.approx(5855.22) and p["eps_basic"] == pytest.approx(22.18)
+
+
+def test_years_read_by_an_older_viewer_reader_are_read_again_once(fresh_db, fixtures):
+    """A bank year the old reader could not read is read again by the new one (from the cache), then not again."""
+    from marketlens.db import duck
+    from marketlens.ingest import filings
+    from marketlens.providers import nse_filings as N
+
+    hdfc = "INE040A01018"
+    ref = N.FilingRef("HDFCBANK", hdfc, "S", "A", date(2015, 4, 1), date(2016, 3, 31), "1006252", "Audited",
+                      datetime(2016, 4, 29, 11, 48), None, "nse_results", detail={"params": "p", "seq": "1006252"})
+    filings._remember(hdfc, ref, "unsupported", "profit before tax, net profit, total expenditure or depreciation is missing", version=2)
+
+    class FakeApi:
+        def result_detail(self, symbol, r):
+            return _json(fixtures, "detail_HDFCBANK_1006252.json")
+
+    stats = {"new": 0, "changed": 0, "quarantined": 0}
+    assert filings._load_old_annuals(hdfc, "HDFCBANK", FakeApi(), [ref], 8, stats) == 1
+    got = duck.one("SELECT CAST(value AS DOUBLE) AS v, source, filed_at FROM fundamentals WHERE line_item = 'interest_earned'")
+    assert got == {"v": pytest.approx(60221.45), "source": filings.SOURCE_VIEWER, "filed_at": datetime(2016, 4, 29, 11, 48)}
+    assert duck.one("SELECT status, parser_version FROM result_filings WHERE seq = '1006252'") == {
+        "status": "loaded", "parser_version": N.OLD_RESULT_PARSER_VERSION}
+    assert filings._load_old_annuals(hdfc, "HDFCBANK", FakeApi(), [ref], 8, stats) == 0     # read once, not on every refresh

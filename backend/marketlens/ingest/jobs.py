@@ -355,6 +355,19 @@ def job_market_history(state: JobState, years: float = 2.0) -> dict:
     return stats
 
 
+def job_old_results(state: JobState) -> dict:
+    """Re-read annual results filed before XBRL with the current reader (banks, NBFCs, FY2018 layouts), from the cache."""
+    from ..services import snapshot
+    from . import filings
+
+    stats = filings.reread_old_annuals(state=state)
+    if state.cancel.is_set():
+        return stats
+    state.progress = "rebuilding screener snapshot"
+    stats["snapshot_rows"] = snapshot.rebuild()
+    return stats
+
+
 def job_alerts(state: JobState, alert_id: int | None = None) -> dict:
     from ..services import alerts
 
@@ -375,6 +388,7 @@ JOBS: dict[str, tuple[str, Callable]] = {
     "market_pulse": ("Market Pulse update (FII/DII, ASM/GSM, deals, IPOs, derivatives, mood, alerts)", job_market_pulse),
     "market_history": ("Market Pulse history (participant and option open interest, two years)", job_market_history),
     "alerts": ("Check alerts now", job_alerts),
+    "old_results": ("Re-read results filed before XBRL (banks, NBFCs and FY2018 layouts; from the cache)", job_old_results),
 }
 
 
@@ -512,6 +526,10 @@ class JobRunner:
                 if sqlite.get_setting("snapshot_dirty"):
                     self.submit("snapshot")      # a load was interrupted before the screener was rebuilt
             self._first_pulse()
+            from . import filings
+
+            if filings.old_annuals_pending():
+                self.submit("old_results")       # a newer results-viewer reader: re-read those years once, from the cache
         except Exception:
             log.error("startup catch-up check failed:\n%s", traceback.format_exc())
         last_attempt: datetime | None = None

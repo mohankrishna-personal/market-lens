@@ -1,23 +1,6 @@
-import type { ReactNode } from "react";
-import { Button } from "@/components/ui/button";
-import { Tip } from "@/components/ui/tooltip";
 import { arrow, DASH, fmtNumber, fmtPct, fmtStatement, isNum, trend } from "@/lib/format";
 import type { Metric } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-/** A feature that belongs to a later phase: visible, disabled, and it says when it arrives. */
-export function LaterButton({ icon, label, phase, what }: { icon: ReactNode; label: string; phase: number; what: string }) {
-  return (
-    <Tip content={`${what} Arrives in Phase ${phase}.`}>
-      <span tabIndex={0} className="inline-flex rounded-md">
-        <Button disabled aria-label={`${label} (arrives in Phase ${phase})`}>
-          {icon}
-          {label}
-        </Button>
-      </span>
-    </Tip>
-  );
-}
 
 /** Signed growth figure: arrow + sign + colour, so direction never depends on colour alone. */
 export function Growth({ v, reason, className }: { v: number | null | undefined; reason?: string; className?: string }) {

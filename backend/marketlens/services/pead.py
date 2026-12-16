@@ -614,8 +614,18 @@ def event_detail(event_id: str) -> dict | None:
     others = duck.rows("SELECT event_id, fiscal_label, day0, sue, car_d2_20, car_d2_60, timing_class FROM pead_events "
                        "WHERE isin = ? ORDER BY period_end DESC", [ev["isin"]])
     flags = [P.SUE_FLAG_TEXT.get(f, f) for f in (ev.get("sue_flags") or "").split(",") if f]
+    from . import concall  # late import: the document services are not needed for the rest of PEAD
+
+    try:
+        tone = concall.tone_for_event(ev["isin"], ev["period_end"])
+    except Exception:                           # the tone is context; never fail the event view for it
+        tone = None
     return {"event": _clean([ev])[0], "figures": _clean(figs), "returns": _clean(rets), "history": _clean(others),
-            "sue_flags_text": flags, "timing_labels": P.TIMING_LABELS}
+            "sue_flags_text": flags, "timing_labels": P.TIMING_LABELS,
+            "concall_tone": tone, "concall_tone_note": (
+                "A word count of the quarter's concall transcript in your library, shown for context. It is not part of SUE, "
+                "the PEAD Score or any backtest." if tone else
+                "No concall transcript for this quarter is in your library. Fetch it on the company's Documents tab to see its tone.")}
 
 
 # ============================================================================ scanner

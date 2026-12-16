@@ -233,7 +233,8 @@ def analysis(isin: str, lookback: str = DEFAULT_LOOKBACK, min_gap: float = GAP_M
                           None if n > 1 else "the previous session is not loaded"),
         "averages": averages, "trend": trend, "above_count": above, "known_count": len(known), "warnings": warnings,
         "range_sessions": year,
-        "rsi": env("rsi", rsi_last, "score", {}, f"needs 15 sessions; {short}"),
+        "rsi": env("rsi", rsi_last, "score", {}, f"needs 15 sessions; {short}" if n < 15 else
+                   "the price did not move over the averaging window (no gains and no losses), so RSI is undefined"),
         "rsi_state": (None if rsi_last is None else "70 or more: often called overbought" if rsi_last >= RSI_OVERBOUGHT
                       else "30 or less: often called oversold" if rsi_last <= RSI_OVERSOLD else "between 30 and 70"),
         "macd": env("macd", macd_line, "INR", {}, f"needs 26 sessions; {short}"),
@@ -528,8 +529,10 @@ def scan(watchlist_isins: set[str] | None = None, min_gap: float = GAP_MIN_PCT, 
                         "spans_break": r["break_idx"] is not None and r["idx"] - 200 < r["break_idx"] <= r["idx"]})
     crosses.sort(key=lambda x: (x["sessions_ago"], x["symbol"]))
 
-    rsi: dict = {"overbought": [], "oversold": [], "as_of": _iso(snap_day), "reason": None,
-                 "source": "the screener's table (14-session RSI on adjusted closes), rebuilt after each data load"}
+    rsi: dict = {"overbought": [], "oversold": [], "as_of": _iso(snap_day), "reason": None, "left_out": 0,
+                 "source": "the screener's table (14-session RSI on adjusted closes), rebuilt after each data load",
+                 "left_out_rule": "A stock with a data break (an unadjusted corporate-action move) in its last 14 sessions is "
+                                  "left out: its RSI mixes prices from before and after the break."}
     if not snap:
         rsi["reason"] = "The screener's table has not been built yet; it is built after the first data load."
     elif snap_day != day:
@@ -544,10 +547,14 @@ def scan(watchlist_isins: set[str] | None = None, min_gap: float = GAP_MIN_PCT, 
             if value is None:
                 continue
             near_break = r["break_idx"] is not None and r["break_idx"] > r["idx"] - 14
+            if near_break:
+                if value >= RSI_OVERBOUGHT or value <= RSI_OVERSOLD:
+                    rsi["left_out"] += 1
+                continue
             if value >= RSI_OVERBOUGHT:
-                rsi["overbought"].append({**base(r), "rsi": _r(value, 2), "spans_break": near_break})
+                rsi["overbought"].append({**base(r), "rsi": _r(value, 2), "spans_break": False})
             elif value <= RSI_OVERSOLD:
-                rsi["oversold"].append({**base(r), "rsi": _r(value, 2), "spans_break": near_break})
+                rsi["oversold"].append({**base(r), "rsi": _r(value, 2), "spans_break": False})
         rsi["overbought"].sort(key=lambda x: -x["rsi"])
         rsi["oversold"].sort(key=lambda x: x["rsi"])
 

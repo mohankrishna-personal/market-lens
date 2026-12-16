@@ -5,7 +5,7 @@ Research and analytics only: it never places orders, and nothing personal leaves
 
 *For education and research only. Not investment advice.*
 
-## What works today (Phases 1 to 5)
+## What works today (version 1.0, Phases 1 to 6)
 
 | Area | State | Data behind it |
 |---|---|---|
@@ -51,6 +51,17 @@ Research and analytics only: it never places orders, and nothing personal leaves
 | **Journal**: setup, thesis, entry, stop, target, exit and reason, chart screenshot, review and grade; win rate, average R, profit factor, best and worst setups | working | Your entries |
 | **Master Tracker** (on the Watchlists page): your best ideas with earnings acceleration, RS rank, FII + DII change, scores, PEAD stage and score, conviction and notes | working | The snapshot, quarterly results, PEAD Research |
 | **Backup and restore** of all your data to one file (Settings); a restore first saves a safety copy | working | — |
+| **Documents**: drag in annual reports, presentations and concall transcripts (PDF), or fetch a company's from the exchange; the text is read on this Mac; correct the company, type or period | working | Your PDFs; NSE announcement attachments and NSE's annual-report list |
+| **Full-text search** across every document, with the page and the matched words | working | DuckDB full-text search on this Mac |
+| **AI assistant** (local, Ollama with qwen3:8b): questions about a company or your documents, SWOT drafts, earlier answers; every statement cites a source and a check in code withholds any statement with a figure that is not in its source | working | The company's reported figures, scores and flags in the app, and your documents. Nothing leaves the Mac |
+| **Concall summaries**: operating metrics, guidance, main points and risks, each with its page and quotation; this quarter's reported results from the filings; last quarter's guidance next to them; a tone score (word count), also shown on each PEAD event | working | The transcript in your library; filed results |
+| **Plain-English screening** in the Screener: the AI writes the query, you check it and press Run | working | The screener's own fields |
+| **Technicals page**: support and resistance, opening gaps and their fill, moving-average crossovers, breakouts and whether they held, a market scan (gaps, 52-week breakouts, crosses, RSI extremes), your own indicators on a chart | working | NSE bhavcopy, adjusted for splits and bonuses |
+| **Share** any chart, company snapshot, screen, PEAD table, valuation or portfolio summary as PNG or PDF (macOS share sheet); one-page company report | working | What is on screen, with its source and date |
+| **Excel template sync**: your own workbook with a data sheet, refilled with any company's figures from the Export menu (formulas, charts and macros kept; missing figures left blank) | working | The company's figures in the app |
+| Company **Documents** tab and **Notes** tab (dated notes with review dates) | working | Your notes; the exchange's filings |
+| **Screen as of a past date** (Screener → As of): prices of that day, only figures filed by then, with each field's coverage | working | The same data, point in time |
+| Banks' annual results back to about FY2011 (and FY2018 for 42 more companies), from the exchange's results viewer | working | NSE results filings |
 
 **Still needs a data source or a later phase** (the app says so on each page; nothing is faked):
 
@@ -70,9 +81,18 @@ Research and analytics only: it never places orders, and nothing personal leaves
   watchlist companies (30 an evening) and for any company when you press Refresh.
 - CPI inflation, the repo rate, the 10-year G-sec yield, GST collections, vehicle registrations, auto sales,
   cement or power data: no official source the app can reach automatically. Import them on Sectors → Trackers.
-- Technicals page (support/resistance, gaps, custom indicators): Phase 6. Crossovers, breakouts and RSI levels
-  are available now as alerts and screener presets.
-- Documents, the AI assistant and the concall tone score: Phase 6.
+- The AI assistant needs Ollama and a model on this Mac (`brew install ollama`, then Settings → AI assistant → Download;
+  about 5 GB). It answers in 40-80 seconds, writes a screener query in about 15, and takes about 15-30 minutes to summarise a 30-page concall (in the background). No cloud model is offered.
+- Related-party transactions and contingent liabilities are not filed as structured data, so those two red-flag checks
+  still say "not checked"; search the annual report on the Documents page.
+- Concall speakers are told apart only when the transcript labels them as "Name:"; otherwise the tone score covers the
+  whole call and says so.
+- Screening as of a past date uses only figures with an exchange filing time, so it covers the companies whose NSE
+  filings are loaded (about 100), and older dates have fewer fields (balance sheets with a filing time start in late 2022 or 2023 for
+  almost all companies, so ROCE and debt/equity are rarely available before then). Each screen shows how many companies had a value. Backtests from screener
+  conditions are still not offered.
+- HDFC Bank's FY2019 consolidated XBRL filing omits other operating expenses, so that year's consolidated profit is
+  overstated as filed (standalone is right). Some banks' consolidated March 2019 quarters were filed as zeros.
 - Portfolio imports were tested on sample files built in each broker's published layout, not on your own files: the
   import preview shows every row (and any refused row with the reason) before anything is saved. Contract-note PDFs
   must be in SEBI's common layout and have selectable text; CAS PDFs must be the originals emailed by CAMS, KFintech,
@@ -145,6 +165,18 @@ remains as the fallback, and **Import statements** takes a file of your own.
 - **Journal** → **New entry**: write the setup, thesis, entry, stop and target before the trade; close it with the exit,
   a screenshot and a review. Statistics build up from closed trades.
 - **Settings → Backup and restore**: **Back up now** saves one file with everything that is yours. Keep it private.
+- **Documents & AI**: drop PDFs on the Library tab, or on a company page open **Documents**, tick the transcripts,
+  presentations or annual reports you want and press **Fetch**. **Search** finds words across all of them. Open a
+  transcript and press **Summarise with the local AI** (about 15-30 minutes for a 30-page call, in the background). The **AI assistant** tab
+  answers questions with a numbered source on every statement: click a source to read it or open its page.
+- **AI setup (once)**: `brew install ollama` in Terminal, then **Settings → AI assistant** → **Download** the model.
+- **Screener → Ask in plain English**: describe the screen, press **Write the query**, check it, **Put it in the query box**, then **Run**.
+- **Technicals**: pick a stock for its levels, gaps, crossovers and breakouts; **Market scan** lists today's gaps,
+  52-week breakouts, crosses and RSI extremes; **My indicators** saves your own SMA, EMA, Bollinger, Supertrend, VWAP,
+  RSI, ATR or ADX settings and draws them.
+- **Share** (on charts, the company header, the Screener, PEAD, the Valuation Lab and the portfolio) makes a PNG or PDF card
+  and opens the macOS share sheet. **Export → Fill <template>** on a company refills your own Excel workbook; add one
+  in **Settings → Excel templates**.
 - **Alerts** → **New alert** (or the Alert button on any company page). Each fires once when its condition becomes
   true or once per new item; results-based rules start from the next result. **Test notification** checks that
   macOS lets them through.
@@ -183,5 +215,5 @@ After changing code, rebuild the app with `./scripts/build-macos.sh --install`.
 
 ## Continuing the build
 
-Each later phase is a fresh session in this folder using the matching prompt from Part B of
+All six phases are built (version 1.0.0). Further work is a fresh session in this folder; the prompts are in Part B of
 `../Final-Master-Prompt.md`.

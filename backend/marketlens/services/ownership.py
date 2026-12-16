@@ -112,17 +112,19 @@ def shareholding(isin: str, quarters: int = 16) -> dict:
     }
 
 
-def latest_for_all() -> dict[str, dict]:
-    """isin -> latest ownership figures, for the screener snapshot."""
+def latest_for_all(as_of: date | None = None) -> dict[str, dict]:
+    """isin -> latest ownership figures, for the screener snapshot. With `as_of`, the latest pattern published by
+    that day (its filing time; 30 days after the quarter when the filing time is not known)."""
     out: dict[str, dict] = {}
+    pit = " WHERE COALESCE(CAST(filed_at AS DATE), period_end + INTERVAL 30 DAY) <= ?" if as_of is not None else ""
     rows = duck.rows(
         "WITH ranked AS (SELECT isin, period_end, category, pct, row_number() OVER (PARTITION BY isin, period_end, category "
-        "ORDER BY CASE source WHEN 'nse_shp_xbrl' THEN 0 ELSE 1 END) rn FROM shareholding), "
+        f"ORDER BY CASE source WHEN 'nse_shp_xbrl' THEN 0 ELSE 1 END) rn FROM shareholding{pit}), "
         "latest AS (SELECT isin, max(period_end) AS d FROM ranked GROUP BY isin), "
         "prev AS (SELECT r.isin, max(r.period_end) AS d FROM ranked r JOIN latest l USING (isin) WHERE r.period_end < l.d GROUP BY r.isin) "
         "SELECT r.isin, r.category, r.pct, r.period_end = l.d AS is_latest, r.period_end FROM ranked r JOIN latest l USING (isin) "
         "LEFT JOIN prev p USING (isin) WHERE r.rn = 1 AND (r.period_end = l.d OR r.period_end = p.d) "
-        "AND r.category IN ('promoter', 'fii', 'dii', 'public', 'mutual_funds')")
+        "AND r.category IN ('promoter', 'fii', 'dii', 'public', 'mutual_funds')", [as_of] if as_of is not None else [])
     prev: dict[str, dict] = {}
     for r in rows:
         target = out if r["is_latest"] else prev
@@ -134,6 +136,8 @@ def latest_for_all() -> dict[str, dict]:
         for cat in ("promoter", "fii", "dii"):
             if cur.get(cat) is not None and before.get(cat) is not None:
                 cur[f"{cat}_change"] = cur[cat] - before[cat]
-    for r in duck.rows("SELECT isin, arg_max(pledged_pct_promoter, as_of) AS pledged FROM promoter_pledge GROUP BY isin"):
+    pledge_pit = " WHERE COALESCE(CAST(broadcast_at AS DATE), as_of + INTERVAL 30 DAY) <= ?" if as_of is not None else ""
+    for r in duck.rows(f"SELECT isin, arg_max(pledged_pct_promoter, as_of) AS pledged FROM promoter_pledge{pledge_pit} GROUP BY isin",
+                       [as_of] if as_of is not None else []):
         out.setdefault(r["isin"], {})["pledged"] = r["pledged"]
     return out

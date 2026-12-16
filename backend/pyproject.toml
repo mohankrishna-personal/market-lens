@@ -1,6 +1,6 @@
 [project]
 name = "marketlens"
-version = "0.1.0"
+version = "1.0.0"
 description = "Market Lens backend: local-first Indian equity research (research only, no order placement)"
 requires-python = ">=3.12,<3.13"
 dependencies = [
@@ -20,6 +20,7 @@ dependencies = [
     "yfinance>=0.2.50",
     "psutil>=6.0",
     "casparser>=1.5",
+    "pypdfium2>=4.30",           # PDF text and page images for the document library (decision 81)
 ]
 
 [dependency-groups]

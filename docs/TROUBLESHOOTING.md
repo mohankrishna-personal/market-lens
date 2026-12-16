@@ -106,3 +106,40 @@ cd backend && uv run python -m marketlens.cli pead
 - A restore first saves your current data as `backups/before-restore_….mlbackup.zip` in the app's data folder, so it can be undone
   by restoring that file.
 - Exchange data (prices, filings) is not in the backup; on a new Mac the app downloads it again.
+- The document library is not in the backup either (decision 91): exchange documents can be fetched again from each company's
+  Documents tab, and your own PDFs stay in `documents/library/` in the data folder.
+
+## Documents and the AI assistant (Phase 6)
+
+- **"The local AI engine (Ollama) is not installed."** Run `brew install ollama` once in Terminal, then press *Check again*
+  in Settings → AI assistant. Market Lens starts Ollama itself when you use the assistant and stops it when you quit.
+- **"The model … has not been downloaded yet."** Settings → AI assistant → choose a model → *Download*. `qwen3:8b` is about
+  5 GB and fits this Mac; nothing of yours is sent, only the model comes in.
+- **An answer or summary is slow.** The model runs on this Mac at about 15 words a second. A question takes 40-80 seconds
+  (longer for the first one after a pause, while the model loads); a 30-page concall summary about 15-30 minutes. Both run in the
+  background: you can leave the page. Only one AI request runs at a time.
+- **"N statements were withheld."** The model wrote a figure that is in none of the sources it was shown, so the check in
+  code hid that statement. This is the rule working, not an error. Click *Which figures* to see them.
+- **"Not in your sources."** The documents and figures the app found do not answer the question. Add the transcript or
+  annual report (company page → Documents → fetch, or drop the PDF on Documents & AI), then ask again.
+- **A PDF says "No text".** It is a scan without selectable text. It is kept, but it cannot be searched or summarised; the
+  app does not guess text from images.
+- **A document is filed under the wrong company, type or period.** Open it and press *Correct filing*; the library shows what
+  it recognised automatically and why.
+- **A summary says the model's reply for some pages could not be read.** The app already re-read those pages in smaller parts;
+  a page named there still failed. Press *Summarise again*, or read that page yourself.
+- **Ollama keeps running after the app quits.** If you started `ollama serve` yourself (or the Ollama app), Market Lens uses
+  that copy and leaves it running; it stops only the copy it started. Quit the Ollama app from its menu-bar icon.
+- **The app stays on "Starting Market Lens…" (or says "backend did not become ready") after an update.** The project lives
+  in your Downloads folder, and after each rebuild macOS may ask again whether Market Lens may access files there. Look for
+  that prompt (it can hide behind other windows) and click **Allow**, then press **Retry** or quit and reopen the app. The
+  app also restarts the data engine once by itself after 40 seconds (`logs/shell.log` says so). A rebuild is the only time
+  this happens; ordinary launches take a few seconds.
+
+## Excel templates and sharing (Phase 6)
+
+- **"No row … could be matched"** when adding a template: label the rows on your data sheet (for example *Sales*,
+  *Net profit*, *Borrowings*) under a row of period dates, or point each row at a line item in the preview.
+- **A filled template shows blanks.** Those figures are not loaded for the company (a blank is never written as 0). Check
+  the company's Financials tab; the template's "Market Lens info" sheet says where every figure came from.
+- **Share does nothing in a browser.** Only the Mac app has the share sheet; in a browser the PNG or PDF is downloaded instead.

@@ -47,7 +47,7 @@ test("a portfolio from an imported tradebook: holdings, capital gains, diagnosti
   await clean(page);
 
   await page.getByRole("tab", { name: "Diagnostics" }).click();
-  await expect(page.getByText(/\d+ \/ 100/)).toBeVisible();
+  await expect(page.getByText(/\d+ \/ 100/)).toBeVisible({ timeout: 20_000 });   // a heavy page: the whole market's style box
   await expect(page.getByText("Style box")).toBeVisible();
   await clean(page);
 

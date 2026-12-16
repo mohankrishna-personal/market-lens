@@ -112,6 +112,7 @@ def test_rsi_hand_checked_with_period_two():
 def test_rsi_is_bounded_and_flat_series_has_no_nan_explosion():
     up = pd.Series(np.arange(1.0, 40.0))
     assert T.rsi(up).dropna().eq(100.0).all()
+    assert T.rsi(pd.Series([50.0] * 40)).isna().all()             # no gains and no losses: undefined, never 100
     r = T.rsi(pd.Series(np.random.default_rng(1).normal(100, 2, 300)).abs())
     assert r.dropna().between(0, 100).all()
 

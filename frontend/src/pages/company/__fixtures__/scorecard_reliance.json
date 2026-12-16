@@ -180,8 +180,8 @@
   {"id": "models", "title": "Accounting-quality models", "triggered": false, "severity": "medium", "why": "Altman Z and Beneish M show nothing unusual.", "numbers": {"altman_z": 2.277261175402786, "beneish_m": -2.440866767682915}, "period": "FY to Mar 2026", "group": "statements"},
   {"id": "auditor", "title": "Auditor resignation or change", "triggered": false, "severity": "low", "why": "No auditor announcements in the last two years.", "numbers": {"announcements": 0.0, "resignations": 0.0}, "period": null, "group": "events"},
   {"id": "rating", "title": "Credit rating downgrade", "triggered": false, "severity": "high", "why": "No downgrade among 0 rating disclosure(s) in the last two years.", "numbers": {"disclosures": 0.0, "downgrades": 0.0}, "period": null, "group": "events"},
-  {"id": "related_party", "title": "Large related-party transactions", "triggered": null, "severity": "medium", "why": "needs annual-report data (document search arrives in Phase 6)", "numbers": {}, "period": null, "group": "events"},
-  {"id": "contingent", "title": "Contingent liabilities", "triggered": null, "severity": "medium", "why": "needs annual-report data (document search arrives in Phase 6)", "numbers": {}, "period": null, "group": "events"}
+  {"id": "related_party", "title": "Large related-party transactions", "triggered": null, "severity": "medium", "why": "needs figures from the annual report that are not filed as structured data: search the annual report on the Documents page", "numbers": {}, "period": null, "group": "events"},
+  {"id": "contingent", "title": "Contingent liabilities", "triggered": null, "severity": "medium", "why": "needs figures from the annual report that are not filed as structured data: search the annual report on the Documents page", "numbers": {}, "period": null, "group": "events"}
  ],
  "forensics": {
   "score": 90.0,

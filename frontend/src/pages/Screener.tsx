@@ -1,10 +1,11 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { CandlestickChart, ChevronDown, Download, FunctionSquare, Play, Save, SearchX, SlidersHorizontal, Users } from "lucide-react";
+import { CandlestickChart, ChevronDown, Download, FunctionSquare, History, Play, Save, SearchX, SlidersHorizontal, Users, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { type Column, DataTable } from "@/components/DataTable";
 import { BasisBadge } from "@/components/Num";
 import { QueryEditor } from "@/components/QueryEditor";
+import { ShareMenu } from "@/components/ShareMenu";
 import { EmptyState, ErrorState } from "@/components/States";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -17,12 +18,14 @@ import { ApiError, download, post } from "@/lib/api";
 import { fmtDate, fmtNumber } from "@/lib/format";
 import { useFields, useFormulas, useHotkey, useLocalState } from "@/lib/hooks";
 import type { Preset, QueryErrorDetail, SavedScreen, ScreenResult, ScreenRow, ScreenerField } from "@/lib/types";
+import { screenerSpec } from "@/lib/share/specs";
 import { cn } from "@/lib/utils";
 import { ColumnChooser } from "./screener/ColumnChooser";
 import { CustomRatiosDialog } from "./screener/CustomRatiosDialog";
 import { PresetsPanel, usePresets } from "./screener/PresetsPanel";
 import { SaveScreenDialog, SavedScreensList, useSavedScreens } from "./screener/SavedScreens";
-import { FieldTip, isSignedField, LaterNote, RatioTip } from "./screener/shared";
+import { PlainEnglish } from "./screener/PlainEnglish";
+import { FieldTip, isSignedField, RatioTip } from "./screener/shared";
 import { type Group, newGroup, toQuery, VisualBuilder } from "./screener/VisualBuilder";
 
 const EXAMPLES = [
@@ -34,8 +37,8 @@ const EXAMPLES = [
 const PRICE_CATEGORIES = new Set(["Technicals", "Price", "Size"]);
 
 /** Survives leaving and returning to the page (results then come straight from the cache). */
-const memory: { ran: string | null; sort: { key: string; desc: boolean }; limit: number; presetId: string | null; screen: SavedScreen | null; applied: string } = {
-  ran: null, sort: { key: "market_cap", desc: true }, limit: 500, presetId: null, screen: null, applied: "",
+const memory: { ran: string | null; sort: { key: string; desc: boolean }; limit: number; presetId: string | null; screen: SavedScreen | null; applied: string; asOf: string } = {
+  ran: null, sort: { key: "market_cap", desc: true }, limit: 500, presetId: null, screen: null, applied: "", asOf: "",
 };
 
 function columnWidth(f: ScreenerField): number {
@@ -80,7 +83,7 @@ function sourceHint(row: ScreenRow) {
 
 export function Screener() {
   const navigate = useNavigate();
-  const search = useSearch({ strict: false }) as { q?: string; preset?: string; screen?: number };
+  const search = useSearch({ strict: false }) as { q?: string; preset?: string; screen?: number; draft?: string };
   const fields = useFields();
   const formulas = useFormulas();
   const presets = usePresets();
@@ -105,10 +108,11 @@ export function Screener() {
   const [showSql, setShowSql] = useState(false);
   const [exporting, setExporting] = useState<string | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [asOf, setAsOf] = useState(memory.asOf);           // "" = today; a past date screens point in time
 
   useEffect(() => {
-    Object.assign(memory, { ran, sort, limit, presetId: activePreset, screen: activeScreen });
-  }, [ran, sort, limit, activePreset, activeScreen]);
+    Object.assign(memory, { ran, sort, limit, presetId: activePreset, screen: activeScreen, asOf });
+  }, [ran, sort, limit, activePreset, activeScreen, asOf]);
 
   const allFields = useMemo(() => fields.data?.fields ?? [], [fields.data]);
   const customRatios = useMemo(() => fields.data?.custom_ratios ?? [], [fields.data]);
@@ -124,8 +128,9 @@ export function Screener() {
   const request = useMemo(() => {
     if (!ran || !fields.data) return null;
     const known = new Set(customRatios.map((c) => c.name));
-    return { query: ran, columns: shownColumns, custom_columns: customCols.filter((n) => known.has(n)), sort: sort.key, descending: sort.desc, limit, include };
-  }, [ran, fields.data, customRatios, shownColumns, customCols, sort, limit, include]);
+    return { query: ran, columns: shownColumns, custom_columns: customCols.filter((n) => known.has(n)), sort: sort.key, descending: sort.desc, limit, include,
+      as_of: asOf || undefined };
+  }, [ran, fields.data, customRatios, shownColumns, customCols, sort, limit, include, asOf]);
 
   const result = useQuery({
     queryKey: ["screen-run", request],
@@ -215,8 +220,18 @@ export function Screener() {
         setActiveScreen(null);
         loadText(search.q);
       }
+    } else if (search.draft) {
+      // A query written by the AI assistant: put it in the box to check, and do NOT run it.
+      const key = `draft:${search.draft}`;
+      if (memory.applied !== key) {
+        memory.applied = key;
+        setActivePreset(null);
+        setActiveScreen(null);
+        setQuery(search.draft);
+        setMode("text");
+      }
     }
-  }, [search.preset, search.screen, search.q, presets.data, screens.data, openPreset, openScreen, loadText]);
+  }, [search.preset, search.screen, search.q, search.draft, presets.data, screens.data, openPreset, openScreen, loadText, setQuery, setMode]);
 
   useHotkey("mod+s", useCallback((e: KeyboardEvent) => {
     e.preventDefault();
@@ -327,9 +342,8 @@ export function Screener() {
           )}
         </div>
         <div className="space-y-1.5 border-t border-line bg-surface-2 p-2.5">
-          <div className="text-[10.5px] font-semibold uppercase tracking-wider text-faint">Planned, not built yet</div>
-          <LaterNote label="Ask in plain English" phase={6}>Needs the local AI model. It will always show the query before running it.</LaterNote>
-          <LaterNote label="Screen as of a past date" phase={3}>Uses only data that had been filed by that date.</LaterNote>
+          <div className="text-[10.5px] font-semibold uppercase tracking-wider text-faint">Good to know</div>
+          <div className="text-[11.5px] leading-snug text-muted"><span className="font-medium text-ink">Screen as of a past date:</span> set <span className="font-medium text-ink">As of</span> above the query. Only figures filed by then are used.</div>
           <div className="text-[11.5px] leading-snug text-muted"><span className="font-medium text-ink">Run every evening and notify:</span> save the screen, then create a "New match in a saved screen" alert on the <Link to="/alerts" className="text-accent hover:underline">Alerts</Link> page.</div>
         </div>
       </aside>
@@ -365,6 +379,18 @@ export function Screener() {
                 <DropdownMenuItem onSelect={() => void exportAs("csv")}>CSV (.csv)</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+            <ShareMenu
+              disabled={!data || !data.total || !ran}
+              what="the screen results as they are sorted on screen,"
+              filename={`screen_${(activeScreen?.name ?? presetName ?? "results").replace(/[^A-Za-z0-9]+/g, "_").slice(0, 40)}`}
+              spec={() => {
+                if (!data || !ran) throw new Error("Run a screen first.");
+                return screenerSpec({
+                  title: activeScreen?.name ?? presetName ?? "Screen results", query: ran, result: data, fields: fields.byKey,
+                  isSigned: isSignedField, sortName: fields.byKey[sort.key]?.name ?? (sort.key === "symbol" ? "Symbol" : sort.key),
+                });
+              }}
+            />
           </div>
         </div>
 
@@ -380,6 +406,25 @@ export function Screener() {
               options={[{ value: "text", label: "Type a query" }, { value: "builder", label: "Visual builder", title: "Build with AND / OR groups and sliders" }]}
             />
             <div className="flex flex-wrap items-center gap-1.5">
+              <label
+                className={cn("flex h-7 items-center gap-1.5 rounded-md border px-2 text-[12px]", asOf ? "border-accent bg-accent-soft text-accent" : "border-line-strong text-muted")}
+                title="Screen the market as it stood on a past date: prices up to that day, and only figures filed by then. Leave empty for today."
+              >
+                <History className="size-3.5" />As of
+                <input
+                  type="date"
+                  value={asOf}
+                  max={new Date().toISOString().slice(0, 10)}
+                  onChange={(e) => setAsOf(e.target.value)}
+                  aria-label="Screen as of a past date"
+                  className="h-6 w-[118px] bg-transparent text-[12px] text-ink outline-none"
+                />
+                {asOf ? (
+                  <button type="button" aria-label="Back to today" title="Back to today" onClick={() => setAsOf("")} className="text-accent hover:opacity-70">
+                    <X className="size-3.5" />
+                  </button>
+                ) : <span className="text-faint">today</span>}
+              </label>
               <Popover>
                 <PopoverTrigger asChild>
                   <Button title="Which kinds of securities to search"><Users /> Universe</Button>
@@ -420,6 +465,12 @@ export function Screener() {
           ) : fields.error ? (
             <ErrorState error={fields.error} retry={() => fields.refetch()} />
           ) : mode === "text" ? (
+            <>
+            <PlainEnglish onUse={(q) => {
+              setActivePreset(null);
+              setActiveScreen(null);
+              setQuery(q);
+            }} />
             <QueryEditor
               value={query}
               onChange={setQuery}
@@ -431,6 +482,7 @@ export function Screener() {
               unitsNote={fields.data?.units_note}
               placeholder={"ROCE > 20 AND Debt to equity < 0.5\n\nStart typing a field name for suggestions, or press Ctrl+Space to browse every field."}
             />
+            </>
           ) : (
             <>
               <VisualBuilder tree={tree} onChange={setTree} fields={allFields} customRatios={customRatios} />
@@ -465,7 +517,10 @@ export function Screener() {
               </EmptyState>
             </div>
           ) : result.isLoading || (!data && result.isFetching) ? (
-            <div className="flex-1 rounded-xl border border-line bg-surface"><SkeletonRows rows={12} /></div>
+            <div className="flex-1 rounded-xl border border-line bg-surface">
+              {asOf ? <div className="px-3.5 pt-3 text-[12.5px] text-muted">Rebuilding the market as of {fmtDate(asOf)} from what had been filed by then (a few seconds the first time for each date)…</div> : null}
+              <SkeletonRows rows={12} />
+            </div>
           ) : runError && !data ? (
             runError instanceof ApiError && runError.status === 422 ? (
               <div className="flex-1 rounded-xl border border-dashed border-line-strong bg-surface">
@@ -494,6 +549,7 @@ export function Screener() {
                   Showing the previous result: {runError.message}
                 </div>
               ) : null}
+              {data.point_in_time ? <PointInTimeNote pit={data.point_in_time} coverage={data.coverage ?? []} /> : null}
               <DataTable<ScreenRow>
                 className={cn("min-h-0 flex-1", result.isPlaceholderData && "opacity-70")}
                 columns={tableColumns}
@@ -559,3 +615,41 @@ export function Screener() {
     </div>
   );
 }
+
+
+/** A screen run as of a past date: what that means, and how many companies had a value for each field used. */
+export function PointInTimeNote({ pit, coverage }: { pit: NonNullable<ScreenResult["point_in_time"]>; coverage: NonNullable<ScreenResult["coverage"]> }) {
+  const [open, setOpen] = useState(false);
+  const thin = coverage.filter((c) => c.of > 0 && c.with_value / c.of < 0.5);
+  return (
+    <div className="mb-2 rounded-md border border-accent/40 bg-accent-soft/50 px-3 py-2 text-[12px] text-ink">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <History className="size-3.5 text-accent" />
+        <span className="font-medium">Point in time: the market as of {fmtDate(pit.as_of)}</span>
+        {pit.as_of !== pit.requested ? <span className="text-muted">(the last session on or before {fmtDate(pit.requested)})</span> : null}
+        <span className="text-muted">· {fmtNumber(pit.rows, 0)} securities traded then · only figures filed by that day</span>
+        <button type="button" className="ml-auto text-accent hover:underline" onClick={() => setOpen((x) => !x)}>{open ? "Less" : "What this means"}</button>
+      </div>
+      {coverage.length ? (
+        <div className="mt-1 text-[11.5px] text-muted">
+          Companies with a value on that date:{" "}
+          {coverage.map((c, i) => (
+            <span key={c.key} className={cn(c.of && c.with_value / c.of < 0.5 && "text-warn")}>
+              {i ? " · " : ""}{c.name} <span className="num">{fmtNumber(c.with_value, 0)}</span>
+            </span>
+          ))}
+          {thin.length ? ". A company without a value never matches, so older dates match fewer companies." : "."}
+        </div>
+      ) : null}
+      {open ? (
+        <div className="mt-1.5 space-y-1 text-[11.5px] text-muted">
+          <ul className="list-disc space-y-0.5 pl-4">{pit.notes.map((n) => <li key={n}>{n}</li>)}</ul>
+          {pit.unavailable.length ? (
+            <div>No company has a value on that date for: {pit.unavailable.map((u) => u.name).join(", ")}.</div>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+

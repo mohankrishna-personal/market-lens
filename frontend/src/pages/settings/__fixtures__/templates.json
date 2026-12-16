@@ -1,0 +1,1275 @@
+{
+ "_note": "Captured from the Market Lens backend (check server on a copy of the real data, 16 Dec 2026) for a small made-up workbook 'custom.xlsx' with a 'Data Sheet' of five annual and four quarterly columns; the figures in the workbook are placeholders, not company data.",
+ "list": {
+  "templates": [
+   {
+    "id": 1,
+    "name": "My model",
+    "filename": "custom.xlsx",
+    "sheet": "Data Sheet",
+    "is_default": true,
+    "size": 5775,
+    "created_at": "2026-12-16T07:20:45+00:00",
+    "updated_at": "2026-12-16T07:20:45+00:00",
+    "file_missing": false,
+    "macros": false
+   }
+  ],
+  "max_templates": 30,
+  "max_upload_mb": 25,
+  "info_sheet": "Market Lens info",
+  "sheet_names": [
+   "Data Sheet",
+   "Data",
+   "ML Data"
+  ]
+ },
+ "preview": {
+  "filename": "custom.xlsx",
+  "size": 5775,
+  "sheet": "Data Sheet",
+  "sheets": [
+   "Summary",
+   "Data Sheet"
+  ],
+  "sheet_found_by": "name",
+  "layout": "screener",
+  "usable": true,
+  "sections": [
+   {
+    "index": 0,
+    "header_row": 2,
+    "title": "PROFIT & LOSS",
+    "kind": "A",
+    "kind_source": "title",
+    "columns": 5,
+    "first_cell": "B2",
+    "last_cell": "F2",
+    "recognised": 4,
+    "dates_kept": 0
+   },
+   {
+    "index": 1,
+    "header_row": 10,
+    "title": "Quarters",
+    "kind": "Q",
+    "kind_source": "title",
+    "columns": 4,
+    "first_cell": "B10",
+    "last_cell": "E10",
+    "recognised": 2,
+    "dates_kept": 0
+   }
+  ],
+  "rows": [
+   {
+    "row": 3,
+    "label": "Sales",
+    "section": 0,
+    "kind": "item",
+    "suggested": "revenue",
+    "confidence": 1.0,
+    "target": "revenue",
+    "target_label": "Sales",
+    "corrected": false,
+    "status": "fill",
+    "cells": 5,
+    "cells_kept": 0,
+    "has_figures": true
+   },
+   {
+    "row": 4,
+    "label": "Expenses",
+    "section": 0,
+    "kind": "item",
+    "suggested": "total_expenses",
+    "confidence": 1.0,
+    "target": "total_expenses",
+    "target_label": "Operating expenses",
+    "corrected": false,
+    "status": "fill",
+    "cells": 5,
+    "cells_kept": 0,
+    "has_figures": true
+   },
+   {
+    "row": 5,
+    "label": "Net profit",
+    "section": 0,
+    "kind": "item",
+    "suggested": "pat",
+    "confidence": 1.0,
+    "target": "pat",
+    "target_label": "Net profit",
+    "corrected": false,
+    "status": "fill",
+    "cells": 5,
+    "cells_kept": 0,
+    "has_figures": true
+   },
+   {
+    "row": 6,
+    "label": "Widgets shipped",
+    "section": 0,
+    "kind": "item",
+    "suggested": null,
+    "confidence": 0.0,
+    "target": null,
+    "target_label": null,
+    "corrected": false,
+    "status": "leave",
+    "cells": 5,
+    "cells_kept": 0,
+    "has_figures": true
+   },
+   {
+    "row": 7,
+    "label": "Other Incme",
+    "section": 0,
+    "kind": "item",
+    "suggested": "other_income",
+    "confidence": 0.96,
+    "target": "other_income",
+    "target_label": "Other income",
+    "corrected": false,
+    "status": "fill",
+    "cells": 5,
+    "cells_kept": 0,
+    "has_figures": true
+   },
+   {
+    "row": 11,
+    "label": "Sales",
+    "section": 1,
+    "kind": "item",
+    "suggested": "revenue",
+    "confidence": 1.0,
+    "target": "revenue",
+    "target_label": "Sales",
+    "corrected": false,
+    "status": "fill",
+    "cells": 4,
+    "cells_kept": 0,
+    "has_figures": true
+   },
+   {
+    "row": 12,
+    "label": "Net profit",
+    "section": 1,
+    "kind": "item",
+    "suggested": "pat",
+    "confidence": 1.0,
+    "target": "pat",
+    "target_label": "Net profit",
+    "corrected": false,
+    "status": "fill",
+    "cells": 4,
+    "cells_kept": 1,
+    "has_figures": true
+   }
+  ],
+  "recognised": 6,
+  "unrecognised": 1,
+  "warnings": [
+   "1 row with figures is not recognised ('Widgets shipped') and will keep whatever the template holds, for every company. Point each at a line item, or choose 'Clear this row'.",
+   "Check the rows matched by a similar name: 'Other Incme' \u2192 Other income."
+  ],
+  "targets": [
+   {
+    "key": "revenue",
+    "label": "Sales",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "raw_material_cost",
+    "label": "Raw material cost",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "purchases_stock_in_trade",
+    "label": "Purchase of traded goods",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "change_in_inventory",
+    "label": "Change in inventory",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "employee_cost",
+    "label": "Employee cost",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "power_fuel_cost",
+    "label": "Power and fuel",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "other_mfg_cost",
+    "label": "Other manufacturing expenses",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "selling_admin_cost",
+    "label": "Selling and admin",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "other_expenses",
+    "label": "Other expenses",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "total_expenses",
+    "label": "Operating expenses",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "operating_profit",
+    "label": "Operating profit",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "other_income",
+    "label": "Other income",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "ebitda",
+    "label": "EBITDA",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "depreciation",
+    "label": "Depreciation",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "ebit",
+    "label": "EBIT",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "operating_income",
+    "label": "Operating income (after depreciation)",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "interest",
+    "label": "Interest",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "exceptional_items",
+    "label": "Exceptional items",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "pbt",
+    "label": "Profit before tax",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "tax",
+    "label": "Tax",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "pat",
+    "label": "Net profit",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "pat_total",
+    "label": "Profit for the period (before minority share)",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "minority_pat",
+    "label": "Minority share of profit",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "associates_share",
+    "label": "Share of associates and joint ventures",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "eps_basic",
+    "label": "EPS (basic, reported)",
+    "group": "Profit and loss",
+    "unit": "INR"
+   },
+   {
+    "key": "eps_diluted",
+    "label": "EPS (diluted, reported)",
+    "group": "Profit and loss",
+    "unit": "INR"
+   },
+   {
+    "key": "dividend_amount",
+    "label": "Dividend amount",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "interest_earned",
+    "label": "Interest earned",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "interest_expended",
+    "label": "Interest expended",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "nii",
+    "label": "Net interest income",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "operating_expenses",
+    "label": "Operating expenses (banks)",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "provisions",
+    "label": "Provisions and contingencies",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "gnpa",
+    "label": "Gross NPA",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "nnpa",
+    "label": "Net NPA",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "gnpa_pct",
+    "label": "Gross NPA %",
+    "group": "Balance sheet",
+    "unit": "PCT"
+   },
+   {
+    "key": "nnpa_pct",
+    "label": "Net NPA %",
+    "group": "Balance sheet",
+    "unit": "PCT"
+   },
+   {
+    "key": "casa_pct",
+    "label": "CASA ratio %",
+    "group": "Balance sheet",
+    "unit": "PCT"
+   },
+   {
+    "key": "car_pct",
+    "label": "Capital adequacy %",
+    "group": "Balance sheet",
+    "unit": "PCT"
+   },
+   {
+    "key": "cet1_pct",
+    "label": "CET1 capital ratio %",
+    "group": "Balance sheet",
+    "unit": "PCT"
+   },
+   {
+    "key": "deposits",
+    "label": "Deposits",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "advances",
+    "label": "Advances",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "equity_capital",
+    "label": "Equity share capital",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "reserves",
+    "label": "Reserves",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "equity",
+    "label": "Shareholders' funds",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "minority_interest",
+    "label": "Minority interest",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "borrowings",
+    "label": "Borrowings",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "other_liabilities",
+    "label": "Other liabilities",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "payables",
+    "label": "Trade payables",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "current_liabilities",
+    "label": "Current liabilities",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "total_liabilities",
+    "label": "Total liabilities",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "net_block",
+    "label": "Net block (fixed assets)",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "cwip",
+    "label": "Capital work in progress",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "investments",
+    "label": "Investments",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "other_assets",
+    "label": "Other assets",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "receivables",
+    "label": "Receivables",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "inventory",
+    "label": "Inventory",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "cash",
+    "label": "Cash and bank",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "current_assets",
+    "label": "Current assets",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "total_assets",
+    "label": "Total assets",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "shares_outstanding",
+    "label": "Number of equity shares",
+    "group": "Balance sheet",
+    "unit": "COUNT"
+   },
+   {
+    "key": "face_value",
+    "label": "Face value",
+    "group": "Balance sheet",
+    "unit": "INR"
+   },
+   {
+    "key": "cfo",
+    "label": "Cash from operating activity",
+    "group": "Cash flow",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "cfi",
+    "label": "Cash from investing activity",
+    "group": "Cash flow",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "cff",
+    "label": "Cash from financing activity",
+    "group": "Cash flow",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "net_cash_flow",
+    "label": "Net cash flow",
+    "group": "Cash flow",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "capex",
+    "label": "Capital expenditure",
+    "group": "Cash flow",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "dividends_paid",
+    "label": "Dividends paid",
+    "group": "Cash flow",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "special:price",
+    "label": "Share price at period end (Rs, adjusted for splits and bonuses)",
+    "group": "Price and shares",
+    "unit": "INR"
+   },
+   {
+    "key": "special:adjusted_shares",
+    "label": "Adjusted equity shares (crore)",
+    "group": "Price and shares",
+    "unit": "CR"
+   },
+   {
+    "key": "meta:company_name",
+    "label": "Company name",
+    "group": "Company details (one cell)",
+    "unit": "text"
+   },
+   {
+    "key": "meta:isin",
+    "label": "ISIN",
+    "group": "Company details (one cell)",
+    "unit": "text"
+   },
+   {
+    "key": "meta:symbol",
+    "label": "NSE symbol (BSE code when not on NSE)",
+    "group": "Company details (one cell)",
+    "unit": "text"
+   },
+   {
+    "key": "meta:basis",
+    "label": "Consolidated or standalone",
+    "group": "Company details (one cell)",
+    "unit": "text"
+   },
+   {
+    "key": "meta:price",
+    "label": "Current price (Rs)",
+    "group": "Company details (one cell)",
+    "unit": "text"
+   },
+   {
+    "key": "meta:market_cap",
+    "label": "Market capitalisation (Rs crore)",
+    "group": "Company details (one cell)",
+    "unit": "text"
+   },
+   {
+    "key": "meta:shares",
+    "label": "Number of shares (crore)",
+    "group": "Company details (one cell)",
+    "unit": "text"
+   },
+   {
+    "key": "meta:face_value",
+    "label": "Face value (Rs)",
+    "group": "Company details (one cell)",
+    "unit": "text"
+   },
+   {
+    "key": "clear",
+    "label": "Clear this row on every export",
+    "group": "Other",
+    "unit": "text"
+   }
+  ]
+ },
+ "detail": {
+  "id": 1,
+  "name": "My model",
+  "filename": "custom.xlsx",
+  "sheet": "Data Sheet",
+  "is_default": true,
+  "size": 5775,
+  "created_at": "2026-12-16T07:20:45+00:00",
+  "updated_at": "2026-12-16T07:20:45+00:00",
+  "file_missing": false,
+  "macros": false,
+  "sheets": [
+   "Summary",
+   "Data Sheet"
+  ],
+  "sheet_found_by": "chosen",
+  "layout": "screener",
+  "usable": true,
+  "sections": [
+   {
+    "index": 0,
+    "header_row": 2,
+    "title": "PROFIT & LOSS",
+    "kind": "A",
+    "kind_source": "title",
+    "columns": 5,
+    "first_cell": "B2",
+    "last_cell": "F2",
+    "recognised": 5,
+    "dates_kept": 0
+   },
+   {
+    "index": 1,
+    "header_row": 10,
+    "title": "Quarters",
+    "kind": "Q",
+    "kind_source": "title",
+    "columns": 4,
+    "first_cell": "B10",
+    "last_cell": "E10",
+    "recognised": 2,
+    "dates_kept": 0
+   }
+  ],
+  "rows": [
+   {
+    "row": 3,
+    "label": "Sales",
+    "section": 0,
+    "kind": "item",
+    "suggested": "revenue",
+    "confidence": 1.0,
+    "target": "revenue",
+    "target_label": "Sales",
+    "corrected": false,
+    "status": "fill",
+    "cells": 5,
+    "cells_kept": 0,
+    "has_figures": true
+   },
+   {
+    "row": 4,
+    "label": "Expenses",
+    "section": 0,
+    "kind": "item",
+    "suggested": "total_expenses",
+    "confidence": 1.0,
+    "target": "total_expenses",
+    "target_label": "Operating expenses",
+    "corrected": false,
+    "status": "fill",
+    "cells": 5,
+    "cells_kept": 0,
+    "has_figures": true
+   },
+   {
+    "row": 5,
+    "label": "Net profit",
+    "section": 0,
+    "kind": "item",
+    "suggested": "pat",
+    "confidence": 1.0,
+    "target": "pat",
+    "target_label": "Net profit",
+    "corrected": false,
+    "status": "fill",
+    "cells": 5,
+    "cells_kept": 0,
+    "has_figures": true
+   },
+   {
+    "row": 6,
+    "label": "Widgets shipped",
+    "section": 0,
+    "kind": "item",
+    "suggested": null,
+    "confidence": 0.0,
+    "target": "clear",
+    "target_label": "Clear this row",
+    "corrected": true,
+    "status": "clear",
+    "cells": 5,
+    "cells_kept": 0,
+    "has_figures": true
+   },
+   {
+    "row": 7,
+    "label": "Other Incme",
+    "section": 0,
+    "kind": "item",
+    "suggested": "other_income",
+    "confidence": 0.96,
+    "target": "other_income",
+    "target_label": "Other income",
+    "corrected": false,
+    "status": "fill",
+    "cells": 5,
+    "cells_kept": 0,
+    "has_figures": true
+   },
+   {
+    "row": 11,
+    "label": "Sales",
+    "section": 1,
+    "kind": "item",
+    "suggested": "revenue",
+    "confidence": 1.0,
+    "target": "revenue",
+    "target_label": "Sales",
+    "corrected": false,
+    "status": "fill",
+    "cells": 4,
+    "cells_kept": 0,
+    "has_figures": true
+   },
+   {
+    "row": 12,
+    "label": "Net profit",
+    "section": 1,
+    "kind": "item",
+    "suggested": "pat",
+    "confidence": 1.0,
+    "target": "pat",
+    "target_label": "Net profit",
+    "corrected": false,
+    "status": "fill",
+    "cells": 4,
+    "cells_kept": 1,
+    "has_figures": true
+   }
+  ],
+  "recognised": 7,
+  "unrecognised": 0,
+  "warnings": [
+   "Check the rows matched by a similar name: 'Other Incme' \u2192 Other income."
+  ],
+  "targets": [
+   {
+    "key": "revenue",
+    "label": "Sales",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "raw_material_cost",
+    "label": "Raw material cost",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "purchases_stock_in_trade",
+    "label": "Purchase of traded goods",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "change_in_inventory",
+    "label": "Change in inventory",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "employee_cost",
+    "label": "Employee cost",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "power_fuel_cost",
+    "label": "Power and fuel",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "other_mfg_cost",
+    "label": "Other manufacturing expenses",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "selling_admin_cost",
+    "label": "Selling and admin",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "other_expenses",
+    "label": "Other expenses",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "total_expenses",
+    "label": "Operating expenses",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "operating_profit",
+    "label": "Operating profit",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "other_income",
+    "label": "Other income",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "ebitda",
+    "label": "EBITDA",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "depreciation",
+    "label": "Depreciation",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "ebit",
+    "label": "EBIT",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "operating_income",
+    "label": "Operating income (after depreciation)",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "interest",
+    "label": "Interest",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "exceptional_items",
+    "label": "Exceptional items",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "pbt",
+    "label": "Profit before tax",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "tax",
+    "label": "Tax",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "pat",
+    "label": "Net profit",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "pat_total",
+    "label": "Profit for the period (before minority share)",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "minority_pat",
+    "label": "Minority share of profit",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "associates_share",
+    "label": "Share of associates and joint ventures",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "eps_basic",
+    "label": "EPS (basic, reported)",
+    "group": "Profit and loss",
+    "unit": "INR"
+   },
+   {
+    "key": "eps_diluted",
+    "label": "EPS (diluted, reported)",
+    "group": "Profit and loss",
+    "unit": "INR"
+   },
+   {
+    "key": "dividend_amount",
+    "label": "Dividend amount",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "interest_earned",
+    "label": "Interest earned",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "interest_expended",
+    "label": "Interest expended",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "nii",
+    "label": "Net interest income",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "operating_expenses",
+    "label": "Operating expenses (banks)",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "provisions",
+    "label": "Provisions and contingencies",
+    "group": "Profit and loss",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "gnpa",
+    "label": "Gross NPA",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "nnpa",
+    "label": "Net NPA",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "gnpa_pct",
+    "label": "Gross NPA %",
+    "group": "Balance sheet",
+    "unit": "PCT"
+   },
+   {
+    "key": "nnpa_pct",
+    "label": "Net NPA %",
+    "group": "Balance sheet",
+    "unit": "PCT"
+   },
+   {
+    "key": "casa_pct",
+    "label": "CASA ratio %",
+    "group": "Balance sheet",
+    "unit": "PCT"
+   },
+   {
+    "key": "car_pct",
+    "label": "Capital adequacy %",
+    "group": "Balance sheet",
+    "unit": "PCT"
+   },
+   {
+    "key": "cet1_pct",
+    "label": "CET1 capital ratio %",
+    "group": "Balance sheet",
+    "unit": "PCT"
+   },
+   {
+    "key": "deposits",
+    "label": "Deposits",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "advances",
+    "label": "Advances",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "equity_capital",
+    "label": "Equity share capital",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "reserves",
+    "label": "Reserves",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "equity",
+    "label": "Shareholders' funds",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "minority_interest",
+    "label": "Minority interest",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "borrowings",
+    "label": "Borrowings",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "other_liabilities",
+    "label": "Other liabilities",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "payables",
+    "label": "Trade payables",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "current_liabilities",
+    "label": "Current liabilities",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "total_liabilities",
+    "label": "Total liabilities",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "net_block",
+    "label": "Net block (fixed assets)",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "cwip",
+    "label": "Capital work in progress",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "investments",
+    "label": "Investments",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "other_assets",
+    "label": "Other assets",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "receivables",
+    "label": "Receivables",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "inventory",
+    "label": "Inventory",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "cash",
+    "label": "Cash and bank",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "current_assets",
+    "label": "Current assets",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "total_assets",
+    "label": "Total assets",
+    "group": "Balance sheet",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "shares_outstanding",
+    "label": "Number of equity shares",
+    "group": "Balance sheet",
+    "unit": "COUNT"
+   },
+   {
+    "key": "face_value",
+    "label": "Face value",
+    "group": "Balance sheet",
+    "unit": "INR"
+   },
+   {
+    "key": "cfo",
+    "label": "Cash from operating activity",
+    "group": "Cash flow",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "cfi",
+    "label": "Cash from investing activity",
+    "group": "Cash flow",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "cff",
+    "label": "Cash from financing activity",
+    "group": "Cash flow",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "net_cash_flow",
+    "label": "Net cash flow",
+    "group": "Cash flow",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "capex",
+    "label": "Capital expenditure",
+    "group": "Cash flow",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "dividends_paid",
+    "label": "Dividends paid",
+    "group": "Cash flow",
+    "unit": "INR_CR"
+   },
+   {
+    "key": "special:price",
+    "label": "Share price at period end (Rs, adjusted for splits and bonuses)",
+    "group": "Price and shares",
+    "unit": "INR"
+   },
+   {
+    "key": "special:adjusted_shares",
+    "label": "Adjusted equity shares (crore)",
+    "group": "Price and shares",
+    "unit": "CR"
+   },
+   {
+    "key": "meta:company_name",
+    "label": "Company name",
+    "group": "Company details (one cell)",
+    "unit": "text"
+   },
+   {
+    "key": "meta:isin",
+    "label": "ISIN",
+    "group": "Company details (one cell)",
+    "unit": "text"
+   },
+   {
+    "key": "meta:symbol",
+    "label": "NSE symbol (BSE code when not on NSE)",
+    "group": "Company details (one cell)",
+    "unit": "text"
+   },
+   {
+    "key": "meta:basis",
+    "label": "Consolidated or standalone",
+    "group": "Company details (one cell)",
+    "unit": "text"
+   },
+   {
+    "key": "meta:price",
+    "label": "Current price (Rs)",
+    "group": "Company details (one cell)",
+    "unit": "text"
+   },
+   {
+    "key": "meta:market_cap",
+    "label": "Market capitalisation (Rs crore)",
+    "group": "Company details (one cell)",
+    "unit": "text"
+   },
+   {
+    "key": "meta:shares",
+    "label": "Number of shares (crore)",
+    "group": "Company details (one cell)",
+    "unit": "text"
+   },
+   {
+    "key": "meta:face_value",
+    "label": "Face value (Rs)",
+    "group": "Company details (one cell)",
+    "unit": "text"
+   },
+   {
+    "key": "clear",
+    "label": "Clear this row on every export",
+    "group": "Other",
+    "unit": "text"
+   }
+  ]
+ }
+}

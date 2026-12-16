@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { RotateCcw, SlidersHorizontal } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { type Column, DataTable } from "@/components/DataTable";
+import { ShareMenu } from "@/components/ShareMenu";
 import { Card, EmptyState, ErrorState } from "@/components/States";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
@@ -13,6 +14,7 @@ import { Tip } from "@/components/ui/tooltip";
 import { api, del, put, qs } from "@/lib/api";
 import { fmtCrore, fmtNumber, isNum } from "@/lib/format";
 import { useWatchlists } from "@/lib/hooks";
+import { peadScannerSpec } from "@/lib/share/specs";
 import type { PeadScanner, PeadScannerRow } from "@/lib/types";
 import { ArNum, Dash, day, FormulaTip, SignedNum, StageBadge, SueCell, TimingBadge, when } from "./shared";
 
@@ -102,6 +104,26 @@ function WeightsDialog({ data }: { data: PeadScanner }) {
   );
 }
 
+type Sort = { key: string; desc: boolean };
+
+/** The table's own ordering (missing values always last), done here so the shared card lists the rows as they are on screen. */
+function sortRows<R>(rows: R[], columns: Column<R>[], sort: Sort | null): R[] {
+  const col = sort ? columns.find((c) => c.key === sort.key) : undefined;
+  if (!sort || !col) return rows;
+  const val = (r: R) => {
+    const v = col.value ? col.value(r) : (r as Record<string, unknown>)[col.key];
+    return v === null || v === undefined || (typeof v === "number" && !Number.isFinite(v)) ? undefined : (v as number | string);
+  };
+  return rows
+    .map((r, i) => ({ r, i, v: val(r) }))
+    .sort((a, b) => {
+      if (a.v === undefined || b.v === undefined) return a.v === undefined && b.v === undefined ? a.i - b.i : a.v === undefined ? 1 : -1;
+      const d = typeof a.v === "number" && typeof b.v === "number" ? a.v - b.v : String(a.v).localeCompare(String(b.v), "en", { numeric: true, sensitivity: "base" });
+      return (sort.desc ? -d : d) || a.i - b.i;
+    })
+    .map((x) => x.r);
+}
+
 export function Scanner() {
   const navigate = useNavigate();
   const [screen, setScreen] = useState("recent");
@@ -113,6 +135,7 @@ export function Scanner() {
     queryFn: () => api<PeadScanner>(`/api/pead/scanner${qs({ screen, sessions, watchlist })}`),
   });
   const data = q.data;
+  const [sort, setSort] = useState<Sort | null>(null);
   const columns = useMemo<Column<PeadScannerRow>[]>(() => {
     const w = data?.weights ?? {};
     return [
@@ -143,6 +166,8 @@ export function Scanner() {
       { key: "pead_score", header: "Score", width: 62, tip: <FormulaTip id="pead_score" />, cell: (r) => <ScoreCell r={r} weights={w} /> },
     ];
   }, [data?.weights, data?.stages]);
+  const rows = useMemo(() => sortRows(data?.rows ?? [], columns, sort), [data?.rows, columns, sort]);
+  const listName = watchlist === null ? null : (lists.data?.watchlists ?? []).find((l) => l.id === watchlist)?.name ?? null;
 
   return (
     <div className="space-y-3">
@@ -158,6 +183,9 @@ export function Scanner() {
           {(lists.data?.watchlists ?? []).map((l) => <option key={l.id} value={l.id}>Watchlist: {l.name}</option>)}
         </Select>
         {data ? <WeightsDialog data={data} /> : null}
+        <ShareMenu what="the scanner table, in the order shown," disabled={!data?.rows.length}
+          spec={() => peadScannerSpec(data as PeadScanner, { screen, sessions, watchlist: listName, rows })}
+          filename={`PEAD_scanner_${screen}_${sessions}`} />
       </div>
       {data?.screens?.[screen] ? <p className="text-[12px] text-muted">{data.screens[screen].rule}</p> : null}
       <Card
@@ -172,7 +200,7 @@ export function Scanner() {
               : "No company's latest result passes this screen in the chosen window. Try a longer window or another screen."}
           </EmptyState>
         ) : (
-          <DataTable columns={columns} rows={data.rows} rowKey={(r) => r.event_id} height={560}
+          <DataTable columns={columns} rows={rows} rowKey={(r) => r.event_id} height={560} sort={sort ?? undefined} onSortChange={setSort}
             onRowOpen={(r) => navigate({ to: "/pead", search: { tab: "events", event: r.event_id } })} />
         )}
       </Card>

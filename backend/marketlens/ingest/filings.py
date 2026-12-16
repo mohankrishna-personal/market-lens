@@ -18,6 +18,7 @@ from ..db import duck
 from ..providers import xbrl
 from ..providers.http import Blocked, FetchError
 from ..providers.nse_filings import (
+    OLD_RESULT_PARSER_VERSION,
     FilingRef,
     NseFilings,
     OldResultError,
@@ -91,7 +92,7 @@ def store_results_file(isin: str, symbol: str, file_name: str, data: bytes, file
 
 
 def _remember(isin: str, ref: FilingRef, status: str, message: str | None = None, fmt: str | None = None,
-              facts: int | None = None, loaded: bool = False) -> None:
+              facts: int | None = None, loaded: bool = False, version: int | None = None) -> None:
     now = duck.now()
     duck.cursor().execute(
         "INSERT INTO result_filings (isin, symbol, basis, period_type, period_start, period_end, seq, audited, format, filed_at, "
@@ -106,7 +107,7 @@ def _remember(isin: str, ref: FilingRef, status: str, message: str | None = None
         "loaded_at = COALESCE(excluded.loaded_at, result_filings.loaded_at)",
         [isin, ref.symbol, ref.basis, ref.period_type, ref.period_start, ref.period_end, ref.seq, ref.audited,
          fmt or ref.format_hint, ref.filed_at, ref.xbrl_file, ref.listing, json.dumps(ref.detail) if ref.detail else None,
-         status, message[:500] if message else None, xbrl.PARSER_VERSION, facts, now, now if loaded else None])
+         status, message[:500] if message else None, version or xbrl.PARSER_VERSION, facts, now, now if loaded else None])
 
 
 def load_company_results(isin: str, symbol: str, api: NseFilings | None = None, years: float | None = None,
@@ -211,11 +212,13 @@ def _refs_from_db(isin: str) -> list[FilingRef]:
 def _load_old_annuals(isin: str, symbol: str, api: NseFilings, refs: list[FilingRef], max_years: int, stats: dict) -> int:
     """Annual P&L for years filed before XBRL, from the exchange's results viewer (one small request a year)."""
     have = {(r["basis"], r["period_end"]) for r in duck.rows(
-        "SELECT DISTINCT basis, period_end FROM fundamentals WHERE isin = ? AND period_type = 'A' AND source IN (?, ?)",
-        [isin, SOURCE_XBRL, SOURCE_VIEWER])}
+        "SELECT DISTINCT basis, period_end FROM fundamentals WHERE isin = ? AND period_type = 'A' AND source = ?",
+        [isin, SOURCE_XBRL])}
+    # A year read by an earlier version of the viewer reader is read again once (from the raw cache): years it
+    # could not read may now be readable, and every year then follows the same rules (changes are revision-logged).
     tried = {(r["basis"], r["period_end"]) for r in duck.rows(
         "SELECT basis, period_end FROM result_filings WHERE isin = ? AND period_type = 'A' AND xbrl_file IS NULL "
-        "AND status IN ('loaded', 'rejected', 'unsupported')", [isin])}
+        "AND status IN ('loaded', 'rejected', 'unsupported') AND parser_version = ?", [isin, OLD_RESULT_PARSER_VERSION])}
     viewer = [r for r in refs if r.period_type == "A" and not r.xbrl_file and r.detail.get("params")]
     # The latest `max_years` pre-XBRL years per basis, counted over everything the exchange lists (so the
     # limit is a fixed total, not "that many more on every refresh"). A year can have more than one filing
@@ -234,22 +237,22 @@ def _load_old_annuals(isin: str, symbol: str, api: NseFilings, refs: list[Filing
         try:
             detail = api.result_detail(symbol, ref)
             if not detail or not (detail.get("resultsData2") or detail.get("resultsData")):
-                _remember(isin, ref, "unsupported", "the exchange holds no figures for this filing")
+                _remember(isin, ref, "unsupported", "the exchange holds no figures for this filing", version=OLD_RESULT_PARSER_VERSION)
                 continue
             items = parse_old_result(detail)
         except OldResultUnsupported as exc:
-            _remember(isin, ref, "unsupported", str(exc))
+            _remember(isin, ref, "unsupported", str(exc), version=OLD_RESULT_PARSER_VERSION)
             continue
         except OldResultError as exc:
             store.quarantine_one("fundamentals", SOURCE_VIEWER, name, f"{isin}|{ref.basis}|{ref.period_end}",
                                  {"isin": isin, "symbol": symbol, "period_end": ref.period_end, "basis": ref.basis}, str(exc))
-            _remember(isin, ref, "rejected", str(exc))
+            _remember(isin, ref, "rejected", str(exc), version=OLD_RESULT_PARSER_VERSION)
             stats["quarantined"] += 1
             continue
         start = ref.period_start or date(ref.period_end.year - 1, ref.period_end.month, 1)
         months = xbrl.months_between(start, ref.period_end)
         if months != 12:
-            _remember(isin, ref, "rejected", f"covers {months} months, not a full year")
+            _remember(isin, ref, "rejected", f"covers {months} months, not a full year", version=OLD_RESULT_PARSER_VERSION)
             continue
         rows = [{"isin": isin, "basis": ref.basis, "period_type": "A", "period_end": ref.period_end, "line_item": k, "value": v,
                  "unit": xbrl.unit_of(k), "months": 12, "source": SOURCE_VIEWER, "source_ref": name, "filed_at": ref.filed_at,
@@ -258,9 +261,39 @@ def _load_old_annuals(isin: str, symbol: str, api: NseFilings, refs: list[Filing
         res = store.upsert_facts(pd.DataFrame(rows))
         stats["new"] += res.new
         stats["changed"] += res.changed
-        _remember(isin, ref, "loaded", None, facts=len(rows), loaded=True)
+        _remember(isin, ref, "loaded", None, facts=len(rows), loaded=True, version=OLD_RESULT_PARSER_VERSION)
         loaded += 1
     return loaded
+
+
+def old_annuals_pending() -> int:
+    """Pre-XBRL annual filings last read by an older version of the results-viewer reader."""
+    return int(duck.scalar(
+        "SELECT count(*) FROM result_filings WHERE xbrl_file IS NULL AND period_type = 'A' "
+        "AND status IN ('loaded', 'rejected', 'unsupported') AND coalesce(parser_version, 0) <> ?", [OLD_RESULT_PARSER_VERSION]) or 0)
+
+
+def reread_old_annuals(api: NseFilings | None = None, state=None, max_years: int = 8) -> dict:
+    """Read again, with the current reader, every pre-XBRL annual filing an older reader handled (or could not
+    handle). The filings' figures come from the raw cache (kept a year), so this needs the network only for a
+    filing whose cached copy is gone. Changed figures go to the revision log; refused ones to quarantine."""
+    api = api or NseFilings()
+    companies = duck.rows(
+        "SELECT isin, any_value(symbol) AS symbol FROM result_filings WHERE xbrl_file IS NULL AND period_type = 'A' "
+        "AND status IN ('loaded', 'rejected', 'unsupported') AND coalesce(parser_version, 0) <> ? GROUP BY isin ORDER BY 2",
+        [OLD_RESULT_PARSER_VERSION])
+    stats: dict = {"companies": len(companies), "years_loaded": 0, "new": 0, "changed": 0, "quarantined": 0, "errors": 0}
+    for i, c in enumerate(companies, 1):
+        if state is not None:
+            if state.cancel.is_set():
+                break
+            state.progress = f"{c['symbol']} ({i} of {len(companies)})"
+        try:
+            stats["years_loaded"] += _load_old_annuals(c["isin"], c["symbol"], api, _refs_from_db(c["isin"]), max_years, stats)
+        except (Blocked, FetchError) as exc:
+            stats["errors"] += 1
+            log.warning("old results for %s: %s", c["symbol"], exc)
+    return stats
 
 
 # ----------------------------------------------------------------------------- shareholding and pledge

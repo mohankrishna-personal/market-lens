@@ -1,0 +1,98 @@
+{
+ "query": "subscribers",
+ "hits": [
+  {
+   "chunk_id": "075c98ba6154dbb2:5:0",
+   "doc_id": "075c98ba6154dbb2",
+   "page": 5,
+   "score": 1.9323,
+   "snippet": "\u2026 of the listing, listed at 26.7% premium. In terms of the business, the total subscriber base at 542 million, 36 million net adds over the last 12 months. Our 5G subscriber base has now touched 300 million. Very strong mobility net adds that has been the trend almost 2x of the industry in Q2. And in \u2026",
+   "highlights": [
+    [
+     79,
+     89
+    ],
+    [
+     163,
+     173
+    ]
+   ],
+   "speaker": null,
+   "role": null,
+   "title": "November 1, 2026",
+   "doc_type": "concall_transcript",
+   "doc_type_label": "Concall transcript",
+   "period_label": "Q2 FY27",
+   "isin": "INE002A01018",
+   "company": "Reliance Industries Limited",
+   "symbol": "RELIANCE",
+   "text": "Sh Anshuman Thakur 00:09:07 \u2013 00:15:37 (Jio Platforms) So, I will try and be very quick. You all are aware of the largest IPO that we completed earlier this week. Actually, the listing happened. We became the second largest company by market cap on the first day of the listing, listed at 26.7% premium. In terms of the business, the total subscriber base at 542 million, 36 million net adds over the last 12 months. Our 5G subscriber base has now touched 300 million. Very strong mobility net adds that has been the trend almost 2x of the industry in Q2. And in addition, we have been launching prem",
+   "display_title": "Reliance Industries Limited: Concall transcript, Q2 FY27"
+  },
+  {
+   "chunk_id": "0c33aee54acafd8d:8:0",
+   "doc_id": "0c33aee54acafd8d",
+   "page": 8,
+   "score": 1.793,
+   "snippet": "\u2026 path to improved monetization \u27a2 Total subs at 542.4 Mn, Industry-leading 5G subscriber base of 300 Mn \u27a2 30 Mn fixed broadband subscriber base; FWA accounts for more than 50% of the current base \u27a2 Multiple monetization levers to drive sustainable high-teen growth for Jio \u2713 Increasing connectivity \u2026",
+   "highlights": [
+    [
+     78,
+     88
+    ],
+    [
+     128,
+     138
+    ]
+   ],
+   "speaker": null,
+   "role": null,
+   "title": "October 30, 2026",
+   "doc_type": "presentation",
+   "doc_type_label": "Investor presentation",
+   "period_label": "Q2 FY27",
+   "isin": "INE002A01018",
+   "company": "Reliance Industries Limited",
+   "symbol": "RELIANCE",
+   "text": "7 Robust India Centric Consumer Growth Platforms (1/2) 8 90 188 197 146 60 96 209 82 253 242 223 158 166 118 232 126 127 Leveraging nation scale reach to deliver sustainable growth Jio Platforms \u2013 Unmatched reach with clear path to improved monetization \u27a2 Total subs at 542.4 Mn, Industry-leading 5G subscriber base of 300 Mn \u27a2 30 Mn fixed broadband subscriber base; FWA accounts for more than 50% of the current base \u27a2 Multiple monetization levers to drive sustainable high-teen growth for Jio \u2713 Increasing connectivity base across mobility, homes and enterprises \u2713 Layering of digital services to i",
+   "display_title": "Reliance Industries Limited: Investor presentation, Q2 FY27"
+  },
+  {
+   "chunk_id": "0c33aee54acafd8d:14:0",
+   "doc_id": "0c33aee54acafd8d",
+   "page": 14,
+   "score": 1.6771,
+   "snippet": "\u2026 \u20b913.1 lakh crore; ranks only behind RIL 2. Mobility Leadership in Q2 i. Total Subscriber Base at 542.4Mn with 36Mn net additions over past 12 months; 5G Subscribers at 300Mn ii. Strong active mobility net adds trends - 2X of Industry in Q2 iii. Premium Digital add-ons (JioShield, JioTV Pro, OTT \u2026",
+   "highlights": [
+    [
+     80,
+     90
+    ],
+    [
+     155,
+     166
+    ]
+   ],
+   "speaker": null,
+   "role": null,
+   "title": "October 30, 2026",
+   "doc_type": "presentation",
+   "doc_type_label": "Investor presentation",
+   "period_label": "Q2 FY27",
+   "isin": "INE002A01018",
+   "company": "Reliance Industries Limited",
+   "symbol": "RELIANCE",
+   "text": "13 Business Update Summary: Q2 FY27 8 90 188 197 146 60 96 209 82 253 242 223 158 166 118 232 126 127 Technology leadership driving strong growth\u200b 1. India\u2019s largest IPO: \u20b930,188 crore (US$3.2 Bn) i. India\u2019s 2nd Largest company by Market Cap on Day 1 ii. Listed at 26.7% premium to issue price, reaching market capitalisation of \u20b913.1 lakh crore; ranks only behind RIL 2. Mobility Leadership in Q2 i. Total Subscriber Base at 542.4Mn with 36Mn net additions over past 12 months; 5G Subscribers at 300Mn ii. Strong active mobility net adds trends - 2X of Industry in Q2 iii. Premium Digital add-ons (J",
+   "display_title": "Reliance Industries Limited: Investor presentation, Q2 FY27"
+  }
+ ],
+ "total": 3,
+ "engine": {
+  "kind": "fts",
+  "label": "DuckDB full-text search (BM25 ranking)"
+ },
+ "terms": [
+  "subscribers"
+ ],
+ "phrases": []
+}

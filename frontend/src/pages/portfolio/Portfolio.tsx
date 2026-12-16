@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { Briefcase, Download, FileUp, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { ShareMenu } from "@/components/ShareMenu";
 import { EmptyState, ErrorState } from "@/components/States";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +11,7 @@ import { SkeletonRows } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { api, del, download, patch, post } from "@/lib/api";
 import { fmtDate, fmtMoney } from "@/lib/format";
+import { portfolioSpec } from "@/lib/share/specs";
 import type { Portfolio as PortfolioT, PortfolioSummary } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { ConfirmDialog } from "@/pages/screener/shared";
@@ -149,6 +151,9 @@ export function Portfolio() {
                 <Button onClick={() => setImporting(true)}><FileUp /> Import</Button>
                 {hasFunds ? <Button onClick={() => navs.mutate()} disabled={navs.isPending} title="Fetch AMFI's latest NAVs for the funds held"><RefreshCw className={cn(navs.isPending && "animate-spin")} /> NAVs</Button> : null}
                 <Button onClick={() => setExporting(true)} disabled={!selected.txns} title="Holdings, transactions and capital gains as an Excel file"><Download /> Export</Button>
+                <ShareMenu what="the holdings summary" personal="The picture" disabled={!summary.data?.holdings.length}
+                  spec={() => portfolioSpec(summary.data as PortfolioSummary)}
+                  filename={`${(selected.name || "portfolio").replace(/[^A-Za-z0-9]+/g, "_")}_holdings`} />
               </div>
             </div>
             {error ? <div className="rounded-md bg-down-soft px-2.5 py-1.5 text-[12px] text-down" role="alert">{error}</div> : null}

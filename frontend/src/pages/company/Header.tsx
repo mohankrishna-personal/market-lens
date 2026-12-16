@@ -1,22 +1,25 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { Bell, Briefcase, CircleCheck, Download, GitCompareArrows, NotebookPen, TriangleAlert } from "lucide-react";
+import { Bell, Briefcase, ChevronDown, CircleCheck, Download, FileSpreadsheet, GitCompareArrows, NotebookPen, Settings2, TriangleAlert } from "lucide-react";
 import { type RefObject, useState } from "react";
 import { BasisBadge, Change, Num } from "@/components/Num";
 import { FreshnessChip } from "@/components/States";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tip } from "@/components/ui/tooltip";
 import { WatchlistButton } from "@/components/WatchlistButton";
-import { download } from "@/lib/api";
+import { api, download, qs } from "@/lib/api";
 import { DASH, fmtDate, fmtNumber, fmtPrice, fmtUnit, isNum } from "@/lib/format";
 import { useFormulas } from "@/lib/hooks";
 import type { CompanyHeader, HeaderFlag, Metric } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { AlertDialog } from "@/pages/alerts/AlertDialog";
+import type { TemplateList } from "@/pages/settings/templateTypes";
 import { RefreshButton } from "./RefreshButton";
 import { LightDot, lightWord, prettyPeriod } from "./ScorecardTab";
 import { ShareButton } from "./ShareButton";
-import { explain, LaterButton } from "./shared";
+import { explain } from "./shared";
 
 const SEVERITY: Record<HeaderFlag["severity"], { word: string; pill: string }> = {
   high: { word: "High severity", pill: "border-down/40 bg-down-soft text-down" },
@@ -139,27 +142,75 @@ function Stat({ label, m }: { label: string; m: Metric | undefined }) {
   );
 }
 
-export function Header({ head, watchRef }: { head: CompanyHeader; watchRef: RefObject<HTMLDivElement | null> }) {
+/**
+ * Export: the standard workbook, or one of my Excel templates filled with this company's figures (Settings →
+ * Excel templates). `basis` is the statements the page shows, when the page passes it; otherwise the export uses
+ * consolidated figures with standalone as the fallback, as the standard workbook does.
+ */
+function ExportMenu({ head, symbol, basis, onError }: { head: CompanyHeader; symbol: string; basis?: "C" | "S"; onError: (message: string | null) => void }) {
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState<string | null>(null);
+  const list = useQuery({ queryKey: ["templates"], queryFn: () => api<TemplateList>("/api/templates"), staleTime: 60_000 });
+  const templates = (list.data?.templates ?? []).filter((t) => !t.file_missing);
+  const run = async (key: string, path: string, filename: string) => {
+    setBusy(key);
+    onError(null);
+    try {
+      await download(`${path}${qs({ basis })}`, filename);
+    } catch (e) {
+      onError(e instanceof Error ? e.message : "Export failed.");
+    } finally {
+      setBusy(null);
+    }
+  };
+  const safe = (text: string) => text.replace(/[^A-Za-z0-9 ._&()-]+/g, "_").trim() || "template";
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button disabled={busy !== null} title="Download this company's figures as an Excel workbook: the standard layout or one of your templates">
+          <Download />{busy ? "Exporting…" : "Export"}<ChevronDown />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="w-[260px]">
+        <DropdownMenuItem onSelect={() => void run("standard", `/api/company/${head.isin}/export.xlsx`, `${symbol}_financials.xlsx`)}>
+          <Download className="size-3.5 text-muted" />
+          <span className="flex flex-col">
+            <span>Standard workbook</span>
+            <span className="text-[11px] text-faint">Annual, quarterly and ratio history</span>
+          </span>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel>Your templates</DropdownMenuLabel>
+        {templates.map((t) => (
+          <DropdownMenuItem key={t.id} onSelect={() => void run(`t${t.id}`, `/api/company/${head.isin}/export-template/${t.id}.xlsx`,
+            `${safe(`${symbol}_${t.name}`)}${t.macros ? ".xlsm" : ".xlsx"}`)}>
+            <FileSpreadsheet className="size-3.5 text-muted" />
+            <span className="min-w-0 flex-1 truncate">Fill {t.name}</span>
+            {t.is_default ? <Badge tone="accent">Default</Badge> : null}
+          </DropdownMenuItem>
+        ))}
+        {list.isLoading ? <DropdownMenuLabel className="font-normal normal-case tracking-normal">Loading…</DropdownMenuLabel> : null}
+        {!list.isLoading && !templates.length ? (
+          <DropdownMenuLabel className="font-normal normal-case leading-snug tracking-normal">
+            {list.isError ? "Your templates could not be loaded." : "None yet. Add your own workbook in Settings."}
+          </DropdownMenuLabel>
+        ) : null}
+        <DropdownMenuItem onSelect={() => void navigate({ to: "/settings", hash: "templates" })}>
+          <Settings2 className="size-3.5 text-muted" />Manage templates…
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+export function Header({ head, watchRef, basis }: { head: CompanyHeader; watchRef: RefObject<HTMLDivElement | null>; basis?: "C" | "S" }) {
   const formulas = useFormulas();
   const navigate = useNavigate();
   const params = useParams({ strict: false }) as { id?: string };
   const openScorecard = () => navigate({ to: "/company/$id", params: { id: params.id ?? head.isin }, search: { tab: "scorecard" }, replace: true });
-  const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const [alertOpen, setAlertOpen] = useState(false);
   const symbol = head.nse_symbol ?? head.bse_symbol ?? head.bse_code ?? head.isin;
-
-  const onExport = async () => {
-    setExporting(true);
-    setExportError(null);
-    try {
-      await download(`/api/company/${head.isin}/export.xlsx`, `${symbol}_financials.xlsx`);
-    } catch (e) {
-      setExportError(e instanceof Error ? e.message : "Export failed.");
-    } finally {
-      setExporting(false);
-    }
-  };
 
   const price = explain(head.price, { name: "Last close", meaning: "Closing price of the latest session loaded from the exchange's end-of-day file." });
   const change = explain(head.change, {
@@ -203,17 +254,19 @@ export function Header({ head, watchRef }: { head: CompanyHeader; watchRef: RefO
         <div className="flex flex-wrap items-center gap-1.5">
           <div ref={watchRef}><WatchlistButton isin={head.isin} /></div>
           <RefreshButton head={head} layout="toast" />
-          <Button onClick={onExport} disabled={exporting} title="Download annual, quarterly and ratio history as an Excel workbook">
-            <Download />{exporting ? "Exporting…" : "Export"}
-          </Button>
+          <ExportMenu head={head} symbol={symbol} basis={basis} onError={setExportError} />
           <ShareButton head={head} />
           <Button asChild title="Compare this company with up to three others, side by side">
             <Link to="/compare" search={{ ids: head.isin }}><GitCompareArrows />Compare</Link>
           </Button>
           <Button onClick={() => setAlertOpen(true)} title="Create a price, technical, results, ownership or deal alert for this company"><Bell />Alert</Button>
           <AlertDialog open={alertOpen} onOpenChange={setAlertOpen} stock={{ isin: head.isin, symbol: head.nse_symbol ?? null }} />
-          <LaterButton icon={<Briefcase />} label="Portfolio" phase={5} what="Add this holding to a portfolio." />
-          <LaterButton icon={<NotebookPen />} label="Notes" phase={5} what="Investment thesis notes with review reminders." />
+          <Button asChild title="Open your portfolios to add a trade (Add trade lets you pick this company)">
+            <Link to="/portfolio"><Briefcase />Portfolio</Link>
+          </Button>
+          <Button asChild title="Your investment notes on this company, with review dates">
+            <Link to="/company/$id" params={{ id: head.nse_symbol ?? head.isin }} search={{ tab: "notes" }}><NotebookPen />Notes</Link>
+          </Button>
         </div>
       </div>
       {exportError ? <div className="mt-1.5 text-[12px] text-down">Export failed: {exportError}</div> : null}

@@ -282,8 +282,8 @@ def evaluate(x: FlagInputs) -> list[Flag]:
                           f"{len(downs)} downgrade(s) disclosed in the last two years; latest: {downs[0].get('agency')} to {downs[0].get('rating')}." if downs
                           else f"No downgrade among {len(x.rating_actions)} rating disclosure(s) in the last two years.",
                           {"disclosures": len(x.rating_actions), "downgrades": len(downs)}, downs[0].get("date") if downs else None, "events"))
-    unchecked("related_party", "Large related-party transactions", "needs annual-report data (document search arrives in Phase 6)", "events")
-    unchecked("contingent", "Contingent liabilities", "needs annual-report data (document search arrives in Phase 6)", "events")
+    unchecked("related_party", "Large related-party transactions", "needs figures from the annual report that are not filed as structured data: search the annual report on the Documents page", "events")
+    unchecked("contingent", "Contingent liabilities", "needs figures from the annual report that are not filed as structured data: search the annual report on the Documents page", "events")
     return flags
 
 

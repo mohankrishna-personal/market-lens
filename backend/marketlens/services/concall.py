@@ -20,9 +20,10 @@ from ..providers import llm
 from . import company, documents, grounding
 from .document_sources import previous_quarter_end
 
-WINDOW_CHARS = 7500
+MAX_REPLY_TOKENS = 2200        # with a full part (about 4,000 tokens) and the instructions, within the 8,192-token context
+WINDOW_CHARS = 14000            # about 3,500 tokens: with the instructions and the reply it fits the 8,192-token context
 TOPICS = ["revenue", "margin", "profit", "capex", "debt", "volume", "expansion", "other"]
-CAPS = {"metrics": 40, "guidance": 18, "highlights": 14, "risks": 12}
+CAPS = {"metrics": 70, "guidance": 30, "highlights": 24, "risks": 20}     # room for the Q&A at the end of a long call
 
 ITEM = {"page": {"type": "integer"}, "quote": {"type": "string"}}
 SCHEMA = {
@@ -45,13 +46,13 @@ SCHEMA = {
 SYSTEM = """You extract facts from part of an Indian company's earnings-call transcript for an investor. Work ONLY from the text given. Each page starts with a marker like [page 7].
 
 Return four lists (any may be empty):
-- metrics: operating and financial figures management states (revenue, EBITDA, margin, volumes, subscribers, stores, order book, capacity use, NPAs, deposits...). `metric` names it, `value` is the figure copied EXACTLY as written with its unit, `period` is the period it refers to as the text says it ("Q2 FY27", "this quarter", "H1").
+- metrics: operating and financial figures management states (revenue, EBITDA, margin, volumes, subscribers, stores, order book, capacity use, NPAs, deposits...). `metric` names it, with the business or segment when the call is about one ("Jio ARPU", "Retail revenue", "O2C EBITDA"); `value` is the figure copied EXACTLY as written with its unit (it must contain a number); `period` is the period it refers to as the text says it ("Q2 FY27", "this quarter", "H1").
 - guidance: what management says about the FUTURE (targets, expectations, plans, outlook). `topic` is one of: revenue, margin, profit, capex, debt, volume, expansion, other. `statement` is one plain sentence. Past results are not guidance.
 - highlights: the most important things said that are not a single number (strategy, demand, pricing, launches). At most 3.
 - risks: concerns, headwinds or problems raised by management or analysts. At most 3.
 
 Hard rules:
-- Every item has `page` (from the marker above the text it comes from) and `quote`: 6 to 30 consecutive words copied exactly from that page that contain the fact.
+- Every item has `page` (from the marker above the text it comes from) and `quote`: 6 to 20 consecutive words copied exactly from that page that contain the fact.
 - Never write a figure that is not in the text. Never calculate. Never guess a period.
 - Skip greetings, disclaimers and the moderator. If a part has nothing worth keeping, return empty lists.
 - At most 6 metrics and 4 guidance items for this part: keep the most important."""
@@ -77,8 +78,9 @@ def _windows(pages: list[tuple[int, str]]) -> list[list[tuple[int, str]]]:
 def _verify(item: dict, fields: list[str], window: dict[int, str]) -> tuple[dict | None, str | None]:
     """Keep an item only if its quote is on a page of this part and all its figures are on that page."""
     quote = str(item.get("quote") or "").strip()
+    raw_page = item.get("page")
     try:
-        page = int(item.get("page"))
+        page = int(raw_page) if raw_page is not None else -1
     except (TypeError, ValueError):
         page = -1
     candidates = [page] if page in window else []
@@ -93,6 +95,8 @@ def _verify(item: dict, fields: list[str], window: dict[int, str]) -> tuple[dict
     clean = {f: " ".join(str(item.get(f) or "").split()) for f in fields}
     if not all(clean[f] for f in fields if f != "period"):
         return None, "it was incomplete"
+    if "value" in fields and not grounding.checkable(clean["value"]) and not any(ch.isdigit() for ch in clean["value"]):
+        return None, "its value has no figure"
     return {**clean, "page": where, "quote": " ".join(quote.split())[:400]}, None
 
 
@@ -194,12 +198,13 @@ def view(doc_id: str) -> dict:
     if doc is None:
         raise documents.DocumentError("That document is not in the library.")
     summary = get(doc_id)
+    rep = reported(doc.get("isin"), doc.get("period_end")) if doc.get("period_type") == "Q" else None
     out = {"document": doc, "summary": summary, "tone": tone(doc_id) if doc["status"] == "ready" else None,
-           "reported": reported(doc.get("isin"), doc.get("period_end")) if doc.get("period_type") == "Q" else None,
+           "reported": rep,
            "previous_guidance": previous_guidance(doc.get("isin"), doc.get("period_end")) if doc.get("period_type") == "Q" else None,
            "can_summarise": doc["status"] == "ready" and doc["doc_type"] in ("concall_transcript", "presentation")}
-    if summary and out["reported"]:
-        keys = {r["key"] for r in out["reported"]["rows"]}
+    if summary and rep:
+        keys = {r["key"] for r in rep["rows"]}
         for g in summary.get("guidance", []):
             g["actual_keys"] = [k for k in TOPIC_ACTUALS.get(g.get("topic"), []) if k in keys]
     if not out["can_summarise"]:
@@ -222,17 +227,31 @@ def summarise(doc_id: str, progress=None) -> dict:
     eng = llm.engine()
     found: dict[str, list[dict]] = {"metrics": [], "guidance": [], "highlights": [], "risks": []}
     dropped: list[dict] = []
+    unread: list[str] = []
     fields = {"metrics": ["metric", "value", "period"], "guidance": ["topic", "statement"], "highlights": ["text"], "risks": ["text"]}
     seconds = 0.0
     model = ""
     name = doc.get("company") or "the company"
-    for i, win in enumerate(windows, 1):
-        say(f"Reading pages {win[0][0]} to {win[-1][0]} (part {i} of {len(windows)})…", None)
+    queue = list(windows)
+    done_parts = 0
+    while queue:
+        win = queue.pop(0)
+        done_parts += 1
+        say(f"Reading pages {win[0][0]} to {win[-1][0]} (part {done_parts} of {done_parts + len(queue)})…", None)
         body = "\n\n".join(f"[page {n}]\n{t}" for n, t in win)
-        reply = eng.chat(SYSTEM, f"Company: {name}. Call: {doc.get('period_label') or 'period not known'}.\n\n{body}", schema=SCHEMA, max_tokens=1100)
+        reply = eng.chat(SYSTEM, f"Company: {name}. Call: {doc.get('period_label') or 'period not known'}.\n\n{body}", schema=SCHEMA,
+                         max_tokens=MAX_REPLY_TOKENS)
         seconds += reply.seconds
         model = reply.model
-        data = llm.parse_json(reply.text) or {}
+        data = llm.parse_json(reply.text)
+        if data is None and len(win) > 1:
+            # A reply cut short (too much to say about these pages) or not JSON: read the two halves separately.
+            half = len(win) // 2
+            queue[:0] = [win[:half], win[half:]]
+            continue
+        if data is None:                           # one page that still cannot be read: say so, never drop it silently
+            unread.append(str(win[0][0]))
+            data = {}
         lookup = dict(win)
         for kind, flds in fields.items():
             for raw in (data.get(kind) or []):
@@ -250,7 +269,8 @@ def summarise(doc_id: str, progress=None) -> dict:
         "guidance": _dedupe(found["guidance"], ["statement"], CAPS["guidance"]),
         "highlights": _dedupe(found["highlights"], ["text"], CAPS["highlights"]),
         "risks": _dedupe(found["risks"], ["text"], CAPS["risks"]),
-        "dropped": dropped[:60], "dropped_count": len(dropped), "parts": len(windows), "pages": doc["pages"], "seconds": round(seconds, 1),
+        "dropped": dropped[:60], "dropped_count": len(dropped), "parts": done_parts, "pages": doc["pages"], "seconds": round(seconds, 1),
+        "unread_pages": unread,
         "checks": "Each item's quotation was found on the page it cites, and every figure in the item is on that page. "
                   "Items that failed either check were left out.",
     }

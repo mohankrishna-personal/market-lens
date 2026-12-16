@@ -104,6 +104,14 @@ if [ ! -f "$ICNS" ] || [ "$ICON_SRC" -nt "$ICNS" ]; then
   iconutil -c icns "$ICONSET" -o "$ICNS"
 fi
 
+# ---------------------------------------------------------------- 4b. backend environment
+# The app runs the backend from this project's uv environment. Installing any new packages and compiling
+# the Python files now keeps the first launch after an update fast (it used to run past the shell's wait).
+if command -v uv >/dev/null 2>&1 && [ -f "$PROJECT_ROOT/backend/pyproject.toml" ]; then
+  say "Preparing the backend environment (uv sync, compile)"
+  (cd "$PROJECT_ROOT/backend" && uv sync --frozen --quiet && uv run --frozen python -m compileall -q marketlens >/dev/null)
+fi
+
 # ---------------------------------------------------------------- 5. assemble the bundle
 say "Assembling $APP_NAME.app"
 rm -rf "$APP"
@@ -157,7 +165,11 @@ if [ "$INSTALL" -eq 1 ]; then
     pgrep -x "$EXECUTABLE" >/dev/null 2>&1 && die "Market Lens is still running. Quit it (⌘Q) and run this again."
   fi
 
-  rm -rf "$DEST"
+  # Replace the contents, not the folder: the folder in /Applications keeps its permissions, and a refused delete of the
+  # folder itself can no longer leave an empty app behind (seen when installing from a restricted shell).
+  if [ -d "$DEST" ]; then
+    rm -rf "$DEST/Contents" || die "Could not remove the old app's contents in $DEST. Quit Market Lens and run this again."
+  fi
   ditto "$APP" "$DEST"
   codesign --verify --deep --strict "$DEST"
   touch "$DEST"

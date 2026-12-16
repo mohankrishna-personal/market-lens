@@ -24,7 +24,7 @@ from ..screener import engine, presets
 from ..screener import fields as screener_fields
 from ..screener.lang import QueryError, compile_expression
 from ..services import backtests as backtest_service
-from ..services import company, export, refresh, search, snapshot, timeline
+from ..services import company, export, refresh, search, snapshot, snapshot_pit, timeline
 from ..services import overview as overview_service
 from ..services import ownership as ownership_service
 from ..services import pead as pead_service
@@ -482,6 +482,21 @@ class ScreenRequest(BaseModel):
     include: list[str] | None = None
     format: str = "xlsx"
     title: str | None = None
+    as_of: str | None = Field(default=None, max_length=10)       # YYYY-MM-DD: screen as of a past date (point in time)
+
+
+def _screen_table(req: ScreenRequest) -> dict | None:
+    """The point-in-time table for `req.as_of`, or None for today's snapshot."""
+    if not req.as_of:
+        return None
+    try:
+        day = date.fromisoformat(req.as_of)
+    except ValueError as exc:
+        raise HTTPException(422, detail={"message": "The date must look like 2022-03-31."}) from exc
+    try:
+        return snapshot_pit.ensure(day)
+    except snapshot_pit.PitError as exc:
+        raise HTTPException(422, detail={"message": str(exc)}) from exc
 
 
 @router.get("/screener/fields")
@@ -501,13 +516,20 @@ def screener_validate(req: ScreenRequest) -> dict:
 def screener_run(req: ScreenRequest) -> dict:
     snapshot.ensure()
     try:
+        engine.validate_or_raise(req.query)                     # a typo answers at once, before a past date is built
+        pit = _screen_table(req)
         result = engine.run(req.query, req.columns, req.sort, req.descending, req.limit, req.offset, req.include,
-                            custom_columns=req.custom_columns)
+                            custom_columns=req.custom_columns, table=pit["table"] if pit else "screener_snapshot")
     except QueryError as exc:
         raise HTTPException(422, detail=exc.to_dict()) from exc
+    if pit:
+        result["as_of"], result["universe"] = pit["as_of"], pit["rows"]
+        result["point_in_time"] = {k: v for k, v in pit.items() if k != "table"}
+        return result
     meta = duck.one("SELECT as_of, built_at, rows FROM snapshot_meta")
     result["as_of"] = _iso(meta["as_of"]) if meta else None
     result["universe"] = meta["rows"] if meta else 0
+    result["point_in_time"] = None
     return result
 
 
@@ -515,8 +537,10 @@ def screener_run(req: ScreenRequest) -> dict:
 def screener_export(req: ScreenRequest) -> Response:
     snapshot.ensure()
     try:
+        engine.validate_or_raise(req.query)
+        pit = _screen_table(req)
         result = engine.run(req.query, req.columns, req.sort, req.descending, engine.MAX_ROWS, 0, req.include,
-                            custom_columns=req.custom_columns)
+                            custom_columns=req.custom_columns, table=pit["table"] if pit else "screener_snapshot")
     except QueryError as exc:
         raise HTTPException(422, detail=exc.to_dict()) from exc
     cols = export.screen_columns(result["columns"], result["custom_columns"])
@@ -525,7 +549,10 @@ def screener_export(req: ScreenRequest) -> Response:
                         headers={"Content-Disposition": 'attachment; filename="screen_results.csv"'})
     meta = duck.one("SELECT as_of FROM snapshot_meta")
     about = [("Query", req.query), ("Matches", str(result["total"])),
-             ("Data as of", f"End of day {_iso(meta['as_of'])}" if meta else "—")]
+             ("Data as of", f"End of day {pit['as_of']}, point in time: only figures filed by then" if pit else
+              f"End of day {_iso(meta['as_of'])}" if meta else "—")]
+    if pit and pit["unavailable"]:
+        about.append(("Not available on that date", ", ".join(u["name"] for u in pit["unavailable"])))
     data = export.table_xlsx(req.title or "Screen results", cols, result["rows"], about)
     return Response(data, media_type=XLSX, headers={"Content-Disposition": 'attachment; filename="screen_results.xlsx"'})
 

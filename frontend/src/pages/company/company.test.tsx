@@ -136,10 +136,11 @@ describe("Company page", () => {
     expect(screen.getByText(/Peers share the industry/)).toBeInTheDocument();
   });
 
-  it("says plainly when a tab belongs to a later phase", async () => {
-    mount("/company/ITC?tab=notes");                                               // shareholding is built now; notes is still planned
-    expect(await screen.findByText("Notes arrives in Phase 5")).toBeInTheDocument();
-    expect(screen.getByText(/Nothing is shown here until it works with real data/)).toBeInTheDocument();
+  it("has no tab left for a later phase: every tab is built", async () => {
+    mount("/company/ITC?tab=notes");
+    expect(await screen.findByRole("tab", { name: /Notes/, selected: true })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Documents/ })).toBeInTheDocument();
+    expect(screen.queryByText(/arrives in Phase/)).toBeNull();
   });
 
   it("gives a friendly message for an unknown company", async () => {

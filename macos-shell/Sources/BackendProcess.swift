@@ -47,6 +47,23 @@ final class BackendProcess {
     /// between launches. If it is busy, any free port is used instead.
     static let preferredPort = 47819
 
+    /// True when `pid` has at least one child process (uv starts Python as its child).
+    static func hasChild(_ pid: pid_t) -> Bool {
+        guard pid > 0 else { return false }
+        let task = Process()
+        task.executableURL = URL(fileURLWithPath: "/usr/bin/pgrep")
+        task.arguments = ["-P", String(pid)]
+        task.standardOutput = FileHandle.nullDevice
+        task.standardError = FileHandle.nullDevice
+        do {
+            try task.run()
+            task.waitUntilExit()
+            return task.terminationStatus == 0
+        } catch {
+            return true          // cannot tell: do not restart
+        }
+    }
+
     private static func canBind(port: Int) -> Bool {
         let fd = socket(AF_INET, SOCK_STREAM, 0)
         guard fd >= 0 else { return false }

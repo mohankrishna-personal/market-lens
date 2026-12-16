@@ -7,8 +7,8 @@ import type { SearchResult, SecurityHit } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /** Type a name, symbol or ISIN; ↑ ↓ and Enter open that company in the Lab. */
-export function CompanyPicker({ onPick, autoFocus, className, placeholder }: {
-  onPick: (hit: SecurityHit) => void; autoFocus?: boolean; className?: string; placeholder?: string;
+export function CompanyPicker({ onPick, autoFocus, className, placeholder, label = "Choose a company to value" }: {
+  onPick: (hit: SecurityHit) => void; autoFocus?: boolean; className?: string; placeholder?: string; label?: string;
 }) {
   const [text, setText] = useState("");
   const [query, setQuery] = useState("");
@@ -70,7 +70,7 @@ export function CompanyPicker({ onPick, autoFocus, className, placeholder }: {
         role="combobox"
         aria-expanded={open && hits.length > 0}
         aria-controls="valuation-company-results"
-        aria-label="Choose a company to value"
+        aria-label={label}
         placeholder={placeholder ?? "Company name, symbol or ISIN"}
         className="h-8 w-full rounded-md border border-line-strong bg-surface pl-7 pr-2 text-[12.5px] text-ink placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25"
       />

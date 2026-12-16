@@ -1,0 +1,74 @@
+{
+ "document": {
+  "id": "075c98ba6154dbb2",
+  "sha256": "075c98ba6154dbb24137bb45b717410f1928f24d732cbc761768c6db13c41abe",
+  "filename": "kavinavora_01112026230907_SE_01112026.pdf",
+  "stored_name": "075c98ba6154dbb2_kavinavora_01112026230907_SE_01112026.pdf",
+  "bytes": 579520,
+  "isin": "INE002A01018",
+  "doc_type": "concall_transcript",
+  "period_end": "2026-09-30",
+  "period_type": "Q",
+  "title": "November 1, 2026",
+  "pages": 29,
+  "text_pages": 29,
+  "chars": 94063,
+  "status": "ready",
+  "note": null,
+  "filed_by": "auto",
+  "filing_evidence": {
+   "period": "'Q2 FY2026 - 2027'"
+  },
+  "source": "nse_announcement",
+  "source_url": "https://nsearchives.nseindia.in/corporate/kavinavora_01112026230907_SE_01112026.pdf",
+  "published_at": "2026-11-01T23:09:22",
+  "added_at": "2026-12-16T07:21:07.908052",
+  "company": "Reliance Industries Limited",
+  "symbol": "RELIANCE",
+  "summaries": 0,
+  "doc_type_label": "Concall transcript",
+  "period_label": "Q2 FY27",
+  "searchable": true,
+  "display_title": "Reliance Industries Limited: Concall transcript, Q2 FY27"
+ },
+ "page": 5,
+ "pages": 29,
+ "text": "\u00a9 Reliance Industries Limited 2020 4\nSh Anshuman Thakur 00:09:07 \u2013 00:15:37 (Jio Platforms)\nSo, I will try and be very quick. You all are aware of the largest IPO that we completed earlier\nthis week. Actually, the listing happened. We became the second largest company by market\ncap on the first day of the listing, listed at 26.7% premium. In terms of the business, the total\nsubscriber base at 542 million, 36 million net adds over the last 12 months. Our 5G subscriber\nbase has now touched 300 million. Very strong mobility net adds that has been the trend\nalmost 2x of the industry in Q2. And in addition, we have been launching premium digital\nadd-ons, something that you asked about. Some of these are already in the market and which\nare helping us to increase our realizations from customers beyond just ARPU. In the home\nsegment as well, we have very clearly established the market leadership, both with\ncontinuing our fiber deployments, but more importantly, UBR, something that you all are very\nfamiliar with now. Our fixed wireless has been contributing quite significantly to the overall\nnet additions in homes. We have been the world's largest fixed wireless service with 15.1\nmillion connections and with over 78% fixed wireless market share. And we do expect that\nto ramp up in the coming quarters. And enterprise as well, the differentiated strategy, which\nis to go beyond just being a connectivity provider to being a full-service provider, becoming\nthe digital gateway for businesses. On connectivity alone with UBR, we have been able to\nadd significantly to the offering that we can give to the larger enterprises. But in addition to\nconnectivity, giving a whole bunch of AI-led solutions and SaaS solutions, which will help\nsmaller businesses improve their operations, improve efficiencies, and that we see as a good\nopportunity in front of us and is an area of focus for the company.\nQuick highlight on the numbers 542 million subscribers at the end of the quarter, 300 million\n5G based, 30 million homes we have now connected with our broadband offering. The\naverage data consumption has gone up to 44.2 GB per user per month. That is a 14% growth\nyear-on-year that continues to show very healthy growth. Rs.218.8 as ARPU that is a 3.5%\ngrowth year-on-year in ARPU without any tariff increases. So, this is the organic ARPU\nincrement which we have seen somewhere in this zip code of 3.5% to 4.5% that we continue\nto benefit from just because our customers are consuming more, the customer mix is\nimproving. Revenue from operations of Rs.40,475 Crores, EBITDA 21,879 Crores, and\nEBITDA less capex is Rs.32,130 Crores. With the bulk of the capex really behind us, having\ncompleted 5G deployment more or less across the country, and even the UBR core network\nis deployed across the country. So, the capex has started tapering down.\nRJIL Financials. Rs.35,307 Crores for the quarter ending September. That was a 10.8%\ngrowth year-on-year and EBITDA of Rs.20,505 Crores. EBITDA margin improved, showed a\nfairly healthy margin expansion over almost 200 basis points to 58.1%. And these are the\nJPL operating and financial KPIs for the quarter. Total customer base, we spoke about net\naddition of 9.1 million during the quarter, ARPU of 218. The data traffic continues to grow\nhealthily, 71.3 billion GB on the network. On the financial KPIs, I will just shift to the next\nslide, which has the P&L for your reference. Operating revenues of Rs.40,475 Crores, 11.4%\nyear-on-year increase. EBITDA showed 16.6% year-on-year increase at Rs.21,879 Crores\nand a good increase in profit after tax as well at Rs.8,387 Crores. With that, I am just going\nto summarize our unbeatable competitive advantage.",
+ "passages": [
+  {
+   "chunk_id": "075c98ba6154dbb2:5:0",
+   "seq": 0,
+   "text": "Sh Anshuman Thakur 00:09:07 \u2013 00:15:37 (Jio Platforms) So, I will try and be very quick. You all are aware of the largest IPO that we completed earlier this week. Actually, the listing happened. We became the second largest company by market cap on the first day of the listing, listed at 26.7% premium. In terms of the business, the total subscriber base at 542 million, 36 million net adds over the last 12 months. Our 5G subscriber base has now touched 300 million. Very strong mobility net adds that has been the trend almost 2x of the industry in Q2. And in addition, we have been launching premium digital add-ons, something that you asked about. Some of these are already in the market and which are helping us to increase our realizations from customers beyond just ARPU.",
+   "speaker": null,
+   "role": null
+  },
+  {
+   "chunk_id": "075c98ba6154dbb2:5:1",
+   "seq": 1,
+   "text": "In the home segment as well, we have very clearly established the market leadership, both with continuing our fiber deployments, but more importantly, UBR, something that you all are very familiar with now. Our fixed wireless has been contributing quite significantly to the overall net additions in homes. We have been the world's largest fixed wireless service with 15.1 million connections and with over 78% fixed wireless market share. And we do expect that to ramp up in the coming quarters. And enterprise as well, the differentiated strategy, which is to go beyond just being a connectivity provider to being a full-service provider, becoming the digital gateway for businesses. On connectivity alone with UBR, we have been able to add significantly to the offering that we can give to the larger enterprises.",
+   "speaker": null,
+   "role": null
+  },
+  {
+   "chunk_id": "075c98ba6154dbb2:5:2",
+   "seq": 2,
+   "text": "But in addition to connectivity, giving a whole bunch of AI-led solutions and SaaS solutions, which will help smaller businesses improve their operations, improve efficiencies, and that we see as a good opportunity in front of us and is an area of focus for the company. Quick highlight on the numbers 542 million subscribers at the end of the quarter, 300 million 5G based, 30 million homes we have now connected with our broadband offering. The average data consumption has gone up to 44.2 GB per user per month. That is a 14% growth year-on-year that continues to show very healthy growth. Rs.218.8 as ARPU that is a 3.5% growth year-on-year in ARPU without any tariff increases. So, this is the organic ARPU increment which we have seen somewhere in this zip code of 3.5% to 4.5% that we continue to benefit from just because our customers are consuming more, the customer mix is improving.",
+   "speaker": null,
+   "role": null
+  },
+  {
+   "chunk_id": "075c98ba6154dbb2:5:3",
+   "seq": 3,
+   "text": "Revenue from operations of Rs.40,475 Crores, EBITDA 21,879 Crores, and EBITDA less capex is Rs.32,130 Crores. With the bulk of the capex really behind us, having completed 5G deployment more or less across the country, and even the UBR core network is deployed across the country. So, the capex has started tapering down. RJIL Financials. Rs.35,307 Crores for the quarter ending September. That was a 10.8% growth year-on-year and EBITDA of Rs.20,505 Crores. EBITDA margin improved, showed a fairly healthy margin expansion over almost 200 basis points to 58.1%. And these are the JPL operating and financial KPIs for the quarter. Total customer base, we spoke about net addition of 9.1 million during the quarter, ARPU of 218. The data traffic continues to grow healthily, 71.3 billion GB on the network.",
+   "speaker": null,
+   "role": null
+  },
+  {
+   "chunk_id": "075c98ba6154dbb2:5:4",
+   "seq": 4,
+   "text": "On the financial KPIs, I will just shift to the next slide, which has the P&L for your reference. Operating revenues of Rs.40,475 Crores, 11.4% year-on-year increase. EBITDA showed 16.6% year-on-year increase at Rs.21,879 Crores and a good increase in profit after tax as well at Rs.8,387 Crores. With that, I am just going to summarize our unbeatable competitive advantage.",
+   "speaker": null,
+   "role": null
+  }
+ ]
+}

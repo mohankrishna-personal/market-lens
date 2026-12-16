@@ -40,6 +40,7 @@ function autoDecimals(v: number): number {
 /** A value held in Rs crore. Indian: "₹1,23,456 Cr". International: "₹1.23 T" / "₹12.3 B" / "₹45 M". */
 export function fmtCrore(v: number | null | undefined, fmt: NumberFormat = current, withSymbol = true): string {
   if (!isNum(v)) return DASH;
+  if (v < 0) return `-${fmtCrore(-v, fmt, withSymbol)}`;     // "-₹12 Cr", never "₹-12 Cr"
   const sym = withSymbol ? "₹" : "";
   if (fmt === "indian") {
     const a = Math.abs(v);
@@ -66,6 +67,7 @@ export function statementUnit(fmt: NumberFormat = current): string {
 
 export function fmtPrice(v: number | null | undefined, fmt: NumberFormat = current): string {
   if (!isNum(v)) return DASH;
+  if (v < 0) return `-₹${fmtNumber(-v, 2, fmt)}`;             // the sign before the symbol
   return `₹${fmtNumber(v, 2, fmt)}`;
 }
 

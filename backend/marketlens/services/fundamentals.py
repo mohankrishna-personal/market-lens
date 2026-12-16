@@ -133,12 +133,18 @@ class CompanyFacts:
         return None
 
     def reported_shares(self) -> tuple[float | None, date | None]:
-        pts = self.balance_points()
-        for d in sorted(pts, reverse=True):
-            v = num(pts[d].get("shares_outstanding"))
-            if v:
-                return v, d
-        return None, None
+        """The latest share count the filings state, from any period: results filings report it (paid-up
+        capital / face value) even when they carry no balance sheet."""
+        found: dict[date, float] = {}
+        for src in (self.quarterly, self.annual):
+            for d, items in src.items():
+                v = num(items.get("shares_outstanding"))
+                if v:
+                    found[d] = v
+        if not found:
+            return None, None
+        d = max(found)
+        return found[d], d
 
 
 def _group(rows: list[tuple], prefer: str | None = None) -> dict[str, CompanyFacts]:

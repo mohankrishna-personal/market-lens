@@ -1,6 +1,6 @@
 # Data-source register
 
-All URLs live in `backend/marketlens/endpoints.toml`. Last verified: **16 December 2026** (Phase 4 and Phase 5 sources).
+All URLs live in `backend/marketlens/endpoints.toml`. Last verified: **16 December 2026** (Phase 4, 5 and 6 sources).
 Use is polite: a browser-like User-Agent, about one request a second per host, exponential
 back-off, a local raw cache, incremental updates only. A 403 is respected.
 
@@ -27,7 +27,7 @@ back-off, a local raw cache, incremental updates only. A 403 is respected.
 |---|---|---|---|---|---|
 | Quarterly and annual results: P&L, balance sheet, cash flow, standalone and consolidated; segments; expense schedules; bank and NBFC formats | NSE results listings + XBRL files on the archive host | `nse.filings.results`, `nse.filings.integrated`, `nse.filings.xbrl_file` | XBRL from about FY2019; results from March 2025 come through the "integrated filing" listing | end-of-day, reported | Parsed by our own reader. Cash flow for full years only; balance sheets at year-end and half-year. Insurance-format results are not mapped yet (those companies keep the fallback). |
 | Filing timestamps | The same listings (exchange broadcast time, IST) | as above | with each filing | reported | Stored as `filed_at` on every fact: point-in-time screens and Phase 3 rely on it. |
-| Annual P&L before XBRL | NSE results viewer | `nse.filings.results_detail` | about FY2011 to FY2018 | end-of-day, reported | Rs lakh, unit verified against EPS per filing. No balance sheet or cash flow. |
+| Annual P&L before XBRL | NSE results viewer | `nse.filings.results_detail` | about FY2011 to FY2018 | end-of-day, reported | Rs lakh, unit verified against EPS per filing. General, banking (decision 92), FY2018 Ind-AS and NBFC layouts. Banks: capital adequacy, and NPAs for FY2018. No balance sheet or cash flow. |
 | Shareholding pattern | NSE shareholding listing + XBRL | `nse.filings.shareholding` | promoter and public % for 12 years; full categories for the quarters downloaded | end-of-day, reported | Categories: promoters, foreign and domestic institutions, mutual funds, insurers, individuals, others; named holders above 1%. |
 | Promoter pledge | NSE pledge disclosure; the pattern file as a cross-check | `nse.filings.pledge` | latest quarter per fetch (history builds up) | end-of-day, reported | Promoter encumbrance is kept apart from shares pledged in the depository by other holders. |
 | Announcements | NSE corporate announcements | `nse.filings.announcements`, `announcements_range` | two years per company on Refresh; market-wide day by day | end-of-day | Subject, the exchange's text, broadcast time and a link to the original. Nothing is summarised. |
@@ -75,6 +75,16 @@ No new source: the PEAD engine and backtests are built from what Phases 1 and 2 
 | Benchmark | NSE index closes (Phase 1 source) | `nse.index_close` | 2016 onwards as loaded | end-of-day | Price indices: their dividends are not included (no total-return series loaded). |
 
 Not used: broker APIs (none configured; read-only access with keys in the Keychain remains possible later, never passwords).
+
+## In use (Phase 6)
+
+| Data | Source | `endpoints.toml` key | History | Label in the app | Notes |
+|---|---|---|---|---|---|
+| Concall transcripts and investor presentations | PDF attachments of the company's NSE announcements (categories concall / presentation), already loaded with the announcements | `nse.filings.announcements` (links on the archive host) | the announcements loaded (two years on Refresh) | reported | Fetched only when I choose them on the Documents page or tab, up to 6 at a time, one request a second. Verified 16 Dec 2026 on RELIANCE (Q1 and Q2 FY27 transcripts, Q2 FY27 presentation). A short covering letter is labelled as such. |
+| Annual reports | NSE annual-report listing (PDF, or a ZIP holding it for older years) | `nse.filings.annual_reports` | as listed by NSE | reported | Listed per company; fetched only when chosen. NSE-listed companies only. |
+| My own documents | PDFs I drop in | n/a | n/a | imported | Read on this Mac with PDFium; never uploaded. Scans without text are kept but not searchable. |
+| Local AI model | Ollama's model library (`qwen3:8b` by default) | n/a (Ollama's own registry) | n/a | n/a | Downloaded only when I press the button in Settings; afterwards it runs offline on this Mac. Nothing of mine is sent. No cloud model is used. |
+| Concall tone, technicals, summaries | Calculated by Market Lens | n/a | n/a | calculated | Formulas in the catalogue (`concall_tone`, `tech_*`); summary items carry the page and quotation they rest on. |
 
 ## Tried and not used
 

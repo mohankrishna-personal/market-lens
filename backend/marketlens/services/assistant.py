@@ -148,7 +148,8 @@ def _doc_sources(question: str, isins: list[str], doc_id: str | None, limit: int
 
 def _number(sources: list[dict], budget: int = SOURCE_CHAR_BUDGET) -> list[dict]:
     """Give sources their ids (S1, S2...) and keep within the model's context: data tables first, then passages."""
-    kept, used = [], 0
+    kept: list[dict] = []
+    used = 0
     for s in sources:
         size = len(s["text"]) + len(s["label"]) + 12
         if used + size > budget and kept:

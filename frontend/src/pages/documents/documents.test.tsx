@@ -1,0 +1,225 @@
+/**
+ * Render tests for Documents & AI. The library, page, search, summary and AI-status fixtures were captured from the real
+ * backend on a copy of the real database (three RELIANCE filings fetched from NSE on 16 Dec 2026). The answer below is
+ * hand-made in the exact shape `services/assistant.answer` returns after `services/grounding` has checked it.
+ */
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createMemoryHistory, createRootRoute, createRoute, createRouter, Outlet, RouterProvider } from "@tanstack/react-router";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import aiStatusFx from "./__fixtures__/ai_status.json";
+import listingFx from "./__fixtures__/listing.json";
+import pageFx from "./__fixtures__/page5.json";
+import searchFx from "./__fixtures__/search.json";
+import summaryFx from "./__fixtures__/summary_q2.json";
+import { AnswerView, ScreenProposal } from "./Assistant";
+import { termMarks } from "./DocumentView";
+import { Documents } from "./Documents";
+import type { AnswerResult } from "./types";
+
+interface Call { url: string; path: string; method: string; body: any }
+let calls: Call[] = [];
+let override: ((c: Call) => unknown) | null = null;
+
+const ANSWER: AnswerResult = {
+  kind: "answer", question: "What did management say about capex?", disclaimer: "For education and research only. Not investment advice.",
+  intent: "company", isin: "INE002A01018", doc_id: null, companies: [],
+  sources: [
+    { id: "S1", kind: "data", label: "Reliance Industries Limited: quarterly results, C (Q3 FY25 to Q2 FY27)", text: "Sales Q2 FY27: 3,32,861", doc_id: null, page: null, isin: "INE002A01018", link: { path: "/company/INE002A01018", tab: "financials" }, snippet: null, highlights: null },
+    { id: "S2", kind: "document", label: "Reliance Industries Limited: Concall transcript, Q2 FY27, page 5", text: "So, the capex has started tapering down.", doc_id: "075c98ba6154dbb2", page: 5, isin: "INE002A01018", link: null, snippet: "the capex has started tapering down", highlights: [[9, 14]] },
+  ],
+  statements: [
+    { text: "Sales for Q2 FY27 were Rs 3,32,861 crore.", sources: ["S1"], kind: "fact", status: "ok", reason: null, added_sources: [] },
+    { text: "Management said the capex has started tapering down.", sources: ["S2"], kind: "fact", status: "ok", reason: null, added_sources: [] },
+    { text: "Lower capex may leave more cash for the business.", sources: ["S2"], kind: "interpretation", status: "weak", reason: "Few of this statement's words appear in the cited source", added_sources: [] },
+  ],
+  unsourced: [{ text: "The company is a market leader.", sources: [], kind: "fact", status: "ok", reason: null, added_sources: [] }],
+  withheld: [{ reason: "It contained a figure not found in the sources: 75,000.", missing: ["75,000"] }],
+  not_found: ["The sources do not give next year's capex in rupees."],
+  notes: [], engine: { name: "ollama", model: "qwen3:8b", seconds: 41.2, location: "on this Mac" },
+};
+
+function respond(c: Call): unknown {
+  const custom = override?.(c);
+  if (custom !== undefined) return custom;
+  const { path } = c;
+  if (path.endsWith("/api/formulas")) return { formulas: [] };
+  if (path.endsWith("/api/ai/status")) return aiStatusFx;
+  if (path.endsWith("/api/ai/history")) return { items: [] };
+  if (path.endsWith("/api/documents")) return listingFx;
+  if (path.endsWith("/api/documents/search")) return searchFx;
+  if (/\/api\/documents\/[^/]+\/pages\/\d+$/.test(path)) return pageFx;
+  if (/\/api\/documents\/[^/]+\/summary$/.test(path)) return summaryFx;
+  if (/\/api\/documents\/[0-9a-f]+$/.test(path)) return listingFx.documents[1];
+  if (path.endsWith("/api/search")) return { securities: [] };
+  return {};
+}
+
+function wrap(children: ReactNode) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return <QueryClientProvider client={client}><TooltipProvider>{children}</TooltipProvider></QueryClientProvider>;
+}
+
+function mount(path: string, element?: ReactNode) {
+  const root = createRootRoute({ component: () => <Outlet /> });
+  const str = (v: unknown) => (typeof v === "string" ? v : undefined);
+  const routes = [
+    createRoute({ getParentRoute: () => root, path: "/documents", component: element ? () => <>{element}</> : Documents,
+      validateSearch: (s: Record<string, unknown>) => ({ tab: str(s.tab), q: str(s.q), doc: str(s.doc), page: s.page === undefined ? undefined : Number(s.page), company: str(s.company), ask: str(s.ask) }) }),
+    createRoute({ getParentRoute: () => root, path: "/company/$id", component: () => <div>company page</div> }),
+    createRoute({ getParentRoute: () => root, path: "/screener", component: () => <div>screener page</div>, validateSearch: (s: Record<string, unknown>) => ({ draft: str(s.draft) }) }),
+  ];
+  const router = createRouter({ routeTree: root.addChildren(routes), history: createMemoryHistory({ initialEntries: [path] }) });
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  render(wrap(<RouterProvider router={router as any} />));
+  return router;
+}
+
+function noBadNumbers() {
+  expect(document.body.textContent).not.toMatch(/NaN|Infinity|undefined/);
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) expect(n.textContent ?? "").not.toMatch(/\d\.\d{5,}/);
+}
+
+beforeEach(() => {
+  calls = [];
+  override = null;
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    const call: Call = { url, path: url.split("?")[0], method: init?.method ?? "GET", body: typeof init?.body === "string" ? JSON.parse(init.body) : undefined };
+    calls.push(call);
+    return new Response(JSON.stringify(respond(call)), { status: 200, headers: { "Content-Type": "application/json" } });
+  }));
+});
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+describe("Documents & AI: library, search and a document", () => {
+  it("lists the library with company, type, period, pages and status", async () => {
+    mount("/documents");
+    expect(await screen.findByText("Reliance Industries Limited: Concall transcript, Q2 FY27")).toBeInTheDocument();
+    expect(screen.getByText("Reliance Industries Limited: Investor presentation, Q2 FY27")).toBeInTheDocument();
+    expect(screen.getAllByText("Searchable")).toHaveLength(3);
+    expect(screen.getByText(/3 documents · 130 pages/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add PDF documents" })).toBeInTheDocument();
+    expect(screen.queryByText(/arrives in Phase/)).toBeNull();
+    noBadNumbers();
+  });
+
+  it("searches across documents and marks the matched words", async () => {
+    mount("/documents?tab=search&q=subscribers");
+    expect(await screen.findByText(/3 passages, best match first/)).toBeInTheDocument();
+    expect(calls.some((c) => c.url.startsWith("/api/documents/search?q=subscribers"))).toBe(true);
+    expect(document.querySelectorAll("mark").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/page \d+/).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("opens a transcript page with its tone and the filed results, and offers a checked summary", async () => {
+    mount("/documents?doc=075c98ba6154dbb2&page=5&q=subscribers");
+    expect(await screen.findByText("Page 5 of 29")).toBeInTheDocument();
+    expect(await screen.findByText("Tone of the call")).toBeInTheDocument();
+    expect(screen.getByText("+0.63")).toBeInTheDocument();
+    expect(screen.getByText("clearly positive wording")).toBeInTheDocument();
+    expect(screen.getByText("Reported results for this quarter")).toBeInTheDocument();
+    expect(screen.getByText("₹25,548 Cr")).toBeInTheDocument();                          // net profit, from the filed results
+    expect(screen.getAllByText("+40.6%")).toHaveLength(2);                                  // net profit and EPS, year on year
+    expect(screen.getByRole("button", { name: /Summarise with the local AI/ })).toBeInTheDocument();
+    expect(screen.getByText(/has not been summarised yet/)).toBeInTheDocument();          // last quarter's call is in the library
+    expect(document.querySelectorAll("mark").length).toBeGreaterThan(0);                  // the searched word is marked on the page
+    noBadNumbers();
+  });
+
+  it("starts a summary as a background job and shows its progress", async () => {
+    let polled = 0;
+    override = (c) => {
+      if (c.method === "POST" && c.path.endsWith("/summary")) return { id: "j1", kind: "concall", status: "running", progress: "Starting…", partial: null, result: null, error: null, seconds: null, doc_id: "075c98ba6154dbb2", isin: null, elapsed: 0 };
+      if (c.path.endsWith("/api/ai/jobs/j1")) {
+        polled++;
+        return { id: "j1", kind: "concall", status: "running", progress: "Reading pages 1 to 6 (part 1 of 4)…", partial: null, result: null, error: null, seconds: null, doc_id: "075c98ba6154dbb2", isin: null, elapsed: 12 };
+      }
+      return undefined;
+    };
+    mount("/documents?doc=075c98ba6154dbb2");
+    fireEvent.click(await screen.findByRole("button", { name: /Summarise with the local AI/ }));
+    expect(await screen.findByText("Reading pages 1 to 6 (part 1 of 4)…")).toBeInTheDocument();
+    expect(screen.getByText(/You can leave this page/)).toBeInTheDocument();
+    expect(polled).toBeGreaterThan(0);
+  });
+
+  it("marks searched words on a page, including a quoted phrase", () => {
+    expect(termMarks("Capex has started tapering down. capex", "capex")).toEqual([[0, 5], [33, 38]]);
+    expect(termMarks("the order book grew", '"order book"')).toEqual([[4, 14]]);
+    expect(termMarks("anything", undefined)).toEqual([]);
+  });
+});
+
+describe("Documents & AI: answers", () => {
+  it("shows each statement with its sources, sets apart withheld and unsourced ones, and says what is missing", async () => {
+    mount("/documents", <AnswerView result={ANSWER} />);
+    expect(await screen.findByText("Sales for Q2 FY27 were Rs 3,32,861 crore.")).toBeInTheDocument();
+    expect(screen.getByText("reading")).toBeInTheDocument();                              // the interpretation is marked
+    expect(screen.getByText("check the source")).toBeInTheDocument();                     // the weak one is flagged
+    expect(screen.getByText(/1 statement was withheld/)).toBeInTheDocument();
+    expect(screen.queryByText(/75,000/)).toBeNull();                                      // the invented figure is not shown…
+    fireEvent.click(screen.getByRole("button", { name: "Which figures" }));
+    expect(screen.getByText(/not found in the sources: 75,000/)).toBeInTheDocument();     // …until I ask which figure it was
+    expect(screen.queryByText("The company is a market leader.")).toBeNull();             // unsourced: hidden by default
+    fireEvent.click(screen.getByRole("button", { name: /Show, marked as unsourced/ }));
+    expect(screen.getByText("The company is a market leader.")).toBeInTheDocument();
+    expect(screen.getByText("no source")).toBeInTheDocument();
+    expect(screen.getByText("The sources do not give next year's capex in rupees.")).toBeInTheDocument();
+    expect(screen.getByText(/qwen3:8b · 41 s · on this Mac/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/\b(buy|sell|target price)\b/i);
+  });
+
+  it("opens a source from its chip, with a link to check the page", async () => {
+    mount("/documents", <AnswerView result={ANSWER} />);
+    const s2 = (await screen.findAllByRole("button", { name: "S2" }))[0];
+    fireEvent.click(s2);
+    const panel = screen.getByText(/Concall transcript, Q2 FY27, page 5/).closest("[data-source]") as HTMLElement;
+    expect(within(panel).getByText("Open page 5 to check it")).toBeInTheDocument();
+    expect(within(panel).getByText(/started tapering down/)).toBeInTheDocument();
+  });
+
+  it("a plain-English screen is shown with its assumptions and only put in the box on request", () => {
+    const onUse = vi.fn();
+    render(wrap(<ScreenProposal onUse={onUse} tr={{
+      ok: true, request: "profitable companies with low debt", query: "Profit after tax > 0 AND Debt to equity < 0.5",
+      explanation: "Companies that made a profit with debt below half of equity.", assumptions: ["Debt to equity < 0.5"], not_possible: [],
+      fields_used: ["pat", "debt_to_equity"], attempts: 1, engine: { name: "ollama", model: "qwen3:8b", seconds: 9 },
+      note: "Check the query, then press Run. The AI only wrote the query; the results come from the screener.",
+    }} />));
+    expect(screen.getByText("Profit after tax > 0 AND Debt to equity < 0.5")).toBeInTheDocument();
+    expect(screen.getByText(/Thresholds the AI chose because you did not give a number/)).toBeInTheDocument();
+    expect(onUse).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /Put it in the query box/ }));
+    expect(onUse).toHaveBeenCalledWith("Profit after tax > 0 AND Debt to equity < 0.5");
+  });
+
+  it("asks through a background job and shows the answer when it is done", async () => {
+    let polls = 0;
+    override = (c) => {
+      if (c.method === "POST" && c.path.endsWith("/api/ai/ask")) return { id: "a1", kind: "ask", status: "running", progress: "Starting…", partial: null, result: null, error: null, seconds: null, doc_id: null, isin: null, elapsed: 0 };
+      if (c.path.endsWith("/api/ai/jobs/a1")) {
+        polls++;
+        return polls < 2
+          ? { id: "a1", kind: "ask", status: "running", progress: "Reading the sources and writing…", partial: { sources: ANSWER.sources }, result: null, error: null, seconds: null, doc_id: null, isin: null, elapsed: 3 }
+          : { id: "a1", kind: "ask", status: "done", progress: "", partial: null, result: ANSWER, error: null, seconds: 5, doc_id: null, isin: null, elapsed: 5 };
+      }
+      return undefined;
+    };
+    mount("/documents?tab=assistant&company=RELIANCE");
+    fireEvent.change(await screen.findByLabelText("Your question"), { target: { value: "What did management say about capex?" } });
+    fireEvent.click(screen.getByRole("button", { name: /^Ask/ }));
+    await waitFor(() => expect(calls.some((c) => c.method === "POST" && c.path.endsWith("/api/ai/ask"))).toBe(true));
+    const sent = calls.find((c) => c.method === "POST" && c.path.endsWith("/api/ai/ask"))!.body;
+    expect(sent).toMatchObject({ question: "What did management say about capex?", isin: "RELIANCE", mode: "auto" });
+    expect(await screen.findByText("Sales for Q2 FY27 were Rs 3,32,861 crore.", {}, { timeout: 4000 })).toBeInTheDocument();
+    noBadNumbers();
+  });
+});

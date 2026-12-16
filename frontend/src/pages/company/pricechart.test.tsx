@@ -170,7 +170,8 @@ describe("PriceChart", () => {
     expect(screen.getByText(/P\/B band: the price the share would trade at .* on the book value reported by then\./)).toBeInTheDocument();
     expect(valuationCalls()).toHaveLength(1);                                          // one request serves both bands
     expect(JSON.parse(localStorage.getItem("ml.chart.prefs") ?? "{}").bands).toEqual(["pe", "pb"]);
-    expect(screen.getByRole("button", { name: /^Indicators \(4\)/, hidden: true })).toBeInTheDocument();   // SMA 50, SMA 200 and the two bands
+    // The open menu hides the toolbar from the accessibility tree (its buttons then have no accessible name), so find it by its text.
+    expect(screen.getByText("Indicators (4)", { selector: "button" })).toBeInTheDocument();   // SMA 50, SMA 200 and the two bands
     expect(document.body.textContent).not.toMatch(/\b(buy|sell|target)\b/i);
     expect(document.body.textContent).not.toMatch(/NaN|Infinity/);
 
