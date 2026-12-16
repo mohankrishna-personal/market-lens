@@ -20,6 +20,7 @@ from . import config
 from .api.routes import router
 from .api.routes_docs import router as docs_router
 from .api.routes_notes import router as notes_router
+from .api.routes_phone import router as phone_router
 from .api.routes_portfolio import router as portfolio_router
 from .api.routes_pulse import router as pulse_router
 from .api.routes_technicals import router as technicals_router
@@ -27,7 +28,7 @@ from .api.routes_templates import router as templates_router
 from .db import duck, sqlite
 from .ingest.jobs import runner
 from .providers import llm
-from .services import snapshot
+from .services import phone, snapshot
 
 log = logging.getLogger("marketlens.app")
 
@@ -60,7 +61,9 @@ class SafeJSONResponse(JSONResponse):
 
 
 class Guard(BaseHTTPMiddleware):
-    """Local-API security: loopback Host header only, and a session token on every /api call."""
+    """Local-API security. On the Mac's loopback listener: loopback Host header only, and the per-launch session
+    token on every /api call. On the phone listener (only when phone access is on, decision 94): the pairing key
+    on every /api call, a few routes refused, and repeated wrong keys locked out."""
 
     def __init__(self, app, token: str, port: int | None):
         super().__init__(app)
@@ -68,15 +71,28 @@ class Guard(BaseHTTPMiddleware):
         self.port = port
 
     async def dispatch(self, request: Request, call_next):
-        host = request.headers.get("host", "")
-        name = host.rsplit(":", 1)[0] if ":" in host else host
-        if name not in ("127.0.0.1", "localhost"):
-            return JSONResponse({"detail": "This API only answers on 127.0.0.1."}, status_code=403)
         path = request.url.path
-        if path.startswith("/api/"):
-            sent = request.headers.get("x-ml-token", "")
-            if not hmac.compare_digest(sent.encode(), self.token.encode()):
-                return JSONResponse({"detail": "Missing or wrong session token."}, status_code=401)
+        if phone.is_phone_request(request.scope):
+            if path.startswith("/api/"):
+                ip = request.client.host if request.client else "?"
+                refused = phone.check(ip, request.headers.get("x-ml-token", ""), request.headers.get("user-agent"))
+                if refused == "locked":
+                    return JSONResponse({"detail": "Too many wrong keys from this device. Try again in 10 minutes."}, status_code=429)
+                if refused:
+                    return JSONResponse({"detail": {"message": "This phone is not paired with Market Lens, or its key was reset. "
+                                                               "Scan the code in Settings → Phone access on your Mac.",
+                                                    "phone": True}}, status_code=401)
+                if phone.blocked(path):
+                    return JSONResponse({"detail": "Not available from a phone: do this on the Mac."}, status_code=403)
+        else:
+            host = request.headers.get("host", "")
+            name = host.rsplit(":", 1)[0] if ":" in host else host
+            if name not in ("127.0.0.1", "localhost"):
+                return JSONResponse({"detail": "This API only answers on 127.0.0.1."}, status_code=403)
+            if path.startswith("/api/"):
+                sent = request.headers.get("x-ml-token", "")
+                if not hmac.compare_digest(sent.encode(), self.token.encode()):
+                    return JSONResponse({"detail": "Missing or wrong session token."}, status_code=401)
         response = await call_next(request)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
@@ -97,7 +113,10 @@ def create_app(token: str, static_dir: str | None = None, port: int | None = Non
         except Exception:
             log.exception("could not prepare the screener snapshot at startup")
         runner.start(schedule=schedule)
+        if schedule:
+            phone.restore(app)                    # phone access left on: start its listener again
         yield
+        phone.stop()
         runner.stop()
         llm.shutdown()
         duck.close()
@@ -131,6 +150,7 @@ def create_app(token: str, static_dir: str | None = None, port: int | None = Non
     app.include_router(technicals_router)
     app.include_router(templates_router)
     app.include_router(notes_router)
+    app.include_router(phone_router)
 
     root = Path(static_dir) if static_dir else None
     if root and (root / "index.html").exists():

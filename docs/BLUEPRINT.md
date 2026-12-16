@@ -260,6 +260,7 @@ my technical indicators and the AI model choice live in `settings` (`technical_i
 | `GET /api/company/{id}/technicals?lookback=&min_gap=`; `GET .../technicals/indicators?ids=&tf=`; `GET /api/technicals/scan`; CRUD `/api/technicals/indicators` | Technicals page: levels, gaps, crossovers, breakouts; the market scan; my indicators |
 | `GET`, `POST /api/templates` (+ `/preview`); `GET`, `PUT`, `DELETE /api/templates/{t}`; `POST .../default`; `GET .../file`; `GET /api/company/{id}/export-template/{t}.xlsx` | Excel templates: preview, corrections, default, original, the filled export |
 | `GET`, `POST /api/company/{id}/notes`; `PUT`, `DELETE /api/notes/{n}`; `GET /api/notes/due` | my notes with review dates |
+| `GET`, `PUT /api/phone`; `POST /api/phone/reset-key`; `GET /api/phone/qr.svg`, `/api/phone/link` | phone access (Mac only): on/off, keep-awake, pairing code and link, devices; the phone listener on port 47820 needs the pairing key (decision 94) |
 | `POST /api/screener/run` and `/export` with `as_of` | a screen as of a past date: point-in-time table `snap_pit_YYYYMMDD` (cached, `snapshot_pit_meta`), coverage per field |
 
 `{id}` accepts an ISIN, an NSE symbol or a BSE scrip code.

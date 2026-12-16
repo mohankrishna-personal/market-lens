@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { BackupCard, TaxRatesCard } from "./settings/BackupTax";
 import { AiStatusCard } from "@/pages/documents/shared";
 import { ExcelTemplatesCard } from "@/pages/settings/ExcelTemplates";
+import { PhoneAccessCard } from "@/pages/settings/PhoneAccess";
 
 const ACCENTS: { value: Settings["accent"]; label: string; light: string; dark: string }[] = [
   { value: "indigo", label: "Indigo", light: "#4252d6", dark: "#8793f6" },
@@ -346,6 +347,8 @@ export function SettingsPage() {
       <ScoreWeightsCard />
 
       <TaxRatesCard />
+
+      <PhoneAccessCard />
 
       <Card title="AI assistant" right={<span>Runs on this Mac with Ollama; used by Documents & AI and the Screener's plain-English box</span>}>
         <AiStatusCard />

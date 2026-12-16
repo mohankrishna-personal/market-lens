@@ -1,5 +1,5 @@
 import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
-import { Keyboard, Loader2, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Search, Sun, X } from "lucide-react";
+import { Keyboard, Loader2, Menu, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Search, Smartphone, Sun, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CommandPalette } from "@/components/CommandPalette";
 import { EmptyState } from "@/components/States";
@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Tip } from "@/components/ui/tooltip";
 import { useQuery } from "@tanstack/react-query";
-import { api, getToken } from "@/lib/api";
+import { api, ApiError, forgetPhone, getToken, isPhoneDoor } from "@/lib/api";
 import { fmtDate } from "@/lib/format";
 import { useHotkey, useLocalState, useMeta } from "@/lib/hooks";
 import { onNativeEvent } from "@/lib/native";
@@ -40,6 +40,46 @@ function Logo({ collapsed }: { collapsed: boolean }) {
   );
 }
 
+/** The page list: in the sidebar on a laptop, in a drawer on a phone. */
+function NavLinks({ collapsed, unread, onPick }: { collapsed: boolean; unread: number; onPick?: () => void }) {
+  const location = useLocation();
+  return (
+    <nav className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-2" aria-label="Main">
+      {GROUPS.map((g) => (
+        <div key={g} className="mt-2">
+          {collapsed ? <div className="mx-2 my-1.5 h-px bg-line" /> : <div className="px-2 pb-1 text-[10.5px] font-semibold uppercase tracking-wider text-faint">{g}</div>}
+          {NAV.filter((n) => n.group === g && n.path !== "/company").map((n) => {
+            const active = n.path === "/" ? location.pathname === "/" : location.pathname.startsWith(n.path);
+            const link = (
+              <Link
+                key={n.path}
+                to={n.path}
+                onClick={onPick}
+                className={cn(
+                  "flex h-[30px] items-center gap-2.5 rounded-md px-2 text-[12.5px] transition-colors",
+                  active ? "bg-accent-soft font-semibold text-accent" : "text-muted hover:bg-surface-2 hover:text-ink",
+                  collapsed && "justify-center px-0",
+                )}
+              >
+                <n.icon className="size-4 shrink-0" />
+                {collapsed ? null : <span className="truncate">{n.title}</span>}
+                {!collapsed && n.phase ? <span className="ml-auto rounded bg-surface-3 px-1 text-[9.5px] font-semibold text-faint">P{n.phase}</span> : null}
+                {n.path === "/alerts" && unread > 0 ? (
+                  <span className={cn("rounded-full bg-accent px-1.5 text-[10px] font-semibold text-accent-fg", collapsed ? "absolute ml-5 -mt-4" : "ml-auto")}
+                    aria-label={`${unread} new alerts`}>{unread > 99 ? "99+" : unread}</span>
+                ) : null}
+              </Link>
+            );
+            return collapsed || n.phase ? (
+              <Tip key={n.path} side="right" content={n.phase ? `${n.title}: arrives in Phase ${n.phase}` : n.title}>{link}</Tip>
+            ) : link;
+          })}
+        </div>
+      ))}
+</nav>
+  );
+}
+
 export function AppShell() {
   const alertCount = useQuery({
     queryKey: ["alert-events", "count"], refetchInterval: 60_000, enabled: Boolean(getToken()),
@@ -54,6 +94,8 @@ export function AppShell() {
   const [collapsed, setCollapsed] = useLocalState("ml.sidebar.collapsed", false);
   const [palette, setPalette] = useState(false);
   const [help, setHelp] = useState(false);
+  const [drawer, setDrawer] = useState(false);            // the page list on a phone-width screen
+  const phoneDoor = isPhoneDoor();
   const gPressed = useRef(0);
 
   useHotkey("mod+k", useCallback((e) => { e.preventDefault(); setPalette((v) => !v); }, []), { always: true });
@@ -87,6 +129,20 @@ export function AppShell() {
     if (e.type === "navigate") navigate({ to: e.path });
   }), [navigate]);
 
+  const unpaired = phoneDoor && meta.error instanceof ApiError && meta.error.status === 401;
+  if (phoneDoor && (!getToken() || unpaired)) {
+    return (
+      <div className="flex h-full items-center justify-center bg-bg p-4">
+        <EmptyState icon={<Smartphone className="size-5" />} title={unpaired ? "This phone is no longer paired" : "Pair this phone with Market Lens"}>
+          On your Mac, open Market Lens → Settings → Phone access and scan the code with this phone's camera. The link opens Market
+          Lens here and remembers the key. {unpaired ? "The key was reset on the Mac, so every phone has to scan the new code." : ""}
+          {unpaired ? (
+            <div className="mt-3"><Button onClick={() => { forgetPhone(); window.location.reload(); }}>Forget the old key</Button></div>
+          ) : null}
+        </EmptyState>
+      </div>
+    );
+  }
   if (!getToken()) {
     return (
       <div className="flex h-full items-center justify-center bg-bg">
@@ -106,40 +162,9 @@ export function AppShell() {
 
   return (
     <div className="flex h-full bg-bg text-ink">
-      <aside className={cn("no-print flex shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-150", collapsed ? "w-[52px]" : "w-[224px]")}>
+      <aside className={cn("no-print hidden shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-150 md:flex", collapsed ? "w-[52px]" : "w-[224px]")}>
         <Logo collapsed={collapsed} />
-        <nav className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-2" aria-label="Main">
-          {GROUPS.map((g) => (
-            <div key={g} className="mt-2">
-              {collapsed ? <div className="mx-2 my-1.5 h-px bg-line" /> : <div className="px-2 pb-1 text-[10.5px] font-semibold uppercase tracking-wider text-faint">{g}</div>}
-              {NAV.filter((n) => n.group === g && n.path !== "/company").map((n) => {
-                const active = n.path === "/" ? location.pathname === "/" : location.pathname.startsWith(n.path);
-                const link = (
-                  <Link
-                    key={n.path}
-                    to={n.path}
-                    className={cn(
-                      "flex h-[30px] items-center gap-2.5 rounded-md px-2 text-[12.5px] transition-colors",
-                      active ? "bg-accent-soft font-semibold text-accent" : "text-muted hover:bg-surface-2 hover:text-ink",
-                      collapsed && "justify-center px-0",
-                    )}
-                  >
-                    <n.icon className="size-4 shrink-0" />
-                    {collapsed ? null : <span className="truncate">{n.title}</span>}
-                    {!collapsed && n.phase ? <span className="ml-auto rounded bg-surface-3 px-1 text-[9.5px] font-semibold text-faint">P{n.phase}</span> : null}
-                    {n.path === "/alerts" && unread > 0 ? (
-                      <span className={cn("rounded-full bg-accent px-1.5 text-[10px] font-semibold text-accent-fg", collapsed ? "absolute ml-5 -mt-4" : "ml-auto")}
-                        aria-label={`${unread} new alerts`}>{unread > 99 ? "99+" : unread}</span>
-                    ) : null}
-                  </Link>
-                );
-                return collapsed || n.phase ? (
-                  <Tip key={n.path} side="right" content={n.phase ? `${n.title}: arrives in Phase ${n.phase}` : n.title}>{link}</Tip>
-                ) : link;
-              })}
-            </div>
-          ))}
-        </nav>
+        <NavLinks collapsed={collapsed} unread={unread} />
         <button
           type="button"
           onClick={() => setCollapsed(!collapsed)}
@@ -152,18 +177,21 @@ export function AppShell() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print flex h-11 shrink-0 items-center gap-2 border-b border-line bg-surface px-3">
+        <header className="no-print flex h-11 shrink-0 items-center gap-2 border-b border-line bg-surface px-2 md:px-3">
+          <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setDrawer(true)} aria-label="Pages">
+            <Menu />
+          </Button>
           <button
             type="button"
             onClick={() => setPalette(true)}
-            className="flex h-8 w-[300px] shrink-0 items-center gap-2 rounded-md border border-line-strong bg-surface-2 px-2.5 text-[12.5px] text-faint hover:border-accent hover:text-muted"
+            className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-line-strong bg-surface-2 px-2.5 text-[12.5px] text-faint hover:border-accent hover:text-muted md:w-[300px] md:flex-none md:shrink-0"
             aria-label="Search (Command K)"
           >
-            <Search className="size-3.5" />
+            <Search className="size-3.5 shrink-0" />
             <span className="truncate">Search stocks, screens, pages…</span>
-            <kbd className="num ml-auto rounded border border-line-strong bg-surface px-1 text-[10.5px] text-muted">⌘K</kbd>
+            <kbd className="num ml-auto hidden rounded border border-line-strong bg-surface px-1 text-[10.5px] text-muted md:inline">⌘K</kbd>
           </button>
-          <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto" aria-label="Open companies">
+          <div className="hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto md:flex" aria-label="Open companies">
             {tabs.map((t) => {
               const active = location.pathname === `/company/${t.isin}`;
               return (
@@ -187,7 +215,7 @@ export function AppShell() {
           {job ? (
             <Link to="/data" className="flex shrink-0 items-center gap-1.5 rounded-md bg-accent-soft px-2 py-1 text-[11.5px] text-accent" title="A data job is running. Click for details.">
               <Loader2 className="size-3.5 animate-spin" />
-              <span className="max-w-[220px] truncate">{job.label}{job.progress ? `: ${job.progress}` : ""}</span>
+              <span className="hidden max-w-[220px] truncate md:inline">{job.label}{job.progress ? `: ${job.progress}` : ""}</span>
             </Link>
           ) : null}
           <Tip
@@ -208,7 +236,7 @@ export function AppShell() {
           <Button variant="ghost" size="icon" onClick={() => update({ theme: nextTheme })} title={`Theme: ${settings.theme}. Click for ${nextTheme}. (T)`} aria-label="Change theme">
             {themeIcon}
           </Button>
-          <Button variant="ghost" size="icon" onClick={() => setHelp(true)} title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
+          <Button variant="ghost" size="icon" className="hidden md:inline-flex" onClick={() => setHelp(true)} title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
             <Keyboard />
           </Button>
         </header>
@@ -219,11 +247,30 @@ export function AppShell() {
 
         <footer className="no-print flex h-6 shrink-0 items-center justify-between gap-4 border-t border-line bg-surface px-3 text-[10.5px] text-faint">
           <span>For education and research only. Not investment advice.</span>
-          <span className="truncate">
+          <span className="hidden truncate sm:inline">
             Prices are end-of-day from NSE and BSE · {m ? `${m.active_securities.toLocaleString("en-IN")} securities` : ""} · Market Lens {m?.version ?? ""}
           </span>
         </footer>
       </div>
+
+      {drawer ? (
+        <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Pages">
+          <button type="button" aria-label="Close the page list" className="absolute inset-0 bg-black/40" onClick={() => setDrawer(false)} />
+          <div className="absolute inset-y-0 left-0 flex w-[264px] max-w-[85vw] flex-col bg-surface shadow-pop">
+            <div className="flex items-center justify-between pr-2">
+              <Logo collapsed={false} />
+              <Button variant="ghost" size="icon" aria-label="Close" onClick={() => setDrawer(false)}><X /></Button>
+            </div>
+            <NavLinks collapsed={false} unread={unread} onPick={() => setDrawer(false)} />
+            {phoneDoor ? (
+              <button type="button" className="flex h-10 items-center gap-2 border-t border-line px-3.5 text-[12px] text-muted hover:text-ink"
+                onClick={() => { forgetPhone(); window.location.reload(); }}>
+                <Smartphone className="size-4" />Forget this phone
+              </button>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
 
       <CommandPalette open={palette} onOpenChange={setPalette} />
       <Dialog open={help} onOpenChange={setHelp}>

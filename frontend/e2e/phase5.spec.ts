@@ -84,7 +84,7 @@ test("Master Tracker and backup are in place", async ({ page }) => {
   await open(page, "/watchlists");
   await expect(page.getByText("Master Tracker").first()).toBeVisible();
   await open(page, "/settings");
-  await expect(page.getByText("Backup and restore")).toBeVisible();
+  await expect(page.getByText("Backup and restore", { exact: true })).toBeVisible();
   await expect(page.getByText("Capital-gains rates")).toBeVisible();
   await clean(page);
 });

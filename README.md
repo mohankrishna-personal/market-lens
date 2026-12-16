@@ -62,6 +62,7 @@ Research and analytics only: it never places orders, and nothing personal leaves
 | Company **Documents** tab and **Notes** tab (dated notes with review dates) | working | Your notes; the exchange's filings |
 | **Screen as of a past date** (Screener → As of): prices of that day, only figures filed by then, with each field's coverage | working | The same data, point in time |
 | Banks' annual results back to about FY2011 (and FY2018 for 42 more companies), from the exchange's results viewer | working | NSE results filings |
+| **Phone access**: open Market Lens in your phone's browser over your home Wi-Fi (scan a code in Settings; off by default), with a phone layout | working | The Mac (it must be on, awake and running Market Lens) |
 
 **Still needs a data source or a later phase** (the app says so on each page; nothing is faked):
 
@@ -165,6 +166,10 @@ remains as the fallback, and **Import statements** takes a file of your own.
 - **Journal** → **New entry**: write the setup, thesis, entry, stop and target before the trade; close it with the exit,
   a screenshot and a review. Statistics build up from closed trades.
 - **Settings → Backup and restore**: **Back up now** saves one file with everything that is yours. Keep it private.
+- **Phone access**: Settings → Phone access → switch it on, then scan the code with the phone's camera (same Wi-Fi). The
+  phone remembers the key; use the browser's Share → Add to Home Screen for an icon. The first time, allow incoming
+  connections for "python3.12" in System Settings → Network → Firewall → Options. The Mac must be awake with Market Lens
+  open. Away from home, install Tailscale on both. **Forget all phones** in the same card un-pairs every phone.
 - **Documents & AI**: drop PDFs on the Library tab, or on a company page open **Documents**, tick the transcripts,
   presentations or annual reports you want and press **Fetch**. **Search** finds words across all of them. Open a
   transcript and press **Summarise with the local AI** (about 15-30 minutes for a 30-page call, in the background). The **AI assistant** tab

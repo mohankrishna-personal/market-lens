@@ -2,17 +2,33 @@
 import { native } from "./native";
 
 const KEY = "ml.token";
+const PHONE_KEY = "ml.phone.key";
+
+/** True when this page was opened through phone access (the Mac's Wi-Fi address), not on the Mac itself. */
+export function isPhoneDoor(): boolean {
+  const h = window.location.hostname;
+  return Boolean(h) && h !== "127.0.0.1" && h !== "localhost" && !window.__MARKET_LENS__?.native;
+}
 
 function readToken(): string | null {
   if (window.__MARKET_LENS__?.token) return window.__MARKET_LENS__.token;
   const m = /[#&]token=([A-Za-z0-9_-]+)/.exec(window.location.hash);
   if (m) {
     sessionStorage.setItem(KEY, m[1]);
+    // A phone keeps its pairing key, so it opens straight in next time; the Mac's session token changes every launch.
+    if (isPhoneDoor()) localStorage.setItem(PHONE_KEY, m[1]);
     // Remove the token from the address bar; the fragment is never sent to a server anyway.
     history.replaceState(null, "", window.location.pathname + window.location.search);
     return m[1];
   }
-  return sessionStorage.getItem(KEY);
+  return sessionStorage.getItem(KEY) ?? (isPhoneDoor() ? localStorage.getItem(PHONE_KEY) : null);
+}
+
+/** On a phone: forget the pairing key (it must scan the code again). */
+export function forgetPhone() {
+  localStorage.removeItem(PHONE_KEY);
+  sessionStorage.removeItem(KEY);
+  token = null;
 }
 
 let token: string | null = null;

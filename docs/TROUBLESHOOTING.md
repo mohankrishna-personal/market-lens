@@ -136,6 +136,19 @@ cd backend && uv run python -m marketlens.cli pead
   app also restarts the data engine once by itself after 40 seconds (`logs/shell.log` says so). A rebuild is the only time
   this happens; ordinary launches take a few seconds.
 
+## Phone access
+
+- **The phone shows "can't connect" or an empty page.** Check, in order: the phone is on the same Wi-Fi as the Mac; the Mac is
+  awake and Market Lens is open; phone access is on (Settings → Phone access shows the addresses). Then macOS's firewall:
+  System Settings → Network → Firewall → Options → find `python3.12` → **Allow incoming connections**. A firewall that blocks
+  it accepts the connection and closes it empty.
+- **The phone says it is not paired.** The key was reset on the Mac ("Forget all phones"), or the phone's browser lost it
+  (private browsing forgets it when closed). Scan the code again.
+- **"Too many wrong keys from this device."** Twenty wrong keys in ten minutes lock that device out for ten minutes.
+- **The address changed.** Home routers sometimes give the Mac a new address; scan the code again, or use the `.local` name.
+- **Away from home.** Install Tailscale on the Mac and the phone and sign in to both; its address (100.x.y.z) then appears in
+  the card. Do not forward the port on your router: the connection is not encrypted.
+
 ## Excel templates and sharing (Phase 6)
 
 - **"No row … could be matched"** when adding a template: label the rows on your data sheet (for example *Sales*,
