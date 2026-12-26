@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..calc.stages import group_return
 from ..db import duck
 
 # NSE industry -> the NSE sector index that tracks it, where one exists.
@@ -21,7 +22,8 @@ SECTOR_INDEX = {
 }
 MEDIANS = ["pe", "pb", "ev_ebitda", "roe", "roce", "sales_growth", "profit_growth", "sales_growth_3y", "profit_growth_3y",
            "debt_to_equity", "opm", "npm", "dividend_yield", "composite_score"]
-RETURNS = ["change_pct", "return_1w", "return_1m", "return_3m", "return_6m", "return_1y"]
+RETURN_SESSIONS = {"change_pct": 1, "return_1w": 5, "return_1m": 21, "return_3m": 63, "return_6m": 126, "return_1y": 252}
+RETURNS = list(RETURN_SESSIONS)
 TABLE_COLUMNS = ["price", "market_cap", "pe", "pb", "roce", "roe", "sales_growth", "profit_growth", "opm", "debt_to_equity",
                  "return_1m", "return_1y", "rs_rank", "composite_score"]
 
@@ -30,17 +32,33 @@ def _have_snapshot() -> bool:
     return bool(duck.scalar("SELECT count(*) FROM information_schema.tables WHERE table_name = 'screener_snapshot'"))
 
 
-def _weighted(values, weights) -> float | None:
-    v, w = np.asarray(values, dtype=float), np.asarray(weights, dtype=float)
-    ok = np.isfinite(v) & np.isfinite(w) & (w > 0)
-    return float((v[ok] * w[ok]).sum() / w[ok].sum()) if ok.any() else None
-
-
 def _frame():
     cols = ", ".join(f'"{c}"' for c in dict.fromkeys(["isin", "symbol", "name", "nse_industry", "industry", "financial_kind", "price",
                                                       "market_cap", "dma_200", "pat", "sales", *MEDIANS, *RETURNS, *TABLE_COLUMNS]))
     return duck.cursor().execute(
         f"SELECT {cols} FROM screener_snapshot WHERE nse_industry IS NOT NULL AND instrument IN ('equity', 'sme')").df()
+
+
+def _group_frame(df) -> tuple:
+    """The frame used for group returns: a company's return is blank for any period that contains a price break
+    (a demerger or another corporate action its prices are not adjusted for), which is not a gain or loss."""
+    from .pead import price_breaks  # pead imports SECTOR_INDEX from here
+
+    found = price_breaks([str(i) for i in df["isin"]])
+    # The first session inside each period: returns count sessions back from the latest close.
+    days = [r["date"] for r in duck.rows("SELECT DISTINCT date FROM price_bars WHERE exchange = 'NSE' ORDER BY date DESC LIMIT 253")]
+    out, left_out = df.copy(), {}
+    for col, n in RETURN_SESSIONS.items():
+        first = days[min(n, len(days)) - 1] if days else None
+        hit = [i for i, breaks in found.items() if first is not None and any(b["date"] >= first for b in breaks)]
+        out.loc[out["isin"].isin(hit), col] = np.nan
+        left_out[col] = sorted(str(s) for s in df.loc[df["isin"].isin(hit), "symbol"])
+    return out, left_out
+
+
+def _left_out_note(symbols: list[str]) -> str:
+    return (f" Left out of returns for periods that include a demerger or similar event their prices are not adjusted for: {', '.join(symbols)}."
+            if symbols else "")
 
 
 def _index_returns() -> dict[str, dict]:
@@ -69,7 +87,7 @@ def _summary(name: str, g, bench: dict, index_returns: dict) -> dict:
     total_pat = float(both["pat"].sum()) if len(both) else 0.0
     row["pe_aggregate"] = float(both["market_cap"].sum()) / total_pat if total_pat > 0 and len(both) >= 3 else None
     for c in RETURNS:
-        row[c] = _weighted(g[c], mcap)
+        row[c] = group_return(g[c], mcap)
         row[c + "_vs_market"] = row[c] - bench[c] if row[c] is not None and bench.get(c) is not None else None
     above = g[g["dma_200"].notna()]
     row["above_200dma_pct"] = float((above["price"] > above["dma_200"]).mean() * 100) if len(above) >= 3 else None
@@ -83,7 +101,8 @@ def overview() -> dict:
     df = _frame()
     if df.empty:
         return {"available": False, "reason": "No sector classification is loaded yet. Run 'Refresh security master and index lists' from Data Management."}
-    bench = {c: _weighted(df[c], df["market_cap"]) for c in RETURNS}
+    df, left_out = _group_frame(df)
+    bench = {c: group_return(df[c], df["market_cap"]) for c in RETURNS}
     idx = _index_returns()
     sectors = [_summary(name, g, bench, idx) for name, g in df.groupby("nse_industry")]
     sectors.sort(key=lambda s: -(s["market_cap"] or 0))
@@ -92,7 +111,7 @@ def overview() -> dict:
             "benchmark": {"name": "All classified companies (market-cap weighted)", **bench},
             "nifty_500": idx.get("Nifty 500"),
             "note": "Sectors are NSE's industry classification from its index lists (the Nifty Total Market, about 750 companies). "
-                    "Returns are market-cap weighted; ratios are medians of the companies with the figure (at least three).",
+                    "Returns are market-cap weighted, with each company at its value when the period began; ratios are medians of the companies with the figure (at least three)." + _left_out_note(left_out["return_1y"]),
             "source": "NSE index constituent lists; prices from NSE/BSE end-of-day files; fundamentals as loaded per company"}
 
 
@@ -103,12 +122,14 @@ def sector(name: str) -> dict:
     g = df[df["nse_industry"] == name]
     if g.empty:
         return {"available": False, "reason": f"No companies are classified under '{name}'."}
-    bench = {c: _weighted(df[c], df["market_cap"]) for c in RETURNS}
-    summary = _summary(name, g, bench, _index_returns())
+    clean, left_out = _group_frame(df)
+    grouped = clean[clean["nse_industry"] == name]
+    bench = {c: group_return(clean[c], clean["market_cap"]) for c in RETURNS}
+    summary = _summary(name, grouped, bench, _index_returns())
     sub = [{"name": n, "companies": int(len(s)), "market_cap": float(np.nansum(s["market_cap"])),
             "pe": float(s["pe"].median()) if s["pe"].notna().sum() >= 3 else None,
             "roce": float(s["roce"].median()) if s["roce"].notna().sum() >= 3 else None,
-            "return_1y": _weighted(s["return_1y"], s["market_cap"])} for n, s in g.groupby("industry")]
+            "return_1y": group_return(s["return_1y"], s["market_cap"])} for n, s in grouped.groupby("industry")]
     sub.sort(key=lambda s: -(s["market_cap"] or 0))
     table = g.sort_values("market_cap", ascending=False)
     rows = [{k: (None if isinstance(v, float) and not np.isfinite(v) else v) for k, v in r.items()}
@@ -127,4 +148,5 @@ def sector(name: str) -> dict:
     meta = duck.one("SELECT as_of FROM snapshot_meta")
     return {"available": True, "name": name, "as_of": meta["as_of"].isoformat() if meta else None, "summary": summary,
             "sub_industries": sub, "columns": TABLE_COLUMNS, "rows": rows, "index_series": index_series, "benchmark": bench,
-            "note": "Banks and other lenders are not comparable with non-lenders on ROCE, margins or debt; those cells are blank for them."}
+            "note": "Banks and other lenders are not comparable with non-lenders on ROCE, margins or debt; those cells are blank for them."
+                    + _left_out_note([s for s in left_out["return_1y"] if s in set(g["symbol"])])}

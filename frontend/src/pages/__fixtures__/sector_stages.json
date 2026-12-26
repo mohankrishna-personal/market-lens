@@ -1,0 +1,572 @@
+{
+ "available": true,
+ "as_of": "2026-12-24",
+ "level": "sector",
+ "weight": "equal",
+ "period": "1y",
+ "start": "2025-12-24",
+ "benchmark": "Nifty 500",
+ "benchmark_return": -0.7807046047735411,
+ "groups": [
+  {
+   "name": "Healthcare",
+   "companies": 67,
+   "return_pct": 35.53769457329052,
+   "vs_benchmark": 36.31839917806406,
+   "day_pct": -0.5341646302345682,
+   "up": 53,
+   "down": 14,
+   "not_counted": 0,
+   "stage": 2,
+   "weeks": 9,
+   "since": "2026-10-30",
+   "at_least": false,
+   "average": 641.0888972144819,
+   "slope_pct": 2.7994113206767812,
+   "distance_pct": 8.854912154614114,
+   "reason": null,
+   "points": [
+    [
+     "2025-12-24",
+     100.0,
+     101.34,
+     100.0
+    ],
+    [
+     "2026-02-01",
+     92.95,
+     101.16,
+     94.81
+    ],
+    [
+     "2026-03-09",
+     95.22,
+     100.04,
+     92.48
+    ],
+    [
+     "2026-04-17",
+     101.44,
+     98.88,
+     95.89
+    ],
+    [
+     "2026-05-25",
+     114.59,
+     99.82,
+     96.14
+    ],
+    [
+     "2026-07-01",
+     120.95,
+     102.2,
+     96.9
+    ],
+    [
+     "2026-08-05",
+     125.39,
+     106.05,
+     99.52
+    ],
+    [
+     "2026-09-09",
+     129.32,
+     111.16,
+     96.26
+    ],
+    [
+     "2026-10-16",
+     119.56,
+     116.06,
+     93.37
+    ],
+    [
+     "2026-11-23",
+     127.3,
+     120.76,
+     99.57
+    ],
+    [
+     "2026-12-24",
+     135.54,
+     124.51,
+     99.22
+    ]
+   ],
+   "members": [
+    {
+     "isin": "INE506V01022",
+     "symbol": "RUBICON",
+     "name": "Rubicon Research Limited",
+     "return_pct": 209.95421651159324
+    },
+    {
+     "isin": "INE790G01031",
+     "symbol": "SHILPAMED",
+     "name": "Shilpa Medicare Limited",
+     "return_pct": 199.63927227101635
+    },
+    {
+     "isin": "INE00FF01025",
+     "symbol": "ACUTAAS",
+     "name": "Acutaas Chemicals Limited",
+     "return_pct": 174.60231053045422
+    }
+   ]
+  },
+  {
+   "name": "Capital Goods",
+   "companies": 121,
+   "return_pct": 22.118577031322783,
+   "vs_benchmark": 22.899281636096323,
+   "day_pct": -0.8090438322059468,
+   "up": 66,
+   "down": 52,
+   "not_counted": 3,
+   "stage": 3,
+   "weeks": 6,
+   "since": "2026-11-20",
+   "at_least": false,
+   "average": 1596.465961646188,
+   "slope_pct": 0.5795217131885799,
+   "distance_pct": -3.8631171855811886,
+   "reason": null,
+   "points": [
+    [
+     "2025-12-24",
+     100.0,
+     101.49,
+     100.0
+    ],
+    [
+     "2026-02-01",
+     93.2,
+     101.06,
+     94.81
+    ],
+    [
+     "2026-03-09",
+     96.6,
+     100.56,
+     92.48
+    ],
+    [
+     "2026-04-17",
+     113.6,
+     100.45,
+     95.89
+    ],
+    [
+     "2026-05-25",
+     121.4,
+     102.9,
+     96.14
+    ],
+    [
+     "2026-07-01",
+     129.86,
+     106.48,
+     96.9
+    ],
+    [
+     "2026-08-05",
+     129.99,
+     111.17,
+     99.52
+    ],
+    [
+     "2026-09-09",
+     133.7,
+     117.16,
+     96.26
+    ],
+    [
+     "2026-10-16",
+     128.9,
+     122.4,
+     93.37
+    ],
+    [
+     "2026-11-23",
+     119.89,
+     126.22,
+     99.57
+    ],
+    [
+     "2026-12-24",
+     122.12,
+     127.03,
+     99.22
+    ]
+   ],
+   "members": [
+    {
+     "isin": "INE933B01012",
+     "symbol": "SIGMAADV",
+     "name": "SIGMA ADVANCED SYSTEMS LIMITED",
+     "return_pct": 368.2386672598748
+    },
+    {
+     "isin": "INE864I01014",
+     "symbol": "MTARTECH",
+     "name": "Mtar Technologies Limited",
+     "return_pct": 200.58758721997796
+    },
+    {
+     "isin": "INE819V01029",
+     "symbol": "CPPLUS",
+     "name": "Aditya Infotech Limited",
+     "return_pct": 186.93267158623402
+    }
+   ]
+  },
+  {
+   "name": "Metals & Mining",
+   "companies": 27,
+   "return_pct": -5.330259163653162,
+   "vs_benchmark": -4.5495545588796205,
+   "day_pct": 0.4649823973099654,
+   "up": 8,
+   "down": 17,
+   "not_counted": 2,
+   "stage": 4,
+   "weeks": 3,
+   "since": "2026-12-11",
+   "at_least": false,
+   "average": 1125.2259185807254,
+   "slope_pct": -2.2871234707340315,
+   "distance_pct": -11.718670784751273,
+   "reason": null,
+   "points": [
+    [
+     "2025-12-24",
+     100.0,
+     88.13,
+     100.0
+    ],
+    [
+     "2026-02-01",
+     98.63,
+     91.65,
+     94.81
+    ],
+    [
+     "2026-03-09",
+     97.29,
+     94.5,
+     92.48
+    ],
+    [
+     "2026-04-17",
+     112.92,
+     97.19,
+     95.89
+    ],
+    [
+     "2026-05-25",
+     116.45,
+     101.16,
+     96.14
+    ],
+    [
+     "2026-07-01",
+     109.97,
+     104.15,
+     96.9
+    ],
+    [
+     "2026-08-05",
+     115.93,
+     107.07,
+     99.52
+    ],
+    [
+     "2026-09-09",
+     113.28,
+     109.1,
+     96.26
+    ],
+    [
+     "2026-10-16",
+     103.13,
+     109.83,
+     93.37
+    ],
+    [
+     "2026-11-23",
+     98.95,
+     109.94,
+     99.57
+    ],
+    [
+     "2026-12-24",
+     94.67,
+     107.24,
+     99.22
+    ]
+   ],
+   "members": [
+    {
+     "isin": "INE385F01024",
+     "symbol": "SGMART",
+     "name": "SG Mart Limited",
+     "return_pct": 111.23107307439139
+    },
+    {
+     "isin": "INE019A01038",
+     "symbol": "JSWSTEEL",
+     "name": "JSW Steel Limited",
+     "return_pct": 19.985338587006243
+    },
+    {
+     "isin": "INE114A01011",
+     "symbol": "SAIL",
+     "name": "Steel Authority of India Limited",
+     "return_pct": 16.23056503602572
+    }
+   ]
+  },
+  {
+   "name": "Information Technology",
+   "companies": 40,
+   "return_pct": -15.544636252681643,
+   "vs_benchmark": -14.763931647908102,
+   "day_pct": -1.6716239211871264,
+   "up": 8,
+   "down": 30,
+   "not_counted": 2,
+   "stage": 3,
+   "weeks": 4,
+   "since": "2026-12-04",
+   "at_least": false,
+   "average": 748.3895046254835,
+   "slope_pct": 0.7224928360518357,
+   "distance_pct": -4.710576137520017,
+   "reason": null,
+   "points": [
+    [
+     "2025-12-24",
+     100.0,
+     98.74,
+     100.0
+    ],
+    [
+     "2026-02-01",
+     91.95,
+     98.11,
+     94.81
+    ],
+    [
+     "2026-03-09",
+     76.5,
+     95.66,
+     92.48
+    ],
+    [
+     "2026-04-17",
+     84.67,
+     92.56,
+     95.89
+    ],
+    [
+     "2026-05-25",
+     85.38,
+     90.07,
+     96.14
+    ],
+    [
+     "2026-07-01",
+     83.6,
+     87.82,
+     96.9
+    ],
+    [
+     "2026-08-05",
+     94.2,
+     86.19,
+     99.52
+    ],
+    [
+     "2026-09-09",
+     88.32,
+     85.68,
+     96.26
+    ],
+    [
+     "2026-10-16",
+     92.08,
+     86.09,
+     93.37
+    ],
+    [
+     "2026-11-23",
+     86.9,
+     87.95,
+     99.57
+    ],
+    [
+     "2026-12-24",
+     84.46,
+     88.63,
+     99.22
+    ]
+   ],
+   "members": [
+    {
+     "isin": "INE255Z01027",
+     "symbol": "E2E",
+     "name": "E2E Networks Limited",
+     "return_pct": 110.25295758391809
+    },
+    {
+     "isin": "INE676A01027",
+     "symbol": "BBOX",
+     "name": "Black Box Limited",
+     "return_pct": 91.798048048048
+    },
+    {
+     "isin": "INE18JU01028",
+     "symbol": "EBGNG",
+     "name": "GNG Electronics Limited",
+     "return_pct": 35.78299952688844
+    }
+   ]
+  },
+  {
+   "name": "Too new (test row)",
+   "companies": 67,
+   "return_pct": null,
+   "vs_benchmark": null,
+   "day_pct": -0.5341646302345682,
+   "up": 53,
+   "down": 14,
+   "not_counted": 0,
+   "stage": null,
+   "weeks": null,
+   "since": null,
+   "at_least": false,
+   "average": null,
+   "slope_pct": null,
+   "distance_pct": null,
+   "reason": "Needs 170 sessions of prices for at least 3 companies",
+   "points": [
+    [
+     "2025-12-24",
+     100.0,
+     101.34,
+     100.0
+    ],
+    [
+     "2026-02-01",
+     92.95,
+     101.16,
+     94.81
+    ],
+    [
+     "2026-03-09",
+     95.22,
+     100.04,
+     92.48
+    ],
+    [
+     "2026-04-17",
+     101.44,
+     98.88,
+     95.89
+    ],
+    [
+     "2026-05-25",
+     114.59,
+     99.82,
+     96.14
+    ],
+    [
+     "2026-07-01",
+     120.95,
+     102.2,
+     96.9
+    ],
+    [
+     "2026-08-05",
+     125.39,
+     106.05,
+     99.52
+    ],
+    [
+     "2026-09-09",
+     129.32,
+     111.16,
+     96.26
+    ],
+    [
+     "2026-10-16",
+     119.56,
+     116.06,
+     93.37
+    ],
+    [
+     "2026-11-23",
+     127.3,
+     120.76,
+     99.57
+    ],
+    [
+     "2026-12-24",
+     135.54,
+     124.51,
+     99.22
+    ]
+   ],
+   "members": [
+    {
+     "isin": "INE506V01022",
+     "symbol": "RUBICON",
+     "name": "Rubicon Research Limited",
+     "return_pct": 209.95421651159324
+    },
+    {
+     "isin": "INE790G01031",
+     "symbol": "SHILPAMED",
+     "name": "Shilpa Medicare Limited",
+     "return_pct": 199.63927227101635
+    },
+    {
+     "isin": "INE00FF01025",
+     "symbol": "ACUTAAS",
+     "name": "Acutaas Chemicals Limited",
+     "return_pct": 174.60231053045422
+    }
+   ]
+  }
+ ],
+ "too_small": [
+  {
+   "name": "Diversified",
+   "companies": 1
+  },
+  {
+   "name": "Forest Materials",
+   "companies": 1
+  }
+ ],
+ "stages": {
+  "1": {
+   "name": "Basing",
+   "rule": "After a decline: no longer both below the average and with the average falling, but not yet advancing."
+  },
+  "2": {
+   "name": "Advancing",
+   "rule": "Index above its 150-session average, and the average is rising."
+  },
+  "3": {
+   "name": "Topping",
+   "rule": "After an advance: no longer both above the average and with the average rising, but not yet declining."
+  },
+  "4": {
+   "name": "Declining",
+   "rule": "Index below its 150-session average, and the average is falling."
+  }
+ },
+ "note": "Groups are NSE's industry classification from its index lists. Each line is built from today's members, so companies that failed or left are missing and past returns look better than they were. Price returns, without dividends.",
+ "source": "NSE end-of-day prices, adjusted for splits and bonuses; Nifty 500 as published by NSE"
+}

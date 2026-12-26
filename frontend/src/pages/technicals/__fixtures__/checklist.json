@@ -1,0 +1,369 @@
+{
+ "available": true,
+ "as_of": "2026-12-24",
+ "params": {
+  "window": 55,
+  "benchmark": "Nifty 50",
+  "min_volume": 1.0,
+  "liquid_cr": 1.0
+ },
+ "rows": [
+  {
+   "isin": "INE935A01035",
+   "symbol": "GLENMARK",
+   "name": "Glenmark Pharmaceuticals Limited",
+   "close": 3292.8,
+   "traded_value_cr": 321.13941047523815,
+   "liquid": true,
+   "group": {
+    "level": "industry",
+    "name": "Drug Manufacturers - Specialty & Generic",
+    "stage": 2,
+    "vs_benchmark": 2.7207697712719137
+   },
+   "passed": 4,
+   "known": 4,
+   "checks": {
+    "trend": {
+     "passed": true,
+     "value": 38.20605369209489,
+     "reason": null
+    },
+    "volume": {
+     "passed": true,
+     "value": 1.7477111477977652,
+     "reason": null
+    },
+    "strength": {
+     "passed": true,
+     "value": 31.48847555591359,
+     "reason": null
+    },
+    "industry": {
+     "passed": true,
+     "value": 2.7207697712719137,
+     "reason": null
+    }
+   }
+  },
+  {
+   "isin": "INE947Q01028",
+   "symbol": "LAURUSLABS",
+   "name": "Laurus Labs Limited",
+   "close": 2916.0,
+   "traded_value_cr": 650.7922456319048,
+   "liquid": true,
+   "group": {
+    "level": "industry",
+    "name": "Drug Manufacturers - Specialty & Generic",
+    "stage": 2,
+    "vs_benchmark": 2.7207697712719137
+   },
+   "passed": 4,
+   "known": 4,
+   "checks": {
+    "trend": {
+     "passed": true,
+     "value": 67.72805277566631,
+     "reason": null
+    },
+    "volume": {
+     "passed": true,
+     "value": 1.0341960532560062,
+     "reason": null
+    },
+    "strength": {
+     "passed": true,
+     "value": 31.248604736608243,
+     "reason": null
+    },
+    "industry": {
+     "passed": true,
+     "value": 2.7207697712719137,
+     "reason": null
+    }
+   }
+  },
+  {
+   "isin": "INE03QK01018",
+   "symbol": "COHANCE",
+   "name": "Cohance Lifesciences Limited",
+   "close": 601.15,
+   "traded_value_cr": 142.5219360192857,
+   "liquid": true,
+   "group": {
+    "level": "industry",
+    "name": "Drug Manufacturers - Specialty & Generic",
+    "stage": 2,
+    "vs_benchmark": 2.7207697712719137
+   },
+   "passed": 4,
+   "known": 4,
+   "checks": {
+    "trend": {
+     "passed": true,
+     "value": 37.8157752810792,
+     "reason": null
+    },
+    "volume": {
+     "passed": true,
+     "value": 1.1050162953115512,
+     "reason": null
+    },
+    "strength": {
+     "passed": true,
+     "value": 20.547371881828937,
+     "reason": null
+    },
+    "industry": {
+     "passed": true,
+     "value": 2.7207697712719137,
+     "reason": null
+    }
+   }
+  },
+  {
+   "isin": "INE306L01010",
+   "symbol": "QUICKHEAL",
+   "name": "Quick Heal Technologies Limited",
+   "close": 245.67,
+   "traded_value_cr": 322.8291425205238,
+   "liquid": true,
+   "group": null,
+   "passed": 3,
+   "known": 3,
+   "checks": {
+    "trend": {
+     "passed": true,
+     "value": 48.70664803520728,
+     "reason": null
+    },
+    "volume": {
+     "passed": true,
+     "value": 2.3025940560285747,
+     "reason": null
+    },
+    "strength": {
+     "passed": true,
+     "value": 63.958412595262274,
+     "reason": null
+    },
+    "industry": {
+     "passed": null,
+     "value": null,
+     "reason": "Not in a classified industry (about 750 companies are)"
+    }
+   }
+  },
+  {
+   "isin": "INE01FR01028",
+   "symbol": "STYLEBAAZA",
+   "name": "Baazar Style Retail Limited",
+   "close": 642.3,
+   "traded_value_cr": 145.3599744557143,
+   "liquid": true,
+   "group": null,
+   "passed": 3,
+   "known": 3,
+   "checks": {
+    "trend": {
+     "passed": true,
+     "value": 69.83055284168051,
+     "reason": null
+    },
+    "volume": {
+     "passed": true,
+     "value": 1.7395658051923526,
+     "reason": null
+    },
+    "strength": {
+     "passed": true,
+     "value": 60.07941264516676,
+     "reason": null
+    },
+    "industry": {
+     "passed": null,
+     "value": null,
+     "reason": "Not in a classified industry (about 750 companies are)"
+    }
+   }
+  },
+  {
+   "isin": "INE189I01024",
+   "symbol": "NELCAST",
+   "name": "Nelcast Limited",
+   "close": 205.86,
+   "traded_value_cr": 57.969286201238084,
+   "liquid": true,
+   "group": null,
+   "passed": 3,
+   "known": 3,
+   "checks": {
+    "trend": {
+     "passed": true,
+     "value": 51.155751147380556,
+     "reason": null
+    },
+    "volume": {
+     "passed": true,
+     "value": 2.192315097794364,
+     "reason": null
+    },
+    "strength": {
+     "passed": true,
+     "value": 54.38066630786664,
+     "reason": null
+    },
+    "industry": {
+     "passed": null,
+     "value": null,
+     "reason": "Not in a classified industry (about 750 companies are)"
+    }
+   }
+  },
+  {
+   "isin": "INE002A01018",
+   "symbol": "RELIANCE",
+   "name": "Reliance Industries Limited",
+   "close": 1228.8,
+   "traded_value_cr": 2034.7952865666668,
+   "liquid": true,
+   "group": {
+    "level": "industry",
+    "name": "Oil & Gas Refining & Marketing",
+    "stage": 2,
+    "vs_benchmark": -1.9173607833026685
+   },
+   "passed": 0,
+   "known": 4,
+   "checks": {
+    "trend": {
+     "passed": false,
+     "value": -6.133124740277218,
+     "reason": null
+    },
+    "volume": {
+     "passed": false,
+     "value": 0.6335572124580244,
+     "reason": null
+    },
+    "strength": {
+     "passed": false,
+     "value": -10.108598195026985,
+     "reason": null
+    },
+    "industry": {
+     "passed": false,
+     "value": -1.9173607833026685,
+     "reason": null
+    }
+   }
+  },
+  {
+   "isin": "INE205A01025",
+   "symbol": "VEDL",
+   "name": "Vedanta Limited",
+   "close": 222.0,
+   "traded_value_cr": 214.72199476333336,
+   "liquid": true,
+   "group": {
+    "level": "industry",
+    "name": "Other Industrial Metals & Mining",
+    "stage": 4,
+    "vs_benchmark": -16.86427155789371
+   },
+   "passed": 0,
+   "known": 3,
+   "checks": {
+    "trend": {
+     "passed": null,
+     "value": null,
+     "reason": "A demerger or similar event on 30 Apr 2026 makes earlier prices not comparable"
+    },
+    "volume": {
+     "passed": false,
+     "value": 0.7957869573595199,
+     "reason": null
+    },
+    "strength": {
+     "passed": false,
+     "value": -27.410960353018552,
+     "reason": null
+    },
+    "industry": {
+     "passed": false,
+     "value": -16.86427155789371,
+     "reason": null
+    }
+   }
+  },
+  {
+   "isin": "INE098201036",
+   "symbol": "VCL",
+   "name": "Vaxtex Cotfab Limited",
+   "close": 3.03,
+   "traded_value_cr": 0.4608427259047619,
+   "liquid": false,
+   "group": null,
+   "passed": 3,
+   "known": 3,
+   "checks": {
+    "trend": {
+     "passed": true,
+     "value": 89.90316818651874,
+     "reason": null
+    },
+    "volume": {
+     "passed": true,
+     "value": 2.544537237519455,
+     "reason": null
+    },
+    "strength": {
+     "passed": true,
+     "value": 91.00470229758386,
+     "reason": null
+    },
+    "industry": {
+     "passed": null,
+     "value": null,
+     "reason": "Not in a classified industry (about 750 companies are)"
+    }
+   }
+  },
+  {
+   "isin": "INE962C01035",
+   "symbol": "EASTSILK",
+   "name": "Eastern Silk Industries Limited",
+   "close": 119.13,
+   "traded_value_cr": 0.041658134238095244,
+   "liquid": false,
+   "group": null,
+   "passed": 3,
+   "known": 3,
+   "checks": {
+    "trend": {
+     "passed": true,
+     "value": 79.39738561402527,
+     "reason": null
+    },
+    "volume": {
+     "passed": true,
+     "value": 2.0565559557156194,
+     "reason": null
+    },
+    "strength": {
+     "passed": true,
+     "value": 66.28148801186956,
+     "reason": null
+    },
+    "industry": {
+     "passed": null,
+     "value": null,
+     "reason": "Not in a classified industry (about 750 companies are)"
+    }
+   }
+  }
+ ],
+ "note": "The checks describe what prices and volume have done. Passing all four is not a forecast or a recommendation. A check that cannot be worked out shows a dash and is not counted as passed. Stocks that trade only on BSE are not included.",
+ "source": "NSE end-of-day prices and volume, adjusted for splits and bonuses; Nifty 50 and Nifty 500 as published by NSE; industry names from NSE and Yahoo Finance"
+}

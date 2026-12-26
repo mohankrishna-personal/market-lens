@@ -2,11 +2,13 @@
 scan; my own indicators). Behind the same token guard."""
 from __future__ import annotations
 
+from typing import Literal
+
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from ..db import sqlite
-from ..services import technicals
+from ..services import checklist, snapshot, technicals
 from ..services.company import resolve_id
 
 router = APIRouter(prefix="/api")
@@ -41,6 +43,17 @@ def technicals_scan(watchlist: int | None = None, min_gap: float = Query(technic
     if watchlist is not None and not sqlite.query("SELECT 1 FROM watchlists WHERE id = ?", (watchlist,)):
         raise HTTPException(404, "No such watchlist.")
     return technicals.scan(technicals.watchlist_isins(watchlist), min_gap, min_volume, liquid)
+
+
+@router.get("/technicals/checklist")
+def technicals_checklist(watchlist: int | None = None, window: int = checklist.C.DEFAULT_RS_WINDOW,
+                         benchmark: Literal["Nifty 50", "Nifty 500"] = "Nifty 50", min_volume: float = Query(1.0, ge=1, le=10)) -> dict:
+    if window not in checklist.C.RS_WINDOWS:
+        raise HTTPException(400, "The period must be one of: " + ", ".join(map(str, checklist.C.RS_WINDOWS)) + " sessions.")
+    if watchlist is not None and not sqlite.query("SELECT 1 FROM watchlists WHERE id = ?", (watchlist,)):
+        raise HTTPException(404, "No such watchlist.")
+    snapshot.ensure()
+    return checklist.table(window, benchmark, min_volume, technicals.watchlist_isins(watchlist))
 
 
 class IndicatorBody(BaseModel):

@@ -38,6 +38,7 @@ export interface MetaStatus {
   app: string;
   version: string;
   as_of: string | null;
+  nse_as_of: string | null;           // NSE's own latest session: BSE's file can arrive first
   as_of_label: string;
   freshness: string;
   freshness_note: string;
@@ -924,6 +925,39 @@ export interface SectorsPayload {
   companies: number;
   benchmark: Record<string, number | string | null>;
   nifty_500: Record<string, number | null> | null;
+  note: string;
+  source: string;
+}
+/** GET /api/sector-stages?level=&weight=&period= */
+export interface StageGroup {
+  name: string;
+  companies: number;
+  return_pct: number | null;
+  vs_benchmark: number | null;
+  day_pct: number | null;
+  up: number; down: number; not_counted: number;
+  stage: 1 | 2 | 3 | 4 | null;
+  weeks: number | null;
+  since: string | null;
+  at_least: boolean;               // the stage already held in the first week that could be read
+  average: number | null; slope_pct: number | null; distance_pct: number | null;
+  reason: string | null;           // why there is no stage
+  points: [string, number, number | null, number | null][];   // date, group, 150-session average, benchmark (100 at the start)
+  members: { isin: string; symbol: string | null; name: string | null; return_pct: number | null }[];
+}
+export interface SectorStagesPayload {
+  available: boolean;
+  reason?: string;
+  as_of: string;
+  level: "sector" | "industry";
+  weight: "equal" | "cap";
+  period: string;
+  start: string;
+  benchmark: string;
+  benchmark_return: number | null;
+  groups: StageGroup[];
+  too_small: { name: string; companies: number }[];
+  stages: Record<string, { name: string; rule: string }>;
   note: string;
   source: string;
 }

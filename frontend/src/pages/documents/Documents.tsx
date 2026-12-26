@@ -5,6 +5,7 @@ import type { DocumentsSearch } from "@/router";
 import { cn } from "@/lib/utils";
 import { Assistant } from "./Assistant";
 import { DocumentView } from "./DocumentView";
+import { Guidance } from "./Guidance";
 import { Library } from "./Library";
 import { Search } from "./Search";
 import { useAiStatus } from "./shared";
@@ -12,6 +13,7 @@ import { useAiStatus } from "./shared";
 const TABS = [
   { key: "library", label: "Library" },
   { key: "search", label: "Search" },
+  { key: "guidance", label: "Concall guidance" },
   { key: "assistant", label: "AI assistant" },
 ] as const;
 
@@ -24,7 +26,7 @@ export function Documents() {
   const navigate = useNavigate();
   const status = useAiStatus();
   const tab = TABS.some((t) => t.key === search.tab) ? (search.tab as (typeof TABS)[number]["key"]) : "library";
-  const viewing = search.doc && tab !== "assistant";
+  const viewing = search.doc && tab !== "assistant" && tab !== "guidance";
   return (
     <div className="space-y-3 p-4">
       <PageHeader
@@ -48,6 +50,7 @@ export function Documents() {
       <div role="tabpanel">
         {viewing ? <DocumentView docId={search.doc as string} page={search.page} query={search.q} />
           : tab === "search" ? <Search initial={search.q} initialCompany={search.company} />
+            : tab === "guidance" ? <Guidance company={search.company} />
             : tab === "assistant" ? <Assistant company={search.company} doc={search.doc} ask={search.ask} />
               : <Library />}
       </div>

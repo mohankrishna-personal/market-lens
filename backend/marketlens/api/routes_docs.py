@@ -10,7 +10,16 @@ from pydantic import BaseModel, Field
 
 from ..db import sqlite
 from ..providers import llm
-from ..services import assistant, company, concall, document_sources, documents, nl_screen
+from ..services import (
+    assistant,
+    company,
+    concall,
+    document_sources,
+    documents,
+    guidance,
+    guidance_grid,
+    nl_screen,
+)
 
 router = APIRouter(prefix="/api")
 
@@ -162,6 +171,67 @@ def company_documents_fetch(ident: str, body: FetchBody) -> dict:
     if not body.keys:
         raise HTTPException(400, "Choose at least one filing to fetch.")
     return document_sources.fetch(_isin(ident), body.keys)
+
+
+# ----------------------------------------------------------------------------- concall guidance
+
+@router.get("/guidance")
+def guidance_companies() -> dict:
+    return {"companies": guidance.companies()}
+
+
+@router.get("/guidance/grid")
+def guidance_table_many(list: str = Query("read", max_length=40)) -> dict:
+    try:
+        return guidance_grid.grid(list)
+    except ValueError as exc:
+        raise HTTPException(404, str(exc)) from exc
+
+
+class QueueBody(BaseModel):
+    source: str | None = Field(None, max_length=40)              # a list key, as in /guidance/grid
+    companies: list[str] | None = Field(None, max_length=200)
+    quarters: int = Field(5, ge=2, le=8)
+
+
+@router.post("/guidance/queue")
+def guidance_queue(body: QueueBody) -> dict:
+    """Read a list's companies, or the ones named, in the background."""
+    try:
+        isins = [_isin(c) for c in body.companies] if body.companies else guidance_grid.members(body.source or "")
+    except ValueError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    if not isins:
+        raise HTTPException(400, "There is no company in this list.")
+    return guidance_grid.start(isins, body.quarters)
+
+
+@router.post("/guidance/queue/stop")
+def guidance_queue_stop() -> dict:
+    return {"stopping": guidance_grid.stop()}
+
+
+@router.put("/guidance/shortlist/{ident}")
+def guidance_star(ident: str) -> dict:
+    return {"shortlist": guidance_grid.star(_isin(ident), True)}
+
+
+@router.delete("/guidance/shortlist/{ident}")
+def guidance_unstar(ident: str) -> dict:
+    return {"shortlist": guidance_grid.star(_isin(ident), False)}
+
+
+@router.get("/guidance/{ident}")
+def guidance_table(ident: str, quarters: int = Query(5, ge=2, le=8)) -> dict:
+    isin = _isin(ident)
+    return {**guidance.table(isin, quarters), "job": assistant.running("guidance", isin=isin)}
+
+
+@router.post("/guidance/{ident}")
+def guidance_build(ident: str, quarters: int = Query(5, ge=2, le=8)) -> dict:
+    isin = _isin(ident)
+    return assistant.running("guidance", isin=isin) or assistant.start(
+        "guidance", lambda progress: guidance.build(isin, quarters, progress), isin=isin)
 
 
 # ----------------------------------------------------------------------------- AI assistant

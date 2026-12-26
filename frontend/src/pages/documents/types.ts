@@ -284,3 +284,128 @@ export interface HistoryRow {
   question: string;
   isin: string | null;
 }
+
+// ---------------------------------------------------------------------------- concall guidance, quarter by quarter
+
+export type GuidanceChange = "raised" | "lowered" | "maintained" | "later" | "earlier";
+
+export interface GuidanceStatement {
+  measure: string;
+  about: string;
+  value: string;                   // as management said it; empty when no figure or date was given
+  period_said: string;
+  period: string | null;           // the fiscal period read from it, e.g. FY27-FY28
+  page: number;
+  speaker: string | null;
+  sentence: string;                // word for word from the transcript
+  after: string;                   // the sentence that followed it
+  not_committed: boolean;
+  also: number[];                  // other pages of the same call where the same figure was given
+}
+
+export interface GuidanceCell {
+  items: GuidanceStatement[];
+  change: GuidanceChange | null;   // null with a reason in `why` when the two calls cannot be compared
+  why: string | null;
+  against: string | null;
+  said: { sentence: string; page: number; speaker: string | null } | null;   // management saying so, when the figures cannot be compared
+  from?: string | null;
+  to?: string | null;
+}
+
+export interface GuidanceRow {
+  measure: string;
+  label: string;
+  about: string;
+  comparable: boolean;             // false for a plant the passage does not name
+  cells: GuidanceCell[];
+}
+
+export interface GuidanceColumn {
+  period: string;
+  period_end: string;
+  doc_id: string;
+  published_at: string | null;
+  readable: boolean;
+  read: boolean;
+  considered: number | null;
+  found: number | null;
+  dropped: number | null;
+  unread: number | null;
+  model: string | null;
+}
+
+export interface GuidanceTable {
+  isin: string;
+  symbol: string | null;
+  company: string;
+  columns: GuidanceColumn[];
+  rows: GuidanceRow[];
+  pending: number;
+  note: string;
+  notes?: string[];
+  job?: AiJob<GuidanceTable> | null;
+}
+
+// ---------------------------------------------------------------------------- concall guidance, many companies
+
+export type GridRow = "sales" | "margin" | "profit";
+export type GridChange = "raised" | "lowered" | "maintained" | "new";
+
+export interface GridStatement {
+  text: string;                    // the figure, short; empty when management gave only words
+  suffix: string;                  // EBITDA, gross, PAT
+  measure: string;
+  label: string;
+  horizon: "near" | "next" | "long" | "quarter";    // this year (or no year named), the year after, several years, one quarter
+  year: string | null;
+  approx: boolean;                 // growth given in words, so the span is the usual reading
+  figure: { low: number; high: number; unit: string; bound: string | null } | null;
+  said_as: string;
+  period_said: string;
+  sentence: string;
+  after: string;
+  page: number;
+  speaker: string | null;
+  not_committed: boolean;
+}
+
+export interface GridCell extends GridStatement {
+  change: GridChange | null;       // null: the first call read, or words only
+  against: string | null;
+  earlier: string | null;
+  why: string | null;
+  rolled: boolean;                 // compared across two financial years
+  said: { sentence: string; page: number; speaker: string | null } | null;
+  others: GridStatement[];
+  statements: GridStatement[];
+}
+
+export interface GridCompany {
+  isin: string;
+  symbol: string | null;
+  name: string;
+  sector: string | null;
+  starred: boolean;
+  calls: ({ doc_id: string; published_at: string | null; read: boolean } | null)[];
+  none_on: string | null;          // the day NSE was checked and had no transcript of any call
+  read: number;
+  unread: number;
+  rows: Record<GridRow, (GridCell | null)[]>;
+}
+
+export interface QueueResult {
+  done: { isin: string; symbol: string; calls: number; notes: string[] }[];
+  failed: { isin: string; symbol: string; reason: string }[];
+  stopped: boolean;
+  asked: number;
+}
+
+export interface GuidanceGridData {
+  list: string;
+  lists: { key: string; label: string; kind: string }[];
+  shortlist: string[];
+  quarters: { period: string; period_end: string }[];
+  companies: GridCompany[];
+  queue: AiJob<QueueResult> | null;
+}

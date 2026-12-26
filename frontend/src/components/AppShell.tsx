@@ -2,6 +2,7 @@ import { Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { Keyboard, Loader2, Menu, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Search, Smartphone, Sun, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CommandPalette } from "@/components/CommandPalette";
+import { RefreshButton } from "@/components/RefreshButton";
 import { EmptyState } from "@/components/States";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -213,9 +214,9 @@ export function AppShell() {
             })}
           </div>
           {job ? (
-            <Link to="/data" className="flex shrink-0 items-center gap-1.5 rounded-md bg-accent-soft px-2 py-1 text-[11.5px] text-accent" title="A data job is running. Click for details.">
+            <Link to="/data" className="flex shrink-0 items-center gap-1.5 rounded-md bg-accent-soft px-2 py-1 text-[11.5px] text-accent" title={`${job.label}${job.progress ? `: ${job.progress}` : ""}. Click for details.`} aria-label="A data job is running: details">
               <Loader2 className="size-3.5 animate-spin" />
-              <span className="hidden max-w-[220px] truncate md:inline">{job.label}{job.progress ? `: ${job.progress}` : ""}</span>
+              <span className="hidden max-w-[220px] truncate xl:inline">{job.label}{job.progress ? `: ${job.progress}` : ""}</span>
             </Link>
           ) : null}
           <Tip
@@ -224,7 +225,7 @@ export function AppShell() {
               <div className="space-y-1">
                 <div className="font-semibold">{m?.as_of_label ?? "Loading…"}</div>
                 <div className="text-muted">{m?.freshness_note}</div>
-                {behind ? <div className="text-warn">The latest expected trading day is {fmtDate(m?.expected_latest)}. An update will run automatically; you can also start it from Data Management.</div> : null}
+                {behind ? <div className="text-warn">The latest expected trading day is {fmtDate(m?.expected_latest)}. An update runs by itself each evening; Refresh fetches it now.</div> : null}
               </div>
             }
           >
@@ -233,6 +234,7 @@ export function AppShell() {
               EOD {m?.as_of ? fmtDate(m.as_of) : "—"}
             </Link>
           </Tip>
+          <RefreshButton meta={m} />
           <Button variant="ghost" size="icon" onClick={() => update({ theme: nextTheme })} title={`Theme: ${settings.theme}. Click for ${nextTheme}. (T)`} aria-label="Change theme">
             {themeIcon}
           </Button>

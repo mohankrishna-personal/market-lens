@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from datetime import date, datetime, timedelta
 from decimal import Decimal
+from typing import Literal
 
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 from fastapi.responses import Response
@@ -29,6 +30,7 @@ from ..services import overview as overview_service
 from ..services import ownership as ownership_service
 from ..services import pead as pead_service
 from ..services import scores as score_service
+from ..services import sector_stages as stage_service
 from ..services import sectors as sector_service
 from ..services import segments as segment_service
 from ..services import valuation as valuation_service
@@ -78,7 +80,7 @@ def meta_status() -> dict:
     stale_days = (expected - latest).days if latest else None
     return {
         "app": config.APP_NAME, "version": config.APP_VERSION,
-        "as_of": _iso(latest), "as_of_label": f"End of day, {latest.strftime('%d %b %Y')}" if latest else "No data loaded yet",
+        "as_of": _iso(latest), "nse_as_of": _iso(jobs.latest_loaded_day()), "as_of_label": f"End of day, {latest.strftime('%d %b %Y')}" if latest else "No data loaded yet",
         "freshness": "end-of-day",
         "freshness_note": "Prices are exchange end-of-day files. No live or intraday feed is configured.",
         "first_bar": _iso(first), "expected_latest": _iso(expected),
@@ -295,6 +297,13 @@ def compare_companies(ids: str = Query("", max_length=200)) -> dict:
 def sectors_overview() -> dict:
     snapshot.ensure()
     return _json_safe(sector_service.overview())
+
+
+@router.get("/sector-stages")
+def sector_stages(level: Literal["sector", "industry"] = "sector", weight: Literal["equal", "cap"] = "equal",
+                  period: Literal["1m", "3m", "6m", "1y", "3y", "5y"] = "1y") -> dict:
+    snapshot.ensure()
+    return _json_safe(stage_service.table(level, weight, period))
 
 
 @router.get("/sectors/{name:path}")

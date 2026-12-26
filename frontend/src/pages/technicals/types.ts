@@ -286,3 +286,36 @@ export interface IndicatorPayload {
   series: IndicatorSeries[];
   meta: { isin: string; exchange: string | null; tf: string; adjusted: boolean; freshness: string; bars?: number; source?: string; reason?: string };
 }
+
+// ----------------------------------------------------------------------------- the four-point checklist
+
+export type CheckKey = "trend" | "volume" | "industry" | "strength";
+
+export interface CheckResult {
+  passed: boolean | null;          // null: cannot be worked out, with a reason
+  value: number | null;
+  reason: string | null;
+}
+
+export interface ChecklistRow {
+  isin: string;
+  symbol: string;
+  name: string | null;
+  close: number;
+  traded_value_cr: number | null;
+  liquid: boolean;
+  group: { level: "sector" | "industry"; name: string; stage: number | null; vs_benchmark: number | null } | null;
+  passed: number;
+  known: number;
+  checks: Record<CheckKey, CheckResult>;
+}
+
+export interface TechChecklist {
+  available: boolean;
+  reason?: string;
+  as_of?: string;
+  params: { window: number; benchmark: string; min_volume: number; liquid_cr: number };
+  rows?: ChecklistRow[];
+  note?: string;
+  source?: string;
+}

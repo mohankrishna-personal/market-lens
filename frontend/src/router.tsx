@@ -107,7 +107,7 @@ const routes = [
     component: lazyRouteComponent(() => import("@/pages/Sectors"), "Sectors"),
     validateSearch: (s: Record<string, unknown>): SectorSearch => ({
       name: typeof s.name === "string" ? s.name : undefined,
-      view: s.view === "trackers" ? "trackers" : undefined,
+      view: s.view === "trackers" || s.view === "stages" ? s.view : undefined,
       series: typeof s.series === "string" ? s.series : undefined,
     }),
   }),

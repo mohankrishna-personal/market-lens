@@ -253,6 +253,8 @@ my technical indicators and the AI model choice live in `settings` (`technical_i
 | `GET /api/documents`; `POST /api/documents/upload`; `GET`, `PATCH`, `DELETE /api/documents/{doc}`; `GET .../pages/{n}` (+ `/image`), `.../file`; `POST .../open` | Phase 6 document library: list, add a PDF, correct the filing, read a page, page image, the PDF, open in Preview |
 | `GET /api/documents/search?q=&isin=&doc_type=` | full-text search (BM25), passages with document, page and highlights |
 | `GET`, `POST /api/documents/{doc}/summary` | concall summary view (tone, reported results, last quarter's guidance) and the background job that writes it |
+| `GET /api/guidance`, `GET`, `POST /api/guidance/{ident}` | companies read for guidance; one company's calls side by side, and the background job that fetches its transcripts and reads them |
+| `GET /api/guidance/grid?list=`, `POST /api/guidance/queue`, `POST /api/guidance/queue/stop`, `PUT`, `DELETE /api/guidance/shortlist/{ident}` | the many-company grid for a list, reading a whole list in the background, and the shortlist |
 | `GET /api/company/{id}/documents`; `POST .../documents/fetch` | the company's library documents and the exchange filings that can be fetched |
 | `GET /api/ai/status`; `POST /api/ai/start`, `/api/ai/pull`; `PUT /api/ai/model` | the local engine (Ollama), model choice and download |
 | `POST /api/ai/ask`, `/api/ai/swot`; `GET /api/ai/jobs/{job}`; `GET`, `DELETE /api/ai/history` (+ `/{id}`) | grounded answers and SWOT drafts as background jobs, and their history |

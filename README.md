@@ -21,6 +21,7 @@ Research and analytics only: it never places orders, and nothing personal leaves
 | Red flags with evidence, forensics score | working | Statements, ownership, announcements, ratings. Surveillance lists, related-party and contingent items are listed as "not checked" |
 | Valuation Lab: DCF (FCFF/FCFE), reverse DCF, sensitivity, scenarios, bands, comparables, Graham, DDM, residual income | working | Your assumptions on top of filed figures. Banks get no cash-flow DCF |
 | Sector pages: heatmap, rotation, medians, ranked companies | working | NSE industry lists (about 750 companies) |
+| **Sector stages** (Sectors → Stages): a chart for each of NSE's sectors or about 64 narrower industries, with its stage (basing, advancing, topping, declining), return against the Nifty 500, equal or market-cap weight, and its companies | working | NSE prices adjusted for splits and bonuses; industry names from Yahoo Finance. Built from today's companies, so past returns look better than they were |
 | Compare up to four companies side by side | working | The same figures as the screener |
 | Filings and announcements with links and times; News & Filings timeline | working | NSE announcements; headlines from RSS |
 | Screener: query language, presets, saved screens, custom ratios, Excel/CSV export | working | Whole market for price fields; companies with statements for fundamental, ownership and score fields |
@@ -55,8 +56,10 @@ Research and analytics only: it never places orders, and nothing personal leaves
 | **Full-text search** across every document, with the page and the matched words | working | DuckDB full-text search on this Mac |
 | **AI assistant** (local, Ollama with qwen3:8b): questions about a company or your documents, SWOT drafts, earlier answers; every statement cites a source and a check in code withholds any statement with a figure that is not in its source | working | The company's reported figures, scores and flags in the app, and your documents. Nothing leaves the Mac |
 | **Concall summaries**: operating metrics, guidance, main points and risks, each with its page and quotation; this quarter's reported results from the filings; last quarter's guidance next to them; a tone score (word count), also shown on each PEAD event | working | The transcript in your library; filed results |
+| **Concall guidance** (Documents & AI → Concall guidance): a grid of companies with their sales, margin and profit guidance by quarter, marked raised, lowered, maintained or new; the sentence on hover, every statement and its page on click; portfolio, watchlist and shortlist, filters, sorting, a dashboard and a How to use guide. A company's own page adds capex, debt, plants and dates | working | Transcripts filed with NSE; read by the AI on this Mac (about 2-3 minutes a call), which can misfile or miss some |
 | **Plain-English screening** in the Screener: the AI writes the query, you check it and press Run | working | The screener's own fields |
 | **Technicals page**: support and resistance, opening gaps and their fill, moving-average crossovers, breakouts and whether they held, a market scan (gaps, 52-week breakouts, crosses, RSI extremes), your own indicators on a chart | working | NSE bhavcopy, adjusted for splits and bonuses |
+| **Four-point checklist** (Technicals → Checklist): above the 200-day average, higher volume, hot industry, relative strength above zero, for every NSE ordinary share (stocks that trade only on BSE are not included) | working | NSE prices and volume; the industry check covers only the roughly 750 companies with an industry on file |
 | **Share** any chart, company snapshot, screen, PEAD table, valuation or portfolio summary as PNG or PDF (macOS share sheet); one-page company report | working | What is on screen, with its source and date |
 | **Excel template sync**: your own workbook with a data sheet, refilled with any company's figures from the Export menu (formulas, charts and macros kept; missing figures left blank) | working | The company's figures in the app |
 | Company **Documents** tab and **Notes** tab (dated notes with review dates) | working | Your notes; the exchange's filings |
@@ -143,6 +146,7 @@ remains as the fallback, and **Import statements** takes a file of your own.
 ## Daily use
 
 - The app updates after 19:00 IST on trading days, and catches up at launch for any days the Mac was off.
+  **Refresh** in the top bar fetches the latest NSE and BSE files at any time and says what it found.
   The same update fetches the latest exchange announcements and re-reads the filings of companies you have
   already loaded when they announce results.
 - **⌘K** finds a company by name, symbol, ISIN or brand. **?** lists the keyboard shortcuts.

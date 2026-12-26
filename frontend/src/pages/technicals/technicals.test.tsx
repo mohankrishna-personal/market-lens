@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import indicatorsFx from "./__fixtures__/indicators.json";
 import seriesFx from "./__fixtures__/indicator_series_w.json";
+import checklistFx from "./__fixtures__/checklist.json";
 import pricesFx from "./__fixtures__/prices_w.json";
 import scanFx from "./__fixtures__/scan.json";
 import stockFx from "./__fixtures__/stock_reliance.json";
@@ -68,6 +69,7 @@ function respond(c: Call): Reply {
   if (/\/api\/company\/[^/]+\/technicals\/indicators$/.test(path)) return { body: seriesFx };
   if (/\/api\/company\/[^/]+\/technicals$/.test(path)) return { body: stockFx };
   if (/\/api\/company\/[^/]+\/prices$/.test(path)) return { body: pricesFx };
+  if (path.endsWith("/api/technicals/checklist")) return { body: checklistFx };
   if (path.endsWith("/api/technicals/scan")) return { body: scanFx };
   if (path.endsWith("/api/technicals/indicators") && method === "GET") return { body: indicatorsFx };
   if (path.endsWith("/api/technicals/indicators") && method === "POST") return { body: { id: 9, ...c.body, label: "x", pane: "price", formula_id: "sma" } };
@@ -279,6 +281,46 @@ describe("Technicals: market scan", () => {
     expect(text).not.toMatch(/NaN|Infinity/);
     expect(text).not.toMatch(/\d\.\d{5,}/);
     expect(text).not.toMatch(/\b(buy|sell|target)\b/i);
+  });
+});
+
+describe("Technicals: checklist", () => {
+  // The table only draws the rows in view, and jsdom has no layout: give it a height.
+  beforeEach(() => {
+    for (const [key, value] of [["clientHeight", 600], ["clientWidth", 1200], ["offsetHeight", 600], ["offsetWidth", 1200]] as const) {
+      Object.defineProperty(HTMLElement.prototype, key, { configurable: true, get: () => value });
+    }
+  });
+  const shown = () => within(screen.getByRole("grid")).queryAllByRole("link").map((a) => a.textContent).filter(Boolean);
+
+  it("lists the stocks that pass all four, and widens or narrows on request", async () => {
+    mount("/technicals?tab=checklist");
+    expect(await screen.findByRole("link", { name: "GLENMARK" })).toBeInTheDocument();
+    expect(gets(/checklist/)).toEqual(["/api/technicals/checklist?window=55&benchmark=Nifty+50&min_volume=1"]);
+    const liquid = checklistFx.rows.filter((r) => r.liquid);
+    const four = liquid.filter((r) => r.passed === 4).map((r) => r.symbol);
+    expect(shown().sort()).toEqual([...four].sort());
+    fireEvent.click(screen.getByRole("radio", { name: /Every stock/ }));
+    expect(shown()).toHaveLength(liquid.length);
+    // A check spoiled by a demerger is a dash with its reason, not a fail.
+    expect(screen.getByTitle(/demerger or similar event on 30 Apr 2026/)).toHaveTextContent("—");
+    fireEvent.click(screen.getByRole("button", { name: /Hot industry/ }));
+    expect(shown()).toHaveLength(liquid.filter((r) => r.checks.industry.passed).length);
+    noBadNumbers();
+  });
+
+  it("asks again for another period, index or volume", async () => {
+    mount("/technicals?tab=checklist");
+    await screen.findByRole("grid");
+    fireEvent.change(screen.getByRole("combobox", { name: "Relative strength period" }), { target: { value: "123" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Compare with" }), { target: { value: "Nifty 500" } });
+    await waitFor(() => expect(gets(/window=123&benchmark=Nifty\+500/).length).toBeGreaterThan(0));
+  });
+
+  it("says why there is nothing to check", async () => {
+    override = (c) => (c.path.endsWith("/checklist") ? { body: { available: false, reason: "This watchlist is empty.", params: checklistFx.params } } : undefined);
+    mount("/technicals?tab=checklist&watchlist=3");
+    expect(await screen.findByText("This watchlist is empty.")).toBeInTheDocument();
   });
 });
 

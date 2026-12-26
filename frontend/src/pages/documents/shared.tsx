@@ -178,3 +178,6 @@ export function SourceChip({ id, active, onClick, added }: { id: string; active?
     </button>
   );
 }
+
+/** A few telling words of the sentence, to be marked on the page it opens (a line break there can split any longer phrase). */
+export const markWords = (sentence: string) => [...new Set(sentence.match(/[A-Za-z]{5,}/g) ?? [])].slice(0, 6).join(" ");

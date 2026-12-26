@@ -162,11 +162,15 @@ def repeated_lines(pages: list[str]) -> set[str]:
 def management_names(pages: list[str]) -> set[str]:
     """Surnames and full names listed under MANAGEMENT on a transcript's first pages."""
     head = "\n".join(pages[:3])
-    m = re.search(r"(?is)\bmanagement\b\s*[:\-–](.+?)(?:\n\s*(?:moderator|analysts?|participants?)\b|\Z)", head)
+    m = re.search(r"(?is)\b(?:management(?:\s+(?:participants?|team|representatives?|members?|attendees|personnel|panel))?|"
+                  r"(?:corporate|company)\s+(?:participants?|representatives?))\s*[:\-–](.+?)"
+                  r"(?:\n\s*(?:moderator|analysts?|participants?|q\s*&\s*a)\b|\Z)", head)
     names: set[str] = set()
     if m:
-        for person in re.findall(r"(?:MR|MS|MRS|DR|SHRI|SMT)\.?\s+([A-Z][A-Za-z.'\-]+(?:\s+[A-Z][A-Za-z.'\-]+){0,3})", m.group(1), flags=re.I):
-            names.add(person.strip().lower())
+        # A name stays on its line ("Mr. Ronak Morbia" / "Chairman ..."), unless only its first word is there.
+        for person in re.findall(r"\b(?:MR|MS|MRS|DR|SHRI|SMT)\b\.?[ \t]+([A-Z][A-Za-z.'\-]+(?:[ \t]+[A-Z][A-Za-z.'\-]+){1,3}|[A-Z][A-Za-z.'\-]+\s+[A-Z][A-Za-z.'\-]+)",
+                                 m.group(1), flags=re.I):
+            names.add(" ".join(person.split()).lower())
     return names
 
 
@@ -177,10 +181,39 @@ def speaker_labels(pages: list[str], management: set[str] | None = None) -> set[
     for text in pages:
         for ln in text.split("\n"):
             m = _SPEAKER.match(ln.strip())
-            if m and m.group(2).lower() not in _NOT_SPEAKERS and len(m.group(2)) >= 3:
+            if m and (m.group(2).lower() not in _NOT_SPEAKERS or m.group(2).lower() == "management") and len(m.group(2)) >= 3:
                 counts[m.group(2).strip()] = counts.get(m.group(2).strip(), 0) + 1
     known = management or set()
     return {name for name, c in counts.items() if c >= 2 or name.lower().startswith("moderator") or name.lower() in known}
+
+
+def label_speakers(pages: list[str]) -> list[str]:
+    """Transcripts that put the speaker's name on a line of its own, without a colon, in the usual "Name: words" form.
+    Left alone when the moderator is already labelled with a colon."""
+    lines = [[ln.strip() for ln in t.split("\n")] for t in pages]
+    if sum(ln.lower() == "moderator" for page in lines for ln in page) < 2 or any(re.match(r"moderator:\s", ln, re.I) for page in lines for ln in page):
+        return pages
+    drop = repeated_lines(pages)
+    known = management_names(pages) | analyst_names(pages) | {"moderator", "operator"}
+    counts: dict[str, int] = {}
+    for page in lines:
+        for ln in page:
+            if re.fullmatch(r"[A-Z][A-Za-z.'\-]+(?: [A-Z][A-Za-z.'\-]*){1,3}", ln) and not re.search(r"\b(?:limited|ltd|capital|call)\b", ln, re.I):
+                counts[ln.lower()] = counts.get(ln.lower(), 0) + 1
+    known |= {n for n, c in counts.items() if c >= 3}
+    out, waiting = [], None
+    for page in lines:
+        built: list[str] = []
+        for ln in page:
+            if re.sub(r"\d+", "#", ln) in drop or not ln:
+                built.append(ln)
+            elif ln.lower() in known:
+                waiting = ln
+            else:
+                built.append(f"{waiting}: {ln}" if waiting else ln)
+                waiting = None                                # a name at the foot of a page labels the top of the next
+        out.append("\n".join(built))
+    return out
 
 
 def _wrap(text: str, width: int) -> list[str]:
@@ -261,6 +294,10 @@ def chunk_page(text: str, drop: set[str] | None = None, speakers: set[str] | Non
 def analyst_names(pages: list[str]) -> set[str]:
     """People the moderator introduces as asking a question ("the line of Ravi Shah from ABC Securities")."""
     names: set[str] = set()
+    head = "\n".join(pages[:5])
+    listed = re.search(r"(?is)\b(?:q\s*&\s*a|analyst|investor)s?\s+participants?\s*:(.+)", head)
+    if listed:                                                # "1 Agastya Dave : CAO Capital."
+        names |= {n.strip().lower() for n in re.findall(r"(?m)^\s*\d{1,2}[.)]?\s+([A-Z][A-Za-z.'\-]+(?: [A-Z][A-Za-z.'\-]*){0,3})\s*:\s*\S", listed.group(1))}
     for text in pages:
         flat = " ".join(text.split())
         for m in re.finditer(r"(?:line of|question (?:is|comes) from(?: the line of)?)\s+(?:Mr\.?|Ms\.?|Mrs\.?|Dr\.?)?\s*"
@@ -269,9 +306,23 @@ def analyst_names(pages: list[str]) -> set[str]:
     return names
 
 
-def _same_person(a: str, b: str) -> bool:
+def same_person(a: str, b: str) -> bool:
     a, b = a.lower().strip(), b.lower().strip()
     return a == b or a in b or b in a or a.split()[-1] == b.split()[-1]
+
+
+def named_as(speaker: str, names: set[str]) -> bool:
+    """Stricter than `same_person`: a shared surname is not enough (an analyst can be a Mehta too); the first names must agree as well."""
+    a = re.sub(r"^(?:mr|ms|mrs|dr|shri|smt|prof)\.?\s+", "", speaker.lower().strip()).split()
+    for name in names:
+        b = name.lower().split()
+        if not a or not b:
+            continue
+        if a == b or (len(a) == 1 and a[0] in b) or (len(b) == 1 and b[0] in a):
+            return True
+        if a[-1] == b[-1] and (a[0][:3] == b[0][:3] or set(a[:-1]) & set(b[:-1]) or (min(len(a[0].strip(".")), len(b[0].strip("."))) == 1 and a[0][0] == b[0][0])):
+            return True                                       # Vik / Vikas Thapar, V. Ravi / Vantaram Ravi Kumar
+    return False
 
 
 def role_of(speaker: str | None, management: set[str], analysts: set[str] | None = None) -> str | None:
@@ -281,9 +332,11 @@ def role_of(speaker: str | None, management: set[str], analysts: set[str] | None
     low = speaker.lower()
     if low.startswith("moderator") or low == "operator":
         return "moderator"
-    if any(_same_person(low, n) for n in management):
+    if low == "management":                                   # some transcripts name nobody: "Management: Yes, we are on track"
         return "management"
-    if analysts and any(_same_person(low, n) for n in analysts):
+    if any(same_person(low, n) for n in management):
+        return "management"
+    if analysts and any(same_person(low, n) for n in analysts):
         return "analyst"
     if management and analysts is None:
         return "analyst"
@@ -443,7 +496,7 @@ def _row(r: dict) -> dict:
 
 
 _SELECT = ("SELECT d.*, s.name AS company, COALESCE(s.nse_symbol, s.bse_symbol, s.bse_code) AS symbol, "
-           "(SELECT count(*) FROM document_summaries x WHERE x.doc_id = d.id) AS summaries "
+           "(SELECT count(*) FROM document_summaries x WHERE x.doc_id = d.id AND x.kind = 'concall') AS summaries "
            "FROM documents d LEFT JOIN securities s ON s.isin = d.isin")
 
 
@@ -570,9 +623,12 @@ def _store_text(cur, doc_id: str, pages: list[str], doc_type: str | None = None)
     analysts = analyst_names(pages) if transcript else set()
     speakers = speaker_labels(pages, management | analysts) if transcript else set()
     page_rows, chunk_rows = [], []
+    spoken = label_speakers(pages) if transcript else pages
+    if spoken is not pages:
+        speakers = speaker_labels(spoken, management | analysts)
     for i, text in enumerate(pages, 1):
         page_rows.append((doc_id, i, text))
-        for seq, c in enumerate(chunk_page(text, drop, speakers)):
+        for seq, c in enumerate(chunk_page(spoken[i - 1], drop, speakers)):
             role = role_of(c["speaker"], management, analysts or None) if transcript else None
             chunk_rows.append((f"{doc_id}:{i}:{seq}", doc_id, i, seq, c["text"], c["speaker"], role))
     if page_rows:

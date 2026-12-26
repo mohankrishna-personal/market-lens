@@ -10,6 +10,8 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import aiStatusFx from "./__fixtures__/ai_status.json";
+import gridFx from "./__fixtures__/guidance_grid.json";
+import guidanceFx from "./__fixtures__/guidance_laurus.json";
 import listingFx from "./__fixtures__/listing.json";
 import pageFx from "./__fixtures__/page5.json";
 import searchFx from "./__fixtures__/search.json";
@@ -53,6 +55,8 @@ function respond(c: Call): unknown {
   if (/\/api\/documents\/[^/]+\/pages\/\d+$/.test(path)) return pageFx;
   if (/\/api\/documents\/[^/]+\/summary$/.test(path)) return summaryFx;
   if (/\/api\/documents\/[0-9a-f]+$/.test(path)) return listingFx.documents[1];
+  if (path.endsWith("/api/guidance/grid")) return gridFx;
+  if (path.endsWith("/api/guidance/LAURUSLABS")) return { ...guidanceFx, job: null };
   if (path.endsWith("/api/search")) return { securities: [] };
   return {};
 }
@@ -84,6 +88,7 @@ function noBadNumbers() {
 }
 
 beforeEach(() => {
+  localStorage.clear();
   calls = [];
   override = null;
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -221,5 +226,133 @@ describe("Documents & AI: answers", () => {
     expect(sent).toMatchObject({ question: "What did management say about capex?", isin: "RELIANCE", mode: "auto" });
     expect(await screen.findByText("Sales for Q2 FY27 were Rs 3,32,861 crore.", {}, { timeout: 4000 })).toBeInTheDocument();
     noBadNumbers();
+  });
+});
+
+describe("Documents & AI: concall guidance", () => {
+  // The fixture is the backend's own table for Laurus Labs' five real calls (Q2 FY26 to Q2 FY27), read on 26 Dec 2026.
+  it("lines the calls up, marks the changes and links every quotation to its page", async () => {
+    mount("/documents?tab=guidance&company=LAURUSLABS");
+    const table = await screen.findByRole("table", { name: /Guidance by quarter: Laurus Labs/ });
+    expect(within(table).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(
+      expect.arrayContaining([expect.stringContaining("Q2 FY26 call"), expect.stringContaining("Q2 FY27 call")]));
+    expect(within(table).getAllByText(/^= Maintained vs Q\d FY\d\d$/).length).toBeGreaterThan(0);
+    // The newest call comes first.
+    expect(within(table).getAllByRole("columnheader")[1]).toHaveTextContent("Q2 FY27 call");
+    const capex = within(table).getByRole("rowheader", { name: /Capex/ }).closest("tr") as HTMLElement;
+    expect(within(capex).getAllByText(/INR3,000 crores/).length).toBeGreaterThan(0);
+    // April's rise from one year's figure to two years' cannot be worked out from the numbers: management said it.
+    expect(within(capex).getByText("▲ Raised, they said")).toBeInTheDocument();
+    const link = within(capex).getAllByRole("link")[0];
+    expect(link).toHaveAttribute("href", expect.stringMatching(/^\/documents\?doc=[0-9a-f]+&page=\d+/));
+    // Only rows seen in two or more calls at first; everything on request.
+    const before = within(table).getAllByRole("rowheader").length;
+    fireEvent.click(screen.getByRole("radio", { name: /Everything/ }));
+    expect(within(screen.getByRole("table")).getAllByRole("rowheader").length).toBe(guidanceFx.rows.length);
+    expect(guidanceFx.rows.length).toBeGreaterThan(before);
+    noBadNumbers();
+  });
+
+  it("offers to read a company's calls, follows the job and shows what went wrong", async () => {
+    const empty = { ...guidanceFx, columns: [], rows: [], pending: 0, job: null };
+    override = (c) => {
+      if (c.path.endsWith("/api/guidance/LAURUSLABS")) return c.method === "POST" ? { id: "j1", kind: "guidance", status: "running", progress: "Looking for transcripts on NSE", elapsed: 1 } : empty;
+      if (c.path.endsWith("/api/ai/jobs/j1")) return { id: "j1", kind: "guidance", status: "unavailable", progress: "", elapsed: 2, error: "Ollama is not installed or could not be started." };
+      return undefined;
+    };
+    mount("/documents?tab=guidance&company=LAURUSLABS");
+    fireEvent.click(await screen.findByRole("button", { name: "Read the last five calls" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Ollama is not installed");
+    expect(calls.filter((c) => c.method === "POST").map((c) => c.path)).toEqual(["/api/guidance/LAURUSLABS"]);
+    expect(screen.getByRole("button", { name: "Read the last five calls" })).toBeEnabled();
+  });
+});
+
+describe("Documents & AI: the guidance grid", () => {
+  // The fixture is the backend's own grid for real calls: Arisinfra, Emcure and Laurus Labs, Q2 FY26 to Q2 FY27, read on 26 Dec 2026.
+  const row = (metric: string, company = "Emcure") => within((screen.getByRole("link", { name: new RegExp(company) }).closest("tbody") as HTMLElement).querySelectorAll("tr")[["Sales", "Margin", "Profit"].indexOf(metric)] as HTMLElement);
+  const grid = async () => { mount("/documents?tab=guidance"); return screen.findByRole("table", { name: "Guidance by company and quarter" }); };
+
+  it("shows Emcure's guidance as its management gave it, one short figure a cell", async () => {
+    await grid();
+    const sales = row("Sales").getAllByRole("button", { name: /call:/ }).map((b) => b.getAttribute("aria-label"));
+    expect(sales).toEqual([
+      "EMCURE sales, Q3 FY26 call: mid-teens, new. Show what was said", "EMCURE sales, Q4 FY26 call: low to mid-teen, maintained. Show what was said",
+      "EMCURE sales, Q1 FY27 call: low to mid-teen, maintained. Show what was said", "EMCURE sales, Q2 FY27 call: >20%, raised. Show what was said"]);
+    const margin = row("Margin").getAllByRole("button").map((b) => b.getAttribute("aria-label"));
+    expect(margin[0]).toMatch(/\+300-400 bps EBITDA, new/);
+    expect(margin[3]).toMatch(/\+75-100 bps EBITDA, upper end, raised/);
+    expect(row("Profit").queryAllByRole("button")).toHaveLength(0);
+    // The long quotation is not on the page until asked for.
+    expect(screen.queryByText(/We now expect revenue growth to exceed 20%/)).toBeNull();
+    noBadNumbers();
+  });
+
+  it("opens every statement behind a figure, with its page, on click", async () => {
+    await grid();
+    fireEvent.click(row("Sales").getByRole("button", { name: /Q2 FY27 call: >20%/ }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getAllByText(/We now expect revenue growth to exceed 20% compared to mid-teens mentioned earlier/)[0]).toBeInTheDocument();
+    expect(within(dialog).getByText("Q1 FY27: low to mid-teen, now >20%.")).toBeInTheDocument();
+    expect(within(dialog).getAllByRole("link", { name: /page 5 of the transcript/ })[0]).toHaveAttribute("href", expect.stringMatching(/doc=5f042349b496b44e&page=5/));
+  });
+
+  it("keeps this year's guidance apart from next year's", async () => {
+    // Arisinfra, Q2 FY27: "35-40% for the year" stood, and "30-35%" answered a question about FY28.
+    await grid();
+    const cell = row("Sales", "Arisinfra").getByRole("button", { name: /Q2 FY27 call:/ });
+    expect(cell).toHaveAttribute("aria-label", "ARIS sales, Q2 FY27 call: 35-40%, maintained. Show what was said");
+    fireEvent.click(cell);
+    expect(within(await screen.findByRole("dialog")).getByText(/Yes, we expect to grow around 30-35% YoY/)).toBeInTheDocument();
+  });
+
+  it("filters, sorts, shortlists and moves between quarters", async () => {
+    await grid();
+    const companies = () => screen.getAllByRole("rowheader").filter((h) => h.getAttribute("scope") === "rowgroup").map((h) => within(h).getByRole("link").textContent);
+    expect(companies()).toEqual(["Arisinfra Solutions", "Emcure Pharmaceuticals", "Laurus Labs"]);
+    fireEvent.click(screen.getByRole("button", { name: "Filters" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Raised/, pressed: false }));
+    expect(companies()).toEqual(["Arisinfra Solutions", "Emcure Pharmaceuticals"]);
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Filter list" }), { target: { value: "laurus" } });
+    expect(companies()).toEqual(["Laurus Labs"]);
+    fireEvent.change(screen.getByRole("textbox", { name: "Filter list" }), { target: { value: "" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Sort" }), { target: { value: "za" } });
+    expect(companies()).toEqual(["Laurus Labs", "Emcure Pharmaceuticals", "Arisinfra Solutions"]);
+    expect(screen.getByLabelText("Quarters in view")).toHaveTextContent("Q3 FY26 → Q2 FY27");
+    fireEvent.click(screen.getByRole("button", { name: "Earlier quarters" }));
+    expect(screen.getByLabelText("Quarters in view")).toHaveTextContent("Q2 FY26 → Q1 FY27");
+    fireEvent.click(screen.getByRole("button", { name: /Add Emcure/ }));
+    await waitFor(() => expect(calls.some((c) => c.method === "PUT" && c.path.endsWith("/api/guidance/shortlist/INE168P01015"))).toBe(true));
+  });
+
+  it("has a dashboard that leads back to the grid, and a guide", async () => {
+    await grid();
+    fireEvent.click(screen.getByRole("button", { name: "Dashboard" }));
+    expect(screen.getByText("Raised on the Q2 FY27 call")).toBeInTheDocument();
+    expect(within(screen.getByRole("table", { name: "Changes by metric" })).getAllByRole("button").length).toBeGreaterThan(0);
+    noBadNumbers();
+    fireEvent.click(within(within(screen.getByRole("table", { name: "Changes by metric" })).getByRole("row", { name: /Sales/ })).getAllByRole("button")[0]);
+    expect(await screen.findByRole("table", { name: "Guidance by company and quarter" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Filters (2)" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "How to use" }));
+    expect(await screen.findByRole("dialog", { name: "How to use Concall guidance" })).toBeInTheDocument();
+  });
+
+  it("offers to read a list that has not been read, and can stop", async () => {
+    const waiting = { ...gridFx, companies: gridFx.companies.map((c) => ({ ...c, read: 0, unread: 0, calls: c.calls.map(() => null), rows: { sales: c.calls.map(() => null), margin: c.calls.map(() => null), profit: c.calls.map(() => null) } })) };
+    const job = { id: "q1", kind: "guidance-queue", status: "running", progress: "EMCURE (1 of 3). Looking for transcripts on NSE", elapsed: 61 };
+    override = (c) => {
+      if (c.path.endsWith("/api/guidance/grid")) return waiting;
+      if (c.path.endsWith("/api/guidance/queue") || c.path.endsWith("/api/ai/jobs/q1")) return job;
+      if (c.path.endsWith("/api/guidance/queue/stop")) return { stopping: true };
+      return undefined;
+    };
+    mount("/documents?tab=guidance");
+    fireEvent.click(await screen.findByRole("button", { name: "Read them" }));
+    expect(await screen.findByText(/EMCURE \(1 of 3\)/)).toBeInTheDocument();
+    expect(calls.find((c) => c.method === "POST")?.body).toEqual({ source: "read", quarters: 5 });
+    fireEvent.click(screen.getByRole("button", { name: "Stop" }));
+    await waitFor(() => expect(calls.some((c) => c.path.endsWith("/queue/stop"))).toBe(true));
   });
 });

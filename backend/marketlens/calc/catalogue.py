@@ -368,6 +368,32 @@ reg("tech_breakout", "Breakout and breakdown", "A close beyond the range of the 
 reg("tech_breakout_held", "Breakout held", "Whether the price was still beyond the broken level some sessions later.",
     "Breakout: close 5 (or 10) sessions later > the level; breakdown: close 5 (or 10) sessions later < the level", "text", "technical",
     None, "Empty until that many sessions have passed.")
+reg("group_index", "Sector or industry index", "One line for a whole group of companies, built from their own prices.",
+    "Each day's index return = average of the members' adjusted daily returns (equal weight, rebalanced daily), or their average "
+    "weighted by value at the previous close (adjusted close x today's share count) for market-cap weight; compounded from 100",
+    "index", "technical", None,
+    "Uses today's members throughout, so companies that failed or left are missing and past returns look better than they were. "
+    "Dividends are not included. Needs at least 3 members with a price; days that are data breaks are left out.")
+reg("group_return", "Sector return", "How much the total value of a sector's companies changed over the period.",
+    "(Sum of market caps today / sum of the same companies' values at the start of the period - 1) x 100, where a company's starting "
+    "value = market cap today / (1 + its return)", "pct", "technical", None,
+    "The same as weighting each company's return by its value at the start. Uses today's companies and share counts; dividends are not "
+    "included. Companies without a price at the start of the period, or with a demerger or similar unadjusted event during it, are left out.")
+reg("group_stage", "Stage", "Where a sector or industry stands in its cycle: 1 Basing, 2 Advancing, 3 Topping, 4 Declining.",
+    "Read at each week's last close. Slope = (150-session average / the same average 20 sessions earlier - 1) x 100. "
+    "2: index above the average and slope > +1%; 4: index below the average and slope < -1%; otherwise 3 if the last clear stage "
+    "was 2, and 1 if it was 4", "text", "technical", None,
+    "Our own transparent version of the 30-week-average stage method; other tools use other rules and will differ. "
+    "A description of the past, not a forecast. The current week can still change until its last session.")
+reg("check_volume", "Higher volume", "Whether the stock has been trading more than it used to.",
+    "Average volume of the last 10 sessions / average volume of the 50 sessions before them; passes above 1 (adjustable)", "x", "technical", None,
+    "Volume can rise on falling prices too: read it with the other checks.")
+reg("check_strength", "Relative strength vs an index", "Whether the stock did better than the index.",
+    "(Close / close N sessions ago - index / index N sessions ago) x 100, N = 55, 123 or 252; passes above 0", "pct", "technical", None,
+    "Not the same as RSI, or as the RS rank, which compares the stock with every other stock.")
+reg("check_industry", "Hot industry", "Whether the stock's industry is leading.",
+    "The industry's equal-weight index is in Stage 2 (advancing) and its 3-month return is above the Nifty 500's", "text", "technical", None,
+    "Uses the narrower industry when it has at least 3 companies, otherwise the NSE sector. Only about 750 companies are classified.")
 reg("tech_data_break", "Data break", "A price jump that comes from a corporate action the series is not adjusted for, not from trading.",
     "The adjusted close moves 25% or more in one session within 3 days of a corporate action (other than a dividend or a general "
     "meeting) or an ISIN change", "pct", "technical", None,

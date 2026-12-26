@@ -223,6 +223,7 @@ export function SectorsOverview() {
           </span>
         }
         right={<>
+          <Button asChild title="Which sectors and industries are basing, advancing, topping or declining, each with its chart"><Link to="/sectors" search={{ view: "stages" }}>Stages</Link></Button>
           <Button asChild title="Macro, commodity and production series linked to stocks"><Link to="/sectors" search={{ view: "trackers" }}>Trackers</Link></Button>
           <Segmented label="Return shown" size="md" value={mode} onChange={setMode} options={MODES} />
         </>}
@@ -238,7 +239,7 @@ export function SectorsOverview() {
           <p className="mt-2 px-1 text-[11px] leading-snug text-faint">
             {relative
               ? `Each number is the sector's return minus the market's, in percentage points: + means it did better than the market, − worse. The market here is: ${benchName}.`
-              : `Returns are market-cap weighted across each sector's companies. Switch to “Versus the market” to see which sectors are leading and lagging.`}
+              : `Returns are market-cap weighted, with each company at its value when the period began. Switch to “Versus the market” to see which sectors are leading and lagging.`}
           </p>
         </Card>
 

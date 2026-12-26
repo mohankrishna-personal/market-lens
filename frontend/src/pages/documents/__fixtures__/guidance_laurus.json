@@ -1,0 +1,4092 @@
+{
+ "isin": "INE947Q01028",
+ "symbol": "LAURUSLABS",
+ "company": "Laurus Labs Limited",
+ "columns": [
+  {
+   "period": "Q2 FY26",
+   "period_end": "2025-09-30",
+   "doc_id": "f9764b18f47435e7",
+   "published_at": "2025-10-28 16:29:49",
+   "readable": true,
+   "read": true,
+   "considered": 35,
+   "found": 19,
+   "dropped": 8,
+   "unread": 0,
+   "model": "qwen3:8b"
+  },
+  {
+   "period": "Q3 FY26",
+   "period_end": "2025-12-31",
+   "doc_id": "77166630183c0ff0",
+   "published_at": "2026-01-28 18:56:11",
+   "readable": true,
+   "read": true,
+   "considered": 42,
+   "found": 33,
+   "dropped": 6,
+   "unread": 0,
+   "model": "qwen3:8b"
+  },
+  {
+   "period": "Q4 FY26",
+   "period_end": "2026-03-31",
+   "doc_id": "f6abb0a065518396",
+   "published_at": "2026-05-05 17:32:17",
+   "readable": true,
+   "read": true,
+   "considered": 40,
+   "found": 24,
+   "dropped": 8,
+   "unread": 0,
+   "model": "qwen3:8b"
+  },
+  {
+   "period": "Q1 FY27",
+   "period_end": "2026-06-30",
+   "doc_id": "8e3c04cd940a6424",
+   "published_at": "2026-07-30 11:07:41",
+   "readable": true,
+   "read": true,
+   "considered": 32,
+   "found": 15,
+   "dropped": 10,
+   "unread": 0,
+   "model": "qwen3:8b"
+  },
+  {
+   "period": "Q2 FY27",
+   "period_end": "2026-09-30",
+   "doc_id": "40bf216183714aa2",
+   "published_at": "2026-11-03 11:34:09",
+   "readable": true,
+   "read": true,
+   "considered": 29,
+   "found": 21,
+   "dropped": 2,
+   "unread": 0,
+   "model": "qwen3:8b"
+  }
+ ],
+ "rows": [
+  {
+   "measure": "capex",
+   "label": "Capex",
+   "about": "Company",
+   "cells": [
+    {
+     "items": [
+      {
+       "measure": "capex",
+       "about": "company",
+       "value": "closer to INR1,000 crores",
+       "period_said": "current year",
+       "period": "FY26",
+       "figure": {
+        "low": 1000.0,
+        "high": 1000.0,
+        "unit": "INR_CR",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 8,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "It will be closer to INR1,000 crores.",
+       "after": "We invested about INR480 crores in H1, and we expect to invest similar amount in H2 as well.",
+       "also": []
+      },
+      {
+       "measure": "capex",
+       "about": "company",
+       "value": "around INR1,000 crores",
+       "period_said": "future years",
+       "period": null,
+       "figure": {
+        "low": 1000.0,
+        "high": 1000.0,
+        "unit": "INR_CR",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 9,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "And we don't expect that investment around INR1,000 crores will come down in the future years also.",
+       "after": "It probably may go up.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "capex",
+       "about": "company",
+       "value": "about Rs. 1,000 crores",
+       "period_said": "this year",
+       "period": "FY26",
+       "figure": {
+        "low": 1000.0,
+        "high": 1000.0,
+        "unit": "INR_CR",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 6,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "The overall CAPEX this year will be about Rs. 1,000 crores and FY'26 based on the current estimate, we do feel it will be over Rs. 1,000 crores next year also.",
+       "after": "",
+       "also": []
+      },
+      {
+       "measure": "capex",
+       "about": "company",
+       "value": "over Rs. 1,000 crores",
+       "period_said": "next year",
+       "period": "FY27",
+       "figure": {
+        "low": 1000.0,
+        "high": 1000.0,
+        "unit": "INR_CR",
+        "bound": "min"
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 6,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "The overall CAPEX this year will be about Rs. 1,000 crores and FY'26 based on the current estimate, we do feel it will be over Rs. 1,000 crores next year also.",
+       "after": "",
+       "also": []
+      },
+      {
+       "measure": "capex",
+       "about": "company",
+       "value": "",
+       "period_said": "this year and the next year",
+       "period": "FY26",
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 13,
+       "speaker": "Krishna Chaitanya Chava",
+       "sentence": "That was in line with what we were expecting from capacity requirements and customer additions and therefore that has positioned strongly to meet some of these new opportunities that are coming about and that's also in line with our current guidance on CAPEX for this year and the next year this is to create capacities for our partners and opportunities that we are seeing.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": "maintained",
+     "why": null,
+     "against": "Q2 FY26",
+     "said": null,
+     "from": "closer to INR1,000 crores",
+     "to": "about Rs. 1,000 crores"
+    },
+    {
+     "items": [
+      {
+       "measure": "capex",
+       "about": "company",
+       "value": "INR3,000 crores",
+       "period_said": "2 years' time",
+       "period": "FY27-FY28",
+       "figure": {
+        "low": 3000.0,
+        "high": 3000.0,
+        "unit": "INR_CR",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 14,
+       "speaker": "V. V. Ravi Kumar",
+       "sentence": "Then capex guidance is around INR3,000 crores in 2 years' time.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": "raised",
+     "why": null,
+     "against": "Q3 FY26",
+     "said": {
+      "sentence": "Although we said INR1,000 crores earlier, now depending on the prospects what we need capacity and what projects in front of us, we are increasing our capex spend there.",
+      "page": 14,
+      "speaker": "Satyanarayana Chava"
+     },
+     "from": "about Rs. 1,000 crores",
+     "to": "INR3,000 crores"
+    },
+    {
+     "items": [
+      {
+       "measure": "capex",
+       "about": "company",
+       "value": "INR3,000 crores",
+       "period_said": "FY '27 and '28",
+       "period": "FY27-FY28",
+       "figure": {
+        "low": 3000.0,
+        "high": 3000.0,
+        "unit": "INR_CR",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 6,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "Last quarter, we said INR3,000 crores for FY '27 and '28.",
+       "after": "We may do more than that, but we don't have a correct number to give you in this call.",
+       "also": []
+      },
+      {
+       "measure": "capex",
+       "about": "company",
+       "value": "",
+       "period_said": "FY '30 onwards",
+       "period": "FY30",
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 9,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "So unless we invest right now for our growth in FY '30 onwards.",
+       "after": "So we see real growth coming after 4, 5 years.",
+       "also": []
+      }
+     ],
+     "change": "maintained",
+     "why": null,
+     "against": "Q4 FY26",
+     "said": null,
+     "from": "INR3,000 crores",
+     "to": "INR3,000 crores"
+    },
+    {
+     "items": [
+      {
+       "measure": "capex",
+       "about": "company",
+       "value": "INR3,000 crores",
+       "period_said": "'27, '28",
+       "period": "FY27-FY28",
+       "figure": {
+        "low": 3000.0,
+        "high": 3000.0,
+        "unit": "INR_CR",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 14,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "So as we guided INR3,000 crores capex for '27, '28 is the right number.",
+       "after": "And the second we expect the investments will continue to at that range in the years to come.",
+       "also": []
+      },
+      {
+       "measure": "capex",
+       "about": "company",
+       "value": "INR1,500 crores",
+       "period_said": "per year",
+       "period": null,
+       "figure": {
+        "low": 1500.0,
+        "high": 1500.0,
+        "unit": "INR_CR",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 14,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "So around INR1,500 crores per year capital expenditure based on the current understanding.",
+       "after": "It may go up if the opportunities come.",
+       "also": []
+      }
+     ],
+     "change": "maintained",
+     "why": null,
+     "against": "Q1 FY27",
+     "said": null,
+     "from": "INR3,000 crores",
+     "to": "INR3,000 crores"
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "start_date",
+   "label": "Start or completion date",
+   "about": "Vizag fermentation",
+   "cells": [
+    {
+     "items": [
+      {
+       "measure": "start_date",
+       "about": "Vizag fermentation",
+       "value": "end of 2026",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": [
+        "2026-10-01",
+        "2026-12-28"
+       ],
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 4,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "Construction work for the commercial scale fermentation facility in Vizag is progressing as planned, and we expect Phase 1 capacity of about 400 kilolitres to be handy by end of 2026.",
+       "after": "I will request Ms.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "start_date",
+       "about": "Vizag fermentation",
+       "value": "end of 2026",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": [
+        "2026-10-01",
+        "2026-12-28"
+       ],
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 4,
+       "speaker": "Krishna Chaitanya Chava",
+       "sentence": "Construction work for the commercial-scale fermentation facility at Vizag is progressing in line with the plan and we expect a Phase-1 capacity of a little over 400 kiloliters to be operational towards the end of 2026.",
+       "after": "Thank you, Krishna.",
+       "also": []
+      }
+     ],
+     "change": "maintained",
+     "why": null,
+     "against": "Q2 FY26",
+     "said": null,
+     "from": "end of 2026",
+     "to": "end of 2026"
+    },
+    {
+     "items": [
+      {
+       "measure": "start_date",
+       "about": "Vizag fermentation",
+       "value": "end of 2026",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": [
+        "2026-10-01",
+        "2026-12-28"
+       ],
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 5,
+       "speaker": "Krishna Chaitanya Chava",
+       "sentence": "Construction work for the commercial scale fermentation facility in Vizag is progressing well in line with the plan, and we expect the Phase 1 capacity to be operational by the end of 2026.",
+       "after": "Now I'd like to request Ms.",
+       "also": []
+      }
+     ],
+     "change": "maintained",
+     "why": null,
+     "against": "Q3 FY26",
+     "said": null,
+     "from": "end of 2026",
+     "to": "end of 2026"
+    },
+    {
+     "items": [
+      {
+       "measure": "start_date",
+       "about": "Vizag fermentation",
+       "value": "towards the end of this year",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": [
+        "2026-10-01",
+        "2027-03-28"
+       ],
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 4,
+       "speaker": "Krishna Chava",
+       "sentence": "Construction work for the commercial scale fermentation facility and strengthening of our downstream processing infrastructure is progressing in line with the plan, and we expect Phase 1 of this capacity, which is a little over 400 kiloliters is expected to be operational towards the end of this year.",
+       "after": "Thank you.",
+       "also": []
+      }
+     ],
+     "change": "maintained",
+     "why": null,
+     "against": "Q4 FY26",
+     "said": null,
+     "from": "end of 2026",
+     "to": "towards the end of this year"
+    },
+    {
+     "items": [
+      {
+       "measure": "start_date",
+       "about": "fermentation",
+       "value": "this quarter",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": [
+        "2026-10-01",
+        "2026-12-28"
+       ],
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 11,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "And we are building 500,000-liter facility, which will be operational in this quarter.",
+       "after": "That's also food grade and industrial grade, not a GMP grade.",
+       "also": []
+      }
+     ],
+     "change": "maintained",
+     "why": null,
+     "against": "Q1 FY27",
+     "said": null,
+     "from": "towards the end of this year",
+     "to": "this quarter"
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "gross_margin",
+   "label": "Gross margin",
+   "about": "Company",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "gross_margin",
+       "about": "company",
+       "value": "around 60%",
+       "period_said": "",
+       "period": null,
+       "figure": {
+        "low": 60.0,
+        "high": 60.0,
+        "unit": "pct",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 7,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "So, if you look at last quarter also we had the similar gross margin this quarter also that much and we expect to maintain gross margins of around 60% for the coming quarter and also next financial year.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "gross_margin",
+       "about": "company",
+       "value": "",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 9,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "I would say whether it is development or commercial, in our opinion, gross margins will remain similar but we make more profit in commercial rather than development because development we employ more people during R&D, tech transfer and all.",
+       "after": "So I would say whether development or commercial, NCE programs will have similar gross margins.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "gross_margin",
+       "about": "company",
+       "value": "",
+       "period_said": "coming quarters",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 10,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "So we expect the similar margins we maintain for the coming quarters as well.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "gross_margin",
+       "about": "company",
+       "value": "over 60%",
+       "period_said": "",
+       "period": null,
+       "figure": {
+        "low": 60.0,
+        "high": 60.0,
+        "unit": "pct",
+        "bound": "min"
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 12,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "At the beginning of the year, we already indicated we were comfortable in maintaining over 60% gross margin and over 30% EBITDA.",
+       "after": "I think we still stick to our guidance.",
+       "also": [
+        17
+       ]
+      }
+     ],
+     "change": "maintained",
+     "why": null,
+     "against": "Q3 FY26",
+     "said": null,
+     "from": "around 60%",
+     "to": "over 60%"
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "asset_turnover",
+   "label": "Asset turnover",
+   "about": "Company",
+   "cells": [
+    {
+     "items": [
+      {
+       "measure": "asset_turnover",
+       "about": "company",
+       "value": "reach 1.1",
+       "period_said": "future",
+       "period": null,
+       "figure": {
+        "low": 1.1,
+        "high": 1.1,
+        "unit": "x",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 15,
+       "speaker": "V. V. Ravi Kumar",
+       "sentence": "So first, our aim is to reach 1.1.",
+       "after": "That's how we are progressing from 0.7 to 0.9 we already progressed.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "asset_turnover",
+       "about": "company",
+       "value": "1.1",
+       "period_said": "",
+       "period": null,
+       "figure": {
+        "low": 1.1,
+        "high": 1.1,
+        "unit": "x",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 21,
+       "speaker": "V. V. Ravi Kumar",
+       "sentence": "If you look at one of our slide in the investor presentation, our 5-year average asset turn was 1.1. maybe 0.9 to 1.1 we will reach, but our peak asset turn was 1.4.",
+       "after": "We are not anticipating 1.4 at this moment but we are targeting 1.1 over a period of time.",
+       "also": []
+      }
+     ],
+     "change": "maintained",
+     "why": null,
+     "against": "Q2 FY26",
+     "said": null,
+     "from": "reach 1.1",
+     "to": "1.1"
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "asset_turnover",
+       "about": "company",
+       "value": "a little over 1.0",
+       "period_said": "ramp up our CDMO business",
+       "period": null,
+       "figure": {
+        "low": 1.0,
+        "high": 1.0,
+        "unit": "x",
+        "bound": "min"
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 10,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "We have clearly mentioned in our investor presentation, our first target is to reach asset turnover ratio a little over 1.0.",
+       "after": "That's the target.",
+       "also": [
+        11
+       ]
+      }
+     ],
+     "change": null,
+     "why": "One call gave only a floor or a ceiling, which the other figure also meets",
+     "against": "Q3 FY26",
+     "said": null,
+     "from": "1.1",
+     "to": "a little over 1.0"
+    },
+    {
+     "items": [
+      {
+       "measure": "asset_turnover",
+       "about": "company",
+       "value": "1.4x",
+       "period_said": "",
+       "period": null,
+       "figure": {
+        "low": 1.4,
+        "high": 1.4,
+        "unit": "x",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": true,
+       "milestone": "ready",
+       "added": false,
+       "page": 20,
+       "speaker": "V. V. Ravi Kumar",
+       "sentence": "I'm not saying that we will reach a 1.4x, but we will inch towards it.",
+       "after": "",
+       "also": []
+      },
+      {
+       "measure": "asset_turnover",
+       "about": "company",
+       "value": "1.1x",
+       "period_said": "",
+       "period": null,
+       "figure": {
+        "low": 1.1,
+        "high": 1.1,
+        "unit": "x",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 20,
+       "speaker": "V. V. Ravi Kumar",
+       "sentence": "But as I said, like our first target is 1.1x, which is our average of last 6 years.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": "One call gave only a floor or a ceiling, which the other figure also meets",
+     "against": "Q1 FY27",
+     "said": null,
+     "from": "a little over 1.0",
+     "to": "1.1x"
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "capacity",
+   "label": "Capacity",
+   "about": "Vizag fermentation",
+   "cells": [
+    {
+     "items": [
+      {
+       "measure": "capacity",
+       "about": "Vizag fermentation",
+       "value": "about 400 kilolitres",
+       "period_said": "end of 2026",
+       "period": null,
+       "figure": {
+        "low": 400.0,
+        "high": 400.0,
+        "unit": "KL",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 4,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "Construction work for the commercial scale fermentation facility in Vizag is progressing as planned, and we expect Phase 1 capacity of about 400 kilolitres to be handy by end of 2026.",
+       "after": "I will request Ms.",
+       "also": []
+      },
+      {
+       "measure": "capacity",
+       "about": "Vizag fermentation",
+       "value": "another 500,000, 600,000 litres",
+       "period_said": "",
+       "period": null,
+       "figure": {
+        "low": 600.0,
+        "high": 600.0,
+        "unit": "KL",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": true,
+       "page": 10,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "We'll add another 500,000, 600,000 litres in Phase 2.",
+       "after": "So we keep adding large capacity for our threshold fermentation.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "capacity",
+       "about": "Vizag fermentation",
+       "value": "a little over 400 kiloliters",
+       "period_said": "end of 2026",
+       "period": null,
+       "figure": {
+        "low": 400.0,
+        "high": 400.0,
+        "unit": "KL",
+        "bound": "min"
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 4,
+       "speaker": "Krishna Chaitanya Chava",
+       "sentence": "Construction work for the commercial-scale fermentation facility at Vizag is progressing in line with the plan and we expect a Phase-1 capacity of a little over 400 kiloliters to be operational towards the end of 2026.",
+       "after": "Thank you, Krishna.",
+       "also": []
+      }
+     ],
+     "change": "maintained",
+     "why": null,
+     "against": "Q2 FY26",
+     "said": null,
+     "from": "about 400 kilolitres",
+     "to": "a little over 400 kiloliters"
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "capacity",
+       "about": "Vizag fermentation",
+       "value": "a little over 400 kiloliters",
+       "period_said": "towards the end of this year",
+       "period": null,
+       "figure": {
+        "low": 400.0,
+        "high": 400.0,
+        "unit": "KL",
+        "bound": "min"
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 4,
+       "speaker": "Krishna Chava",
+       "sentence": "Construction work for the commercial scale fermentation facility and strengthening of our downstream processing infrastructure is progressing in line with the plan, and we expect Phase 1 of this capacity, which is a little over 400 kiloliters is expected to be operational towards the end of this year.",
+       "after": "Thank you.",
+       "also": []
+      }
+     ],
+     "change": "maintained",
+     "why": null,
+     "against": "Q3 FY26",
+     "said": null,
+     "from": "a little over 400 kiloliters",
+     "to": "a little over 400 kiloliters"
+    },
+    {
+     "items": [
+      {
+       "measure": "capacity",
+       "about": "fermentation",
+       "value": "500,000-liter",
+       "period_said": "this quarter",
+       "period": null,
+       "figure": {
+        "low": 500.0,
+        "high": 500.0,
+        "unit": "KL",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 11,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "And we are building 500,000-liter facility, which will be operational in this quarter.",
+       "after": "That's also food grade and industrial grade, not a GMP grade.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": "One call gave only a floor or a ceiling, which the other figure also meets",
+     "against": "Q1 FY27",
+     "said": null,
+     "from": "a little over 400 kiloliters",
+     "to": "500,000-liter"
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "revenue_growth",
+   "label": "Revenue growth",
+   "about": "Company",
+   "cells": [
+    {
+     "items": [
+      {
+       "measure": "revenue_growth",
+       "about": "company",
+       "value": "",
+       "period_said": "until end of 2026",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "supplies",
+       "added": false,
+       "page": 16,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "Margin growth will be there, but no significant ramp-up in revenues will come until end of 2026.",
+       "after": "",
+       "also": []
+      },
+      {
+       "measure": "revenue_growth",
+       "about": "company",
+       "value": "",
+       "period_said": "overall year level",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 17,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "But at an overall year level, we expect to post a growth over the last year certainly.",
+       "after": "But as you are aware, our CDMO business tends to be lumpy in terms of how the revenues are come through.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "revenue_growth",
+       "about": "company",
+       "value": "",
+       "period_said": "next 2-3-4-5 years",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 9,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "So, we know, right now we are busy with what we are handling, we have visibility about our growth plans in the next 2-3-4-5 years.",
+       "after": "So, we are cautious in the areas where we wanted to enter and deploy our resources both man, material and money.",
+       "also": []
+      },
+      {
+       "measure": "revenue_growth",
+       "about": "company",
+       "value": "",
+       "period_said": "a year",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 15,
+       "speaker": "V. V. Ravi Kumar",
+       "sentence": "For a year also we expecting to have a higher growth.",
+       "after": "I hope that your question is answered.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "revenue_growth",
+       "about": "company",
+       "value": "",
+       "period_said": "FY '27",
+       "period": "FY27",
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 11,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "But we don't expect any challenges for us to record the growth in FY '27.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "ebitda_margin",
+   "label": "EBITDA margin",
+   "about": "Company",
+   "cells": [
+    {
+     "items": [
+      {
+       "measure": "ebitda_margin",
+       "about": "company",
+       "value": "",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 7,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "As we change our product mix more towards small and large CDMO, EBITDA percentage will improve.",
+       "after": "And also, our operating leverage will also kick in as we utilize our assets better.",
+       "also": []
+      },
+      {
+       "measure": "ebitda_margin",
+       "about": "company",
+       "value": "",
+       "period_said": "current cycle",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 7,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "I will not comment to what extent will grow, but the indications are that we'll continue to do better in EBITDA margins.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "ebitda_margin",
+       "about": "company",
+       "value": "",
+       "period_said": "FY '27",
+       "period": "FY27",
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 10,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "We are very confident on maintaining or improving this EBITDA margin in FY '27.",
+       "after": "We are comfortable in maintaining that.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "ebitda_margin",
+       "about": "company",
+       "value": "over 30%",
+       "period_said": "",
+       "period": null,
+       "figure": {
+        "low": 30.0,
+        "high": 30.0,
+        "unit": "pct",
+        "bound": "min"
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 12,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "At the beginning of the year, we already indicated we were comfortable in maintaining over 60% gross margin and over 30% EBITDA.",
+       "after": "I think we still stick to our guidance.",
+       "also": [
+        17
+       ]
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "revenue",
+   "label": "Revenue",
+   "about": "Animal Health segment",
+   "cells": [
+    {
+     "items": [
+      {
+       "measure": "revenue",
+       "about": "Animal Health segment",
+       "value": "",
+       "period_said": "next financial year and going forward",
+       "period": "FY27",
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "supplies",
+       "added": false,
+       "page": 17,
+       "speaker": "Krishna Chaitanya Chava",
+       "sentence": "We expect Animal Health revenues to contribute meaningfully or continue to grow over the next financial year and going forward.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "revenue",
+       "about": "animal health",
+       "value": "",
+       "period_said": "this year",
+       "period": "FY26",
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "supplies",
+       "added": false,
+       "page": 12,
+       "speaker": "Krishna Chaitanya Chava",
+       "sentence": "So, there is some meaningful revenue for this year as well and that we expect to continue or in fact grow on that.",
+       "after": "In the crop science space, we have commercialized one particular supplies for our partner and we expect that to continue shipments in the coming years as well but we look forward to adding more partners in the crop scien",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "revenue",
+   "label": "Revenue",
+   "about": "ARV",
+   "cells": [
+    {
+     "items": [
+      {
+       "measure": "revenue",
+       "about": "ARV",
+       "value": "around INR2,500 crores",
+       "period_said": "FY '26",
+       "period": "FY26",
+       "figure": {
+        "low": 2500.0,
+        "high": 2500.0,
+        "unit": "INR_CR",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 6,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "Still, I will maintain my commentary, ARV sales will be around INR2,500 crores, give or take, a couple o4f hundred crores.",
+       "after": "So, you can't have INR2,500 crores every year.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "revenue",
+       "about": "ARV",
+       "value": "2,500 plus or minus 200 crores",
+       "period_said": "current year",
+       "period": "FY26",
+       "figure": {
+        "low": 2300.0,
+        "high": 2700.0,
+        "unit": "INR_CR",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 18,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "See, earlier we guided 2,500 plus or minus 200 crores.",
+       "after": "But you're right, current run rate is a little beyond that.",
+       "also": []
+      }
+     ],
+     "change": "maintained",
+     "why": null,
+     "against": "Q2 FY26",
+     "said": null,
+     "from": "around INR2,500 crores",
+     "to": "2,500 plus or minus 200 crores"
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "revenue",
+   "label": "Revenue",
+   "about": "crop science",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "revenue",
+       "about": "crop science",
+       "value": "",
+       "period_said": "two years or 1 to 2 years down the road",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "supplies",
+       "added": false,
+       "page": 12,
+       "speaker": "Krishna Chaitanya Chava",
+       "sentence": "In the crop science space, we have commercialized one particular supplies for our partner and we expect that to continue shipments in the coming years as well but we look forward to adding more partners in the crop science space but meaningful revenues for the crop science probably will start maybe two years or 1 to 2 years down the road.",
+       "after": "And on your second question on the large commercial contracts, I mean unfortunately I can't necessarily comment on that, but we continue to have good discussions with several partners in several phases of the programs.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "revenue",
+       "about": "Crop Science",
+       "value": "",
+       "period_said": "FY '27",
+       "period": "FY27",
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 13,
+       "speaker": "Krishna Chaitanya Chava",
+       "sentence": "And in FY '27 also we'll see a good contribution from that space.",
+       "after": "But in the Crop Science segment I think we need a couple of more financial years to really ramp that up.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "revenue_growth",
+   "label": "Revenue growth",
+   "about": "CDMO",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "revenue_growth",
+       "about": "CDMO",
+       "value": "",
+       "period_said": "Q4FY'25 versus Q4FY'26",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "supplies",
+       "added": false,
+       "page": 8,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "See, CDMO revenues if you look at the overall year nine months we have grown significantly and we are also confident that the growth will continue like although the Q3 was a little softer because of timing of deliveries to our partners but we expect, if you look at Q4FY'25 versus Q4FY'26 we expect to grow.",
+       "after": "",
+       "also": []
+      },
+      {
+       "measure": "revenue_growth",
+       "about": "CDMO business",
+       "value": "",
+       "period_said": "'27",
+       "period": "FY27",
+       "figure": null,
+       "window": null,
+       "not_committed": true,
+       "milestone": "ready",
+       "added": false,
+       "page": 11,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "While we are not giving any concrete numbers for '27, we still expect a healthy growth over whatever we expect to report in '26.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "revenue_growth",
+       "about": "CDMO",
+       "value": "",
+       "period_said": "coming years",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": true,
+       "milestone": "ready",
+       "added": false,
+       "page": 10,
+       "speaker": "Krishna Chaitanya Chava",
+       "sentence": "Yes, I think while we are not giving any indicative numbers, we expect to post positive growth in the CDMO in the coming years as well.",
+       "after": "",
+       "also": []
+      },
+      {
+       "measure": "revenue_growth",
+       "about": "cdmo",
+       "value": "",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 11,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "If you compare year-to-year, we expect a good growth in CDMO segment.",
+       "after": "There could be lumpiness quarter-on-quarter.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "revenue_growth",
+   "label": "Revenue growth",
+   "about": "non-ARV formulations",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "revenue_growth",
+       "about": "non-ARV formulations",
+       "value": "",
+       "period_said": "coming year",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 18,
+       "speaker": "Soumya Chava",
+       "sentence": "So for the non-ARV formulations, we expect to see growth from existing products.",
+       "after": "We will be utilizing the capacities to ramp up our formulation units.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "revenue_growth",
+       "about": "formulation revenues",
+       "value": "",
+       "period_said": "next 1 to 2 years",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "supplies",
+       "added": false,
+       "page": 15,
+       "speaker": "Soumya Chava",
+       "sentence": "So we see our formulation revenues will continue to grow in the upcoming quarters as well.",
+       "after": "And regarding the pricing for APIs, they have stabilized, though there is a lot of geopolitical pressure, our supply chain resilience has helped us stabilize those prices.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "debt",
+   "label": "Debt",
+   "about": "Company",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "debt",
+       "about": "company",
+       "value": "",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 7,
+       "speaker": "V. V. Ravi Kumar",
+       "sentence": "But your debt by EBITDA will be there in a better way.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "debt",
+       "about": "company",
+       "value": "",
+       "period_said": "FY '27",
+       "period": "FY27",
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 14,
+       "speaker": "V. V. Ravi Kumar",
+       "sentence": "Gross debt, It may slightly go up in the current year FY '27, but the debt by EBITDA may be maintain at the similar levels or may be softening from the current level.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "share_of_revenue",
+   "label": "Share of revenue",
+   "about": "CDMO",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "share_of_revenue",
+       "about": "CDMO",
+       "value": "50% of our overall sales",
+       "period_said": "FY30",
+       "period": "FY30",
+       "figure": {
+        "low": 50.0,
+        "high": 50.0,
+        "unit": "pct",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "supplies",
+       "added": false,
+       "page": 16,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "By FY30, we expect CDMO revenues in general will be 50% of our overall sales.",
+       "after": "And the ARV percentage will come down significantly.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "share_of_revenue",
+       "about": "CDMO segment",
+       "value": "at least 50%",
+       "period_said": "FY '30",
+       "period": "FY30",
+       "figure": {
+        "low": 50.0,
+        "high": 50.0,
+        "unit": "pct",
+        "bound": "min"
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "supplies",
+       "added": false,
+       "page": 11,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "At this point, we are very comfortable to say that by FY '30, we will definitely reach our target of at least 50% of revenue come from CDMO segment.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": "maintained",
+     "why": null,
+     "against": "Q4 FY26",
+     "said": null,
+     "from": "50% of our overall sales",
+     "to": "at least 50%"
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "start_date",
+   "label": "Start or completion date",
+   "about": "formulation facility, KRKA joint venture",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "start_date",
+       "about": "formulation facility, KRKA joint venture",
+       "value": "mid-2027",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": [
+        "2027-05-01",
+        "2027-08-28"
+       ],
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 4,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "Lastly, we are also spending on formulation facility under our KRKA joint venture in Hyderabad, and we expect Phase 1 will be completed by mid-2027.",
+       "after": "Moving on to our financial results.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "start_date",
+       "about": "KRKA formulation facility",
+       "value": "mid-2027",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": [
+        "2027-05-01",
+        "2027-08-28"
+       ],
+       "not_committed": false,
+       "milestone": "validation",
+       "added": false,
+       "page": 16,
+       "speaker": "Soumya Chava",
+       "sentence": "So the KRKA formulation facility is getting ready, and we will start validations for products mid-2027.",
+       "after": "So we're already working towards validation.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": "The dates are for different steps, such as a plant being ready and its first supplies",
+     "against": "Q4 FY26",
+     "said": null,
+     "from": "mid-2027",
+     "to": "mid-2027"
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "start_date",
+   "label": "Start or completion date",
+   "about": "Laurus Bio, Phase 1",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "start_date",
+       "about": "Laurus Bio, Phase 1",
+       "value": "end of 2026",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": [
+        "2026-10-01",
+        "2026-12-28"
+       ],
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 4,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "Fourth, a fermentation greenfield site for our Laurus Bio, Phase 1 will start by end of 2026.",
+       "after": "Lastly, we are also spending on formulation facility under our KRKA joint venture in Hyderabad, and we expect Phase 1 will be completed by mid-2027.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "start_date",
+       "about": "Laurus Bio 4",
+       "value": "by the end of this year",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": [
+        "2026-10-01",
+        "2027-03-28"
+       ],
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 5,
+       "speaker": "Krishna Chava",
+       "sentence": "On the capacity front, our commercial fermentation facility, Laurus Bio 4 is progressing as planned, and we expect this to be operational by the end of this year.",
+       "after": "And we are already advancing on customer capacity reservations for this facility.",
+       "also": []
+      },
+      {
+       "measure": "start_date",
+       "about": "Laurus Bio",
+       "value": "quarter 1 next financial year",
+       "period_said": "next financial year",
+       "period": null,
+       "figure": null,
+       "window": [
+        "2027-04-01",
+        "2027-06-28"
+       ],
+       "not_committed": false,
+       "milestone": "supplies",
+       "added": false,
+       "page": 20,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "We expect Laurus Bio will be on good track from quarter 1 next financial year.",
+       "after": "The facility will be qualified this quarter, but we will only do trials in the Q4 of this financial year.",
+       "also": []
+      },
+      {
+       "measure": "start_date",
+       "about": "Laurus Bio",
+       "value": "Q4 of this financial year",
+       "period_said": "this financial year",
+       "period": null,
+       "figure": null,
+       "window": [
+        "2027-01-01",
+        "2027-03-28"
+       ],
+       "not_committed": false,
+       "milestone": "validation",
+       "added": false,
+       "page": 20,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "The facility will be qualified this quarter, but we will only do trials in the Q4 of this financial year.",
+       "after": "Actual commercial supplies may start in Q1 FY28.",
+       "also": []
+      }
+     ],
+     "change": "maintained",
+     "why": null,
+     "against": "Q4 FY26",
+     "said": null,
+     "from": "end of 2026",
+     "to": "by the end of this year"
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "revenue",
+   "label": "Revenue",
+   "about": "ADCs",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "revenue",
+       "about": "ADCs",
+       "value": "",
+       "period_said": "next two years",
+       "period": "FY27-FY28",
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "supplies",
+       "added": false,
+       "page": 6,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "We don't expect any meaningful revenues coming from ADCs in the next two years.",
+       "after": "When it comes to CDMO investment in peptide commercial manufacturing facilities, we expect qualification during this calendar year and we will give you more details as and when we are in position to give feedback to you.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "revenue",
+   "label": "Revenue",
+   "about": "CDMO division",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "revenue",
+       "about": "CDMO division",
+       "value": "",
+       "period_said": "FY'27",
+       "period": "FY27",
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "supplies",
+       "added": false,
+       "page": 11,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "Majority of FY'27 revenues in our CDMO division will be commercial supplies and I think that much I can make a statement.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "revenue",
+   "label": "Revenue",
+   "about": "cell and gene therapy",
+   "cells": [
+    {
+     "items": [
+      {
+       "measure": "revenue",
+       "about": "cell and gene therapy",
+       "value": "",
+       "period_said": "next 3 to 5 years",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": true,
+       "milestone": "supplies",
+       "added": false,
+       "page": 10,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "So in the next 3 to 5 years, we are not expecting any revenues coming from cell and gene therapy, except our investment in ImmunoACT.",
+       "after": "That's one statement I can make.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "revenue",
+   "label": "Revenue",
+   "about": "Company",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "revenue",
+       "about": "company",
+       "value": "",
+       "period_said": "So '28, '29",
+       "period": "FY28-FY29",
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "supplies",
+       "added": false,
+       "page": 16,
+       "speaker": "Soumya Chava",
+       "sentence": "So '28, '29, we should see meaningful revenues.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "revenue",
+   "label": "Revenue",
+   "about": "Krka",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "revenue",
+       "about": "Krka",
+       "value": "",
+       "period_said": "next financial year Q1",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 14,
+       "speaker": "Soumya Chava",
+       "sentence": "We have already started using the additional capacity and we will see a little bit of increase or jump from next financial year Q1.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "revenue",
+   "label": "Revenue",
+   "about": "Q4 FY'26",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "revenue",
+       "about": "Q4 FY'26",
+       "value": "",
+       "period_said": "FY'26",
+       "period": "FY26",
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 11,
+       "speaker": "V. V. Ravi Kumar",
+       "sentence": "We indicated that Q4 FY'26 will be better than Q4 FY'25.",
+       "after": "So, we have visibility now, how FY'27 looks like, but we are not giving any quantitative guidance.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "revenue_growth",
+   "label": "Revenue growth",
+   "about": "ARV",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "revenue_growth",
+       "about": "ARV",
+       "value": "",
+       "period_said": "FY'28",
+       "period": "FY28",
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "validation",
+       "added": false,
+       "page": 21,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "We will grow in the next year but significant growth will come in FY'28 because we are having capacities and we are validating some generic APIs and formulations.",
+       "after": "So, growth will be significant in FY'28 but there will be some growth in FY'27 as well, the generic API as well as the FDF space.",
+       "also": []
+      },
+      {
+       "measure": "revenue_growth",
+       "about": "ARV",
+       "value": "",
+       "period_said": "FY'28",
+       "period": "FY28",
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 21,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "So, growth will be significant in FY'28 but there will be some growth in FY'27 as well, the generic API as well as the FDF space.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "capex",
+   "label": "Capex",
+   "about": "genes and ADC facility",
+   "cells": [
+    {
+     "items": [
+      {
+       "measure": "capex",
+       "about": "genes and ADC facility",
+       "value": "INR250 crores",
+       "period_said": "next 3 years",
+       "period": "FY27-FY29",
+       "figure": {
+        "low": 250.0,
+        "high": 250.0,
+        "unit": "INR_CR",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 16,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "We are investing both opex and capex in the next 3 years, about INR250 crores.",
+       "after": "V.",
+       "also": []
+      },
+      {
+       "measure": "capex",
+       "about": "genes and ADC facility",
+       "value": "INR250 crores",
+       "period_said": "",
+       "period": null,
+       "figure": {
+        "low": 250.0,
+        "high": 250.0,
+        "unit": "INR_CR",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 17,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "As I mentioned, next three years will be about INR250 crores of capex and opex.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "tax_rate",
+   "label": "Tax rate",
+   "about": "Company",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "tax_rate",
+       "about": "company",
+       "value": "around 25% to 26%",
+       "period_said": "",
+       "period": null,
+       "figure": {
+        "low": 25.0,
+        "high": 26.0,
+        "unit": "pct",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 14,
+       "speaker": "V. V. Ravi Kumar",
+       "sentence": "Effective tax rate will be around 25% to 26%.",
+       "after": "The standalone is definitely 25%.",
+       "also": []
+      },
+      {
+       "measure": "tax_rate",
+       "about": "company",
+       "value": "25%",
+       "period_said": "",
+       "period": null,
+       "figure": {
+        "low": 25.0,
+        "high": 25.0,
+        "unit": "pct",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 14,
+       "speaker": "V. V. Ravi Kumar",
+       "sentence": "The standalone is definitely 25%.",
+       "after": "Then capex guidance is around INR3,000 crores in 2 years' time.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "return_on_capital",
+   "label": "Return on capital",
+   "about": "bio",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "return_on_capital",
+       "about": "bio",
+       "value": "25%",
+       "period_said": "next 12 months",
+       "period": null,
+       "figure": {
+        "low": 25.0,
+        "high": 25.0,
+        "unit": "pct",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": true,
+       "milestone": "supplies",
+       "added": false,
+       "page": 8,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "I think in case of bio, our revenues will stagnate until we operationalize our new capacity which will be by end of this calendar year and we are not committing that will achieve a ROCE of 25% in the next 12 months but we are confident that the ROCE percentage will go up from the current 18%.",
+       "after": "",
+       "also": []
+      },
+      {
+       "measure": "return_on_capital",
+       "about": "bio",
+       "value": "",
+       "period_said": "next 12 months",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": true,
+       "milestone": "ready",
+       "added": false,
+       "page": 8,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "We expect to go up, but we are not committing it will go to 25, with a time bound program.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "return_on_capital",
+   "label": "Return on capital",
+   "about": "Company",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "return_on_capital",
+       "about": "company",
+       "value": "23%",
+       "period_said": "next 4 quarters",
+       "period": null,
+       "figure": {
+        "low": 23.0,
+        "high": 23.0,
+        "unit": "pct",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": true,
+       "milestone": "ready",
+       "added": false,
+       "page": 11,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "And the ROCE because of heavy capex this year, maybe going to 23% will take some time.",
+       "after": "But we expect ROCE will continue to grow from last year, it is 17.7%, this year it is 19% something.",
+       "also": []
+      },
+      {
+       "measure": "return_on_capital",
+       "about": "company",
+       "value": "",
+       "period_said": "next 4 quarters",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 11,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "But we expect ROCE will continue to grow from last year, it is 17.7%, this year it is 19% something.",
+       "after": "Then we continue to grow our ROCE returns as well.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "capacity",
+   "label": "Capacity",
+   "about": "Krka formulations",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "capacity",
+       "about": "Krka formulations",
+       "value": "3 billion solid oral capacity",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 10,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "The joint venture with the Krka Pharma is to manufacture formulations for European market where APIs will be supplied by us and in the Phase-1, we are creating 3 billion solid oral capacity and 100 million solid oral capacity for potent molecules.",
+       "after": "In the Phase-2, we will create another 5 billion tablet capacity in the solid oral space.",
+       "also": []
+      },
+      {
+       "measure": "capacity",
+       "about": "Krka formulations",
+       "value": "5 billion tablet capacity",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": true,
+       "page": 10,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "In the Phase-2, we will create another 5 billion tablet capacity in the solid oral space.",
+       "after": "Phase-1 we expect to complete by mid of 2027.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "capacity",
+   "label": "Capacity",
+   "about": "Unit 7, manufacturing",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "capacity",
+       "about": "Unit 7, manufacturing",
+       "value": "over 2,000 cubic meters",
+       "period_said": "FY '28",
+       "period": "FY28",
+       "figure": {
+        "low": 2000.0,
+        "high": 2000.0,
+        "unit": "KL",
+        "bound": "min"
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "validation",
+       "added": true,
+       "page": 3,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "We are creating a large manufacturing greenfield project, Unit 7, and the first production will be ready for commercial validation by March '27 and four additional manufacturing during the next financial year FY '28 with a combined reactor volume of over 2,000 cubic meters.",
+       "after": "Second, commercial scale peptide manufacturing block will be ready",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "start_date",
+   "label": "Start or completion date",
+   "about": "oncology facility",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "start_date",
+       "about": "oncology facility",
+       "value": "early next year",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": [
+        "2027-01-01",
+        "2027-04-28"
+       ],
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 12,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "The oncology facility will be ready early next year and then solid oral facility will be second half of 2027 calendar year.",
+       "after": "Currently, we have invested so far INR400 crores.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "start_date",
+   "label": "Start or completion date",
+   "about": "peptide capacities",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "start_date",
+       "about": "peptide capacities",
+       "value": "'29 time frame",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": [
+        "2029-01-01",
+        "2029-12-28"
+       ],
+       "not_committed": false,
+       "milestone": "supplies",
+       "added": false,
+       "page": 7,
+       "speaker": "Krishna Chava",
+       "sentence": "For the commercial revenues, we expect somewhere around the '29 time frame for some of these peptide capacities that we are talking about today.",
+       "after": "But with that being said, in terms of utilization, even for some of these validation campaigns also, it will be fairly high for the asset itself.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "start_date",
+   "label": "Start or completion date",
+   "about": "Phase 1 production blocks",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "start_date",
+       "about": "Phase 1 production blocks",
+       "value": "mid-2027",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": [
+        "2027-05-01",
+        "2027-08-28"
+       ],
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 5,
+       "speaker": "Soumya Chava",
+       "sentence": "The Phase 1 production blocks are scheduled to commence operations in mid-2027, which will significantly enhance our commercial capabilities with a focus on high-potent and general OSD manufacturing.",
+       "after": "On the filings front, we have cumulatively filed 92 DMFs to date.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "start_date",
+   "label": "Start or completion date",
+   "about": "solid oral facility",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "start_date",
+       "about": "solid oral facility",
+       "value": "second half of 2027 calendar year",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": [
+        "2027-07-01",
+        "2027-12-28"
+       ],
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 12,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "The oncology facility will be ready early next year and then solid oral facility will be second half of 2027 calendar year.",
+       "after": "Currently, we have invested so far INR400 crores.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": true
+  },
+  {
+   "measure": "start_date",
+   "label": "Start or completion date",
+   "about": "Not named",
+   "cells": [
+    {
+     "items": [
+      {
+       "measure": "start_date",
+       "about": "New capacity",
+       "value": "end of 2026",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": [
+        "2026-10-01",
+        "2026-12-28"
+       ],
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 16,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "New capacity will come online by end of 2026.",
+       "after": "Next five, six quarters, we don't see significant ramp-up.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "start_date",
+       "about": "Phase-1",
+       "value": "mid-2027",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": [
+        "2027-05-01",
+        "2027-08-28"
+       ],
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 3,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "Phase-1 is expected to be completed by mid-2027.",
+       "after": "",
+       "also": [
+        10
+       ]
+      },
+      {
+       "measure": "start_date",
+       "about": "Phase-1",
+       "value": "2027",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": [
+        "2027-01-01",
+        "2027-12-28"
+       ],
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 10,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "Phase-1 we expect to complete by mid of 2027.",
+       "after": "This unit will primarily will do formulations packaging for various European markets and also some markets in Asia Pacific as well.",
+       "also": []
+      },
+      {
+       "measure": "start_date",
+       "about": "CAPEX",
+       "value": "second part of FY'27",
+       "period_said": "FY'27",
+       "period": null,
+       "figure": null,
+       "window": [
+        "2026-04-01",
+        "2027-03-28"
+       ],
+       "not_committed": false,
+       "milestone": "validation",
+       "added": false,
+       "page": 13,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "And CAPEX will start from maybe second part of FY'27 and we expect to qualification and validations only two years from now.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "start_date",
+       "about": "not named",
+       "value": "end of this year",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": [
+        "2026-10-01",
+        "2027-03-28"
+       ],
+       "not_committed": false,
+       "milestone": "ready",
+       "added": true,
+       "page": 14,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "By end of this year, another 400,000 liters will come.",
+       "after": "And that facility can accommodate another 600,000.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "start_date",
+       "about": "not named",
+       "value": "Q1 FY28",
+       "period_said": "FY28",
+       "period": null,
+       "figure": null,
+       "window": [
+        "2027-04-01",
+        "2027-06-28"
+       ],
+       "not_committed": false,
+       "milestone": "supplies",
+       "added": false,
+       "page": 20,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "Actual commercial supplies may start in Q1 FY28.",
+       "after": "So although there is a reduction in the revenues, but that's as part of some customer allocations or projects scale up from the customer side from outside.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": false
+  },
+  {
+   "measure": "revenue",
+   "label": "Revenue",
+   "about": "Not named",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "revenue",
+       "about": "not named",
+       "value": "INR200 crores",
+       "period_said": "",
+       "period": null,
+       "figure": {
+        "low": 200.0,
+        "high": 200.0,
+        "unit": "INR_CR",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 9,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "That INR200 crores, we are very confident that we'll generate.",
+       "after": "Next ramp-up, we are banking on multiple products.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": false
+  },
+  {
+   "measure": "capacity",
+   "label": "Capacity",
+   "about": "Not named",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "capacity",
+       "about": "not named",
+       "value": "1 million liters",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 8,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "And once the commercialization happens and the first 2 commercial production is delivered, we expect to expand there itself to 1 million liters.",
+       "after": "There we have the space.",
+       "also": []
+      },
+      {
+       "measure": "capacity",
+       "about": "not named",
+       "value": "2 million",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 14,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "See, we thought we'll expand to 2 million, but we are doing in a phased manner.",
+       "after": "We have 250,000 liters right now.",
+       "also": []
+      },
+      {
+       "measure": "capacity",
+       "about": "not named",
+       "value": "400,000 liters",
+       "period_said": "end of this year",
+       "period": null,
+       "figure": {
+        "low": 400.0,
+        "high": 400.0,
+        "unit": "KL",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": true,
+       "page": 14,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "By end of this year, another 400,000 liters will come.",
+       "after": "And that facility can accommodate another 600,000.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": false
+  },
+  {
+   "measure": "other",
+   "label": "Other",
+   "about": "Company",
+   "cells": [
+    {
+     "items": [
+      {
+       "measure": "other",
+       "about": "company",
+       "value": "around 55%",
+       "period_said": "as and when the business mix has changed",
+       "period": null,
+       "figure": {
+        "low": 55.0,
+        "high": 55.0,
+        "unit": "pct",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 14,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "And then as and when the business mix has changed, we said it will go to around 55%.",
+       "after": "Now we are saying it is closer to 60%.",
+       "also": []
+      },
+      {
+       "measure": "other",
+       "about": "company",
+       "value": "25%",
+       "period_said": "at least two more years",
+       "period": null,
+       "figure": {
+        "low": 25.0,
+        "high": 25.0,
+        "unit": "pct",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 15,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "And we need at least two more years where our return ratios will improve closer to 25%.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "other",
+       "about": "CAPEX",
+       "value": "Q4 this year",
+       "period_said": "this year",
+       "period": "FY26",
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 13,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "We are expecting the land allotment and handover will happen in the Q4 this year, financial year.",
+       "after": "And CAPEX will start from maybe second part of FY'27 and we expect to qualification and validations only two years from now.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "other",
+       "about": "project spend",
+       "value": "90% of project spend",
+       "period_said": "next 2 years",
+       "period": "FY27-FY28",
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 3,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "Currently, we are managing several capex growth projects, which will be executed in the next 2 years. 90% of project spend is towards mid- and large-scale manufacturing.",
+       "after": "I will just mark a few areas where we are investing.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": false
+  },
+  {
+   "measure": "other",
+   "label": "Other",
+   "about": "CDMO",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "other",
+       "about": "CDMO",
+       "value": "50%",
+       "period_said": "",
+       "period": null,
+       "figure": {
+        "low": 50.0,
+        "high": 50.0,
+        "unit": "pct",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 16,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "One is we'll go to 50%.",
+       "after": "We also said by 2030.",
+       "also": []
+      },
+      {
+       "measure": "other",
+       "about": "CDMO",
+       "value": "2030",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 16,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "We also said by 2030.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "other",
+       "about": "CDMO",
+       "value": "next 18 to 24 months",
+       "period_said": "",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 19,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "So we don't have that problem because the visibility for next 18 to 24 months.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": false
+  },
+  {
+   "measure": "other",
+   "label": "Other",
+   "about": "ADC",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "other",
+       "about": "ADC",
+       "value": "3 to 4 years",
+       "period_said": "in India",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 11,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "So it will take 3 to 4 years in India.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": false
+  },
+  {
+   "measure": "other",
+   "label": "Other",
+   "about": "bio business",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "other",
+       "about": "bio business",
+       "value": "18 months",
+       "period_said": "next 12 to 18 months",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 9,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "So that is the reason this gestation period, we expect the 18 months for our bio business to see significant ramp-up.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": false
+  },
+  {
+   "measure": "other",
+   "label": "Other",
+   "about": "GMP facilities",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "other",
+       "about": "GMP facilities",
+       "value": "next 12 months",
+       "period_said": "next 12 months",
+       "period": null,
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "supplies",
+       "added": false,
+       "page": 10,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "Our process development labs were operationalized and the GMP facilities will come in the next 12 months and we don't expect any revenues from ADCs and gene therapy at least in the next 24 months.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": false
+  },
+  {
+   "measure": "other",
+   "label": "Other",
+   "about": "ImmunoACT",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "other",
+       "about": "ImmunoACT",
+       "value": "in FY'28",
+       "period_said": "FY'28",
+       "period": "FY28",
+       "figure": null,
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 13,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "So, in FY'28 you will see that.",
+       "after": "But there are some milestones even already received from Cipla.",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": false
+  },
+  {
+   "measure": "other",
+   "label": "Other",
+   "about": "peptide manufacturing",
+   "cells": [
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    },
+    {
+     "items": [
+      {
+       "measure": "other",
+       "about": "peptide manufacturing",
+       "value": "10% to 20%",
+       "period_said": "",
+       "period": null,
+       "figure": {
+        "low": 10.0,
+        "high": 20.0,
+        "unit": "pct",
+        "bound": null
+       },
+       "window": null,
+       "not_committed": false,
+       "milestone": "ready",
+       "added": false,
+       "page": 13,
+       "speaker": "Satyanarayana Chava",
+       "sentence": "So in the cost of manufacturing of raw material cost of peptide, it will vary between 10% to 20%.",
+       "after": "",
+       "also": []
+      }
+     ],
+     "change": null,
+     "why": null,
+     "against": null,
+     "said": null
+    }
+   ],
+   "comparable": false
+  }
+ ],
+ "pending": 0,
+ "note": "Every sentence is management's own, copied from the transcript the company filed with NSE. The AI on this Mac only sorted them by subject, and it can misfile or miss some: open the page to check. Raised, lowered and maintained are worked out by comparing the figures, and only when both calls give one for the same thing and period."
+}

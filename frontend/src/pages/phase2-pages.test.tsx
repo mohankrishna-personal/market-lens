@@ -15,6 +15,7 @@ import formulas from "./__fixtures__/formulas.json";
 import pbRoe from "./__fixtures__/model_pb_roe_hdfcbank.json";
 import fields from "./__fixtures__/screener_fields.json";
 import sectorIt from "./__fixtures__/sector_it.json";
+import sectorStages from "./__fixtures__/sector_stages.json";
 import sectors from "./__fixtures__/sectors.json";
 import timeline from "./__fixtures__/timeline.json";
 import hdfcbank from "./__fixtures__/valuation_hdfcbank.json";
@@ -76,6 +77,7 @@ function respond(c: Call): Reply {
   if (/\/api\/company\/[^/]+\/valuation$/.test(path)) return { body: reliance };
   // ---- sectors
   if (path.endsWith("/api/sectors")) return { body: sectors };
+  if (path.endsWith("/api/sector-stages")) return { body: sectorStages };
   if (path.endsWith("/api/sectors/Information%20Technology")) return { body: sectorIt };
   if (path.includes("/api/sectors/")) return { body: { available: false, reason: "No companies are classified under 'Nowhere'." } };
   // ---- news and filings
@@ -107,7 +109,7 @@ function mount(path: string) {
   const int = (v: unknown) => (v !== undefined && Number.isFinite(Number(v)) ? Number(v) : undefined);
   const routes = [
     createRoute({ getParentRoute: () => root, path: "/valuation", component: ValuationLab, validateSearch: (s: Record<string, unknown>) => ({ id: text(s.id) }) }),
-    createRoute({ getParentRoute: () => root, path: "/sectors", component: Sectors, validateSearch: (s: Record<string, unknown>) => ({ name: text(s.name) }) }),
+    createRoute({ getParentRoute: () => root, path: "/sectors", component: Sectors, validateSearch: (s: Record<string, unknown>) => ({ name: text(s.name), view: text(s.view) }) }),
     createRoute({ getParentRoute: () => root, path: "/news", component: NewsFilings, validateSearch: (s: Record<string, unknown>) => ({ list: int(s.list), category: text(s.category) }) }),
     createRoute({ getParentRoute: () => root, path: "/data", component: DataManagement }),
     createRoute({ getParentRoute: () => root, path: "/company/$id", component: () => <div>company page</div>, validateSearch: (s: Record<string, unknown>) => ({ tab: text(s.tab) }) }),
@@ -428,6 +430,39 @@ describe("Sectors", () => {
     expect(await screen.findByRole("heading", { name: "Information Technology" })).toBeInTheDocument();
     expect(router.state.location.search).toEqual({ name: "Information Technology" });
     expect(calls.some((c) => c.url === "/api/sectors/Information%20Technology")).toBe(true);
+  });
+
+  it("shows each sector's stage and chart, filters by stage, finds a stock and lists a group's companies", async () => {
+    mount("/sectors?view=stages");
+    expect(await screen.findByRole("heading", { name: "Sector stages" })).toBeInTheDocument();
+    await screen.findByRole("region", { name: "Healthcare" });
+    const names = () => screen.getAllByRole("region").map((r) => r.getAttribute("aria-label"));
+    expect(names()).toEqual(["Healthcare", "Capital Goods", "Metals & Mining", "Information Technology", "Too new (test row)"]);
+    const health = screen.getByRole("region", { name: "Healthcare" });
+    const h = sectorStages.groups[0];
+    expect(health.textContent).toContain(`2 · Advancing ${h.weeks}w`);
+    expect(health.textContent).toContain(`+${(h.return_pct as number).toFixed(2)}%`);
+    expect(within(health).getByRole("img", { name: /^Healthcare .* Nifty 500 .* both 100 on/ })).toBeInTheDocument();
+    const fresh = screen.getByRole("region", { name: "Too new (test row)" });
+    expect(fresh.textContent).toContain("No stage");
+    expect(within(fresh).getByTitle(/Fewer than three of its companies/).textContent).toBe("—");       // missing, not zero
+
+    const filter = screen.getByRole("group", { name: "Filter by stage" });
+    fireEvent.click(within(filter).getByRole("button", { name: /^4 · Declining 1$/ }));
+    expect(names()).toEqual(["Metals & Mining"]);
+    fireEvent.click(within(filter).getByRole("button", { name: "Clear" }));
+    fireEvent.change(screen.getByLabelText("Find a group or stock"), { target: { value: sectorStages.groups[1].members[0].symbol } });
+    expect(names()).toEqual(["Capital Goods"]);
+    fireEvent.click(screen.getByRole("button", { name: /companies$/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Capital Goods" });
+    expect(within(dialog).getAllByRole("link")).toHaveLength(3);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+
+    fireEvent.click(screen.getByRole("radio", { name: "Industries" }));
+    await waitFor(() => expect(calls.some((c) => c.url.includes("level=industry&weight=equal&period=1y"))).toBe(true));
+    fireEvent.click(screen.getByRole("radio", { name: "Table" }));
+    expect(await screen.findByRole("grid")).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/NaN|Infinity|undefined/);
   });
 
   it("shows a sector's figures, sub-industries and a company table that links to each company", async () => {
