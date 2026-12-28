@@ -38,6 +38,9 @@ BALANCE_TOLERANCE = 0.005            # a balance sheet whose two sides differ by
 
 # ----------------------------------------------------------------------------- results -> frames
 
+HELD_FOR_EPS = "does not agree with the EPS"      # xbrl.py's words for a period left out because profit and EPS are far apart
+
+
 def results_frames(filing: xbrl.ResultsFiling, isin: str, source_ref: str, filed_at: datetime | None,
                    source: str = SOURCE_XBRL) -> tuple[pd.DataFrame, pd.DataFrame, list[str]]:
     """(facts, details, problems). Problems are reasons parts of the filing were left out."""
@@ -56,7 +59,8 @@ def results_frames(filing: xbrl.ResultsFiling, isin: str, source_ref: str, filed
                   "source": source, "source_ref": source_ref, "filed_at": filed_at, "filed_at_basis": basis_note,
                   "status": "reported", "fiscal_year": fiscal_year(p.end), "fiscal_quarter": fiscal_quarter(p.end) if p.period_type == "Q" else None}
         for key, value in items.items():
-            facts.append({**common, "line_item": key, "value": value, "unit": xbrl.unit_of(key)})
+            facts.append({**common, "line_item": key, "value": value, "unit": xbrl.unit_of(key),
+                          "status": "adjusted" if key in p.worked_out else common["status"]})
         for dimension, member, value in p.details:
             details.append({k: v for k, v in common.items() if k not in ("fiscal_year", "fiscal_quarter")}
                            | {"dimension": dimension, "member": member, "value": value, "unit": "INR_CR"})
@@ -84,11 +88,15 @@ def store_results_file(isin: str, symbol: str, file_name: str, data: bytes, file
     facts, details, problems = results_frames(filing, isin, file_name, filed_at)
     res = store.upsert_facts(facts)
     res += store.upsert_details(details)
-    for reason in problems:
-        store.quarantine_one("fundamentals", SOURCE_XBRL, file_name, f"{isin}|{reason[:40]}", {"isin": isin, "symbol": symbol}, reason)
-        res.quarantined += 1
+    res.quarantined += report_problems(isin, symbol, file_name, problems)
     return {"kind": filing.kind, "basis": filing.basis, "periods": [(p.period_type, p.end.isoformat()) for p in filing.periods],
             "facts": len(facts), "details": len(details), "skipped": filing.skipped, "problems": problems, **res.as_dict()}
+
+
+def report_problems(isin: str, symbol: str, file_name: str, problems: list[str]) -> int:
+    for reason in problems:
+        store.quarantine_one("fundamentals", SOURCE_XBRL, file_name, f"{isin}|{reason[:40]}", {"isin": isin, "symbol": symbol}, reason)
+    return len(problems)
 
 
 def _remember(isin: str, ref: FilingRef, status: str, message: str | None = None, fmt: str | None = None,
@@ -143,8 +151,8 @@ def load_company_results(isin: str, symbol: str, api: NseFilings | None = None, 
             continue
         wanted[ref.xbrl_file] = wanted.get(ref.xbrl_file) or ref
     done = {r["xbrl_file"] for r in duck.rows(
-        "SELECT DISTINCT xbrl_file FROM result_filings WHERE isin = ? AND status IN ('loaded', 'rejected', 'unsupported') AND parser_version = ?",
-        [isin, xbrl.PARSER_VERSION])} if not force else set()
+        "SELECT DISTINCT xbrl_file FROM result_filings WHERE isin = ? AND status IN ('loaded', 'rejected', 'unsupported') AND parser_version >= ?",
+        [isin, xbrl.STILL_GOOD])} if not force else set()
     stats["files"] = len(wanted)
     old_isins = {r["old_isin"] for r in duck.rows("SELECT old_isin FROM isin_aliases WHERE isin = ?", [isin])}
     for i, (file_name, ref) in enumerate(wanted.items()):
@@ -195,6 +203,14 @@ def _mark_file(isin: str, file_name: str, status: str, message: str | None, fmt:
         "UPDATE result_filings SET status = ?, message = ?, format = COALESCE(?, format), facts = COALESCE(?, facts), "
         "parser_version = ?, loaded_at = ? WHERE isin = ? AND xbrl_file = ?",
         [status, message[:500] if message else None, fmt, facts, xbrl.PARSER_VERSION, duck.now(), isin, file_name])
+
+
+def mark_read(isin: str, file_name: str, loaded: str | None = None) -> None:
+    """The current reader has been over a file read before. `loaded`: it gave figures now; the note to keep with it."""
+    if loaded is not None:
+        _mark_file(isin, file_name, "loaded", loaded)
+    else:
+        duck.cursor().execute("UPDATE result_filings SET parser_version = ? WHERE isin = ? AND xbrl_file = ?", [xbrl.PARSER_VERSION, isin, file_name])
 
 
 def _cached_xbrl(api: NseFilings, file_name: str):

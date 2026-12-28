@@ -13,7 +13,9 @@ Things the real files taught us (each is covered by a test):
   DateOfEndOfReportingPeriod facts of that context instead;
 * amounts are in rupees whatever the "level of rounding" says; they are stored in Rs crore;
 * template rows a company does not use are filed as 0, so a statement is only accepted when
-  its total is present (a balance sheet needs total assets, a cash flow needs some movement).
+  its total is present (a balance sheet needs total assets, a cash flow needs some movement);
+* the lines for the owners' and the minority's share of profit sometimes hold the split of comprehensive income:
+  they are checked against the total profit and the EPS of the same filing (calc/consistency.py).
 """
 from __future__ import annotations
 
@@ -22,7 +24,12 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import date
 
-PARSER_VERSION = 2
+from ..calc.consistency import ProfitLines, owners_profit
+
+PARSER_VERSION = 3
+# Files read by this version or a later one need no second reading. Version 3 only added the check of the owners' share
+# of profit; the few files it concerns are read again by ingest/profit_check.py.
+STILL_GOOD = 2
 
 XI = "{http://www.xbrl.org/2003/instance}"
 XDI = "{http://xbrl.org/2006/xbrldi}"
@@ -150,6 +157,7 @@ class Period:
     months: int
     items: dict[str, float] = field(default_factory=dict)       # canonical line item -> value (Rs crore unless per-share/%)
     details: list[tuple[str, str, float]] = field(default_factory=list)   # (dimension, member, value in Rs crore)
+    worked_out: set[str] = field(default_factory=set)            # items not on their own line: worked out from the filing's others
 
 
 @dataclass
@@ -163,7 +171,7 @@ class ResultsFiling:
     rounding: str | None
     periods: list[Period] = field(default_factory=list)
     skipped: list[str] = field(default_factory=list)            # what was left out by design (half-year columns...)
-    problems: list[str] = field(default_factory=list)           # what was held back because it looks wrong
+    problems: list[str] = field(default_factory=list)           # what was held back or corrected because it looks wrong
     board_meeting: date | None = None
 
     def period(self, period_type: str, end: date | None = None) -> Period | None:
@@ -537,16 +545,18 @@ def parse_results(data: bytes, hint: str | None = None) -> ResultsFiling:
         if ptype == "A":
             items.update({k: v / CRORE for k, v in _cash_flow(g).items() if v is not None})
 
+        worked_out = set() if kind == "bank" else _check_owners_profit(
+            g, items, period_name(ptype, end), filing.problems)
         pat_cr, eps, n_shares = items.get("pat"), items.get("eps_basic"), items.get("shares_outstanding")
         if pat_cr is not None and eps and n_shares and abs(eps) >= 0.01 and abs(pat_cr) > 0:
             implied = pat_cr * CRORE / n_shares
             ratio = implied / eps
             if not (0.05 <= ratio <= 20):
                 filing.problems.append(
-                    f"{'year' if ptype == 'A' else 'quarter'} to {end}: net profit of Rs {pat_cr:,.4f} crore does not agree with "
+                    f"{period_name(ptype, end)}: net profit of Rs {pat_cr:,.4f} crore does not agree with "
                     f"the EPS of {eps} reported in the same filing (profit / shares gives {implied:,.2f}); the period is held back")
                 continue
-        period = Period(ptype, start, end, months, items)
+        period = Period(ptype, start, end, months, items, worked_out=worked_out)
         period.details = _details(inst, prefix)
         filing.periods.append(period)
 
@@ -558,6 +568,37 @@ def parse_results(data: bytes, hint: str | None = None) -> ResultsFiling:
     # A year-end filing reports the balance sheet once; the quarter ending that day shares it (already attached
     # above through the instant context), and segment assets filed against the quarter also describe the year end.
     return filing
+
+
+def period_name(period_type: str, end: date) -> str:
+    """How `problems` names a period."""
+    return f"{'year' if period_type == 'A' else 'quarter'} to {end}"
+
+
+def _check_owners_profit(g, items: dict[str, float], period: str, problems: list[str]) -> set[str]:
+    """Correct `items` when the line for the owners' share of profit holds something else, and say so in `problems`.
+    Returns the items that were worked out. Banks file other lines (and their total leaves out associates)."""
+    owners, total, shares = _cr(g("ProfitOrLossAttributableToOwnersOfParent")), items.get("pat_total"), items.get("shares_outstanding")
+    if not owners or not total:
+        return set()
+    minority = items.get("minority_pat")
+    profit, why = owners_profit(
+        ProfitLines(owners=owners, total=total, minority=minority, oci=_cr(g("OtherComprehensiveIncomeNetOfTaxes")),
+                    income=_cr(g("ComprehensiveIncomeForThePeriod")),
+                    owners_income=_cr(g("ComprehensiveIncomeForThePeriodAttributableToOwnersOfParent")),
+                    minority_income=_cr(g("ComprehensiveIncomeForThePeriodAttributableToOwnersOfParentNonControllingInterests"))),
+        items.get("eps_basic"), shares / CRORE if shares else None)
+    if why is None:
+        return set()
+    problems.append(f"{period}: {why}")
+    items["pat"] = profit
+    if not minority:                                      # nothing was filed for the minority: the whole profit is the owners'
+        return {"pat"}
+    del items["minority_pat"]                             # filed beside the wrong line, so it belongs to that one
+    if profit == total:                                   # the total stands in: the minority's share is not known
+        return {"pat"}
+    items["minority_pat"] = total - profit
+    return {"pat", "minority_pat"}
 
 
 def _details(inst: Instance, prefix: str) -> list[tuple[str, str, float]]:

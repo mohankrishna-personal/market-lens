@@ -31,6 +31,9 @@ dataset; nothing in it is ever loaded into the real tables.
 | `BANKING_104623_...xml`, `BANKING_117524_...xml`, `BANKING_117525_...xml` | HDFC Bank: year to March 2024 standalone (with NPA and capital ratios), December 2024 quarter standalone and consolidated |
 | `NBFC_INDAS_104721_...xml`, `NBFC_INDAS_118072_...xml` | Bajaj Finance: year to March 2024 and December 2024 quarter (NBFC format) |
 | `SHP_1742991_...xml` | Reliance shareholding pattern, 30 September 2026 |
+| `INTEGRATED_FILING_NBFC_INDAS_1697562_...xml`, `INTEGRATED_FILING_INDAS_1602469_...xml`, `INTEGRATED_FILING_INDAS_1662399_...xml` | Authum (June 2026), Tech Mahindra (December 2025) and Adani Ports (year to March 2026), consolidated: comprehensive income filed on the line for the owners' share of profit (decision 106) |
+| `INDAS_106264_...xml` | Zydus Lifesciences, year to March 2024, consolidated: the owners' and the minority's lines are swapped (decision 106) |
+| `INDAS_84207_...xml` | Asian Paints, year to March 2022, consolidated: the owners' share is right and the total profit is wrong (decision 106) |
 
 `nse/filings/` holds JSON responses of the NSE filings feeds, unmodified except where the name says
 `first80` / `first60` (the first records of a longer list): results listings (quarterly, annual,

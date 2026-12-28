@@ -34,6 +34,7 @@ class CompanyFacts:
     quarterly: dict[date, dict[str, float]] = field(default_factory=dict)
     sources: dict[tuple[str, date], set[str]] = field(default_factory=dict)   # (period_type, period_end) -> sources
     statuses: set[str] = field(default_factory=set)
+    worked_out: set[tuple[str, date]] = field(default_factory=set)            # periods whose net profit is not the filed line (xbrl.py)
     filed: dict[tuple[str, date], tuple] = field(default_factory=dict)        # (period_type, period_end) -> (filed_at, basis)
     held_back: HeldBack | None = None
 
@@ -179,6 +180,8 @@ def _group(rows: list[tuple], prefer: str | None = None) -> dict[str, CompanyFac
         target.setdefault(pend, {})[item] = value
         cf.sources.setdefault((ptype, pend), set()).add(source)
         cf.statuses.add(status)
+        if item == "pat" and status == "adjusted":
+            cf.worked_out.add((ptype, pend))
         if filed_at is not None:
             cf.filed[(ptype, pend)] = (filed_at, filed_basis)
     out: dict[str, CompanyFacts] = {}

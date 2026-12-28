@@ -282,6 +282,14 @@ def _period_meta(cf: F.CompanyFacts, ptype: str, d: date) -> dict:
     }
 
 
+def _worked_out_note(cf: F.CompanyFacts, ptype: str, dates: list[date]) -> str | None:
+    labels = [period_label(ptype, d) for d in dates if (ptype, d) in cf.worked_out]
+    if not labels:
+        return None
+    return (f"Net profit for {', '.join(labels)} is worked out from the other lines of the company's filing: the line for the owners' share "
+            "of profit holds a different figure there. It was checked against the filed EPS.")
+
+
 def _shares_for(cf: F.CompanyFacts, items: dict, d: date, current_shares: float | None, actions: list) -> tuple[float | None, bool]:
     rep = num(items.get("shares_outstanding"))
     if rep:
@@ -396,6 +404,7 @@ def financials(isin: str, basis: str | None = None, view: str = "annual") -> dic
         "held_back": {"scope": gap.scope, "reason": gap.reason} if gap else None,
         "notes": [n for n in [
             gap.reason if gap else None,
+            _worked_out_note(cf, ptype, dates),
             "EPS uses the current share count for years where the source gives no share count, so it ignores past dilution." if eps_estimated else None,
             "Yahoo Finance does not state consolidated or standalone; its figures are treated as consolidated." if "yahoo" in (cf.source_label() or "") else None,
             "Filing dates marked 'estimated' assume the regulatory deadline (45 days after a quarter, 60 after a year)." if any(

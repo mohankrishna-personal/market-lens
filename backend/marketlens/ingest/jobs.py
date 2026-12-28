@@ -387,6 +387,19 @@ def job_annual_check(state: JobState) -> dict:
     return stats
 
 
+def job_profit_check(state: JobState) -> dict:
+    """Read again the filings whose stored profit lines do not add up, and correct the profit where the filing shows how."""
+    from ..services import snapshot
+    from . import profit_check
+
+    stats = profit_check.recheck_all(state=state)
+    if (stats["changed"] or stats["new"]) and not state.cancel.is_set():
+        state.progress = "rebuilding screener snapshot"
+        stats["snapshot_rows"] = snapshot.rebuild()
+        _rebuild_pead(state, stats)
+    return stats
+
+
 JOBS: dict[str, tuple[str, Callable]] = {
     "eod_update": ("End-of-day update (catch up missed days)", job_eod_update),
     "backfill": ("Backfill price history", job_backfill),
@@ -403,6 +416,7 @@ JOBS: dict[str, tuple[str, Callable]] = {
     "alerts": ("Check alerts now", job_alerts),
     "old_results": ("Re-read results filed before XBRL (banks, NBFCs and FY2018 layouts; from the cache)", job_old_results),
     "annual_check": ("Check yearly figures against the quarters", job_annual_check),
+    "profit_check": ("Check filed profits against the rest of the filing", job_profit_check),
 }
 
 
@@ -548,6 +562,10 @@ class JobRunner:
 
             if annual_check.pending():
                 self.submit("annual_check")      # yearly figures stored before they were checked against the quarters
+            from . import profit_check
+
+            if profit_check.pending():
+                self.submit("profit_check")      # profits stored before the reader checked them against the filing's other lines
         except Exception:
             log.error("startup catch-up check failed:\n%s", traceback.format_exc())
         last_attempt: datetime | None = None
