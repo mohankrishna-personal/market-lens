@@ -30,7 +30,7 @@ class Stopped(Exception):
 
 
 SCHEMA = {"type": "object", "properties": {"items": {"type": "array", "items": {"type": "object", "properties": {
-    "id": {"type": "integer"}, "guidance": {"type": "boolean"}, "measure": {"type": "string", "enum": [m for m in G.MEASURES if m != "margin"]},
+    "id": {"type": "integer"}, "guidance": {"type": "boolean"}, "measure": {"type": "string", "enum": [m for m in G.MEASURES if m not in G.DERIVED]},
     "about": {"type": "string"}, "value": {"type": "string"}, "period": {"type": "string"}},
     "required": ["id", "guidance", "measure", "about", "value", "period"]}}}, "required": ["items"]}
 
@@ -138,6 +138,11 @@ def said_changes(doc_id: str) -> list[dict]:
     return out
 
 
+def _of_company(about: str) -> bool:
+    """The label names no business of its own ("company", "business", "overall revenue")."""
+    return about != "not named" and not _subject(about, "")
+
+
 def _tail(text: str) -> str:
     """The next sentence was kept up to a length: end it at a whole word."""
     return text if len(text) < AFTER_CHARS or re.search(r"[.?!]$", text) else text.rsplit(" ", 1)[0].rstrip(" ,;") + " …"
@@ -162,6 +167,8 @@ def check(raw: dict, c: dict, call: date) -> tuple[dict | None, str | None]:
     if not said or not (G.period(said, call) or G.when(said, call)):
         year = G.stated_year(c["sentence"])                   # "going forward" says less than the "FY27" beside it
         said = year if not said or G.period(year, call) else said
+    elif _flat(said) not in _flat(c["sentence"]) and G.period(G.stated_year(c["sentence"]), call):
+        said = G.stated_year(c["sentence"])                   # the sentence's own year, not one from the question
     context = f"{c['question']} {c['before']} {c['sentence']} {c.get('after') or ''}"
     if value and not grounding.numbers_supported(value, c["sentence"]) and _flat(value) not in _flat(c["sentence"]):
         value = G.anchor(value, c["sentence"])                # right figure, not letter for letter: take the sentence's own words
@@ -175,14 +182,20 @@ def check(raw: dict, c: dict, call: date) -> tuple[dict | None, str | None]:
     named = _subject(about, "")
     if named and not any(w in re.sub(r"\bnon[- ]", "non", context.lower()) for w in named):
         about = "not named"                                   # a business the passage never mentions
-    if about.lower() == "company" and re.search(r"\bthat (?:inr|rs|usd|\$|\d)", c["sentence"], re.I):
+    if about.lower() == "company" and re.search(r"\bthat (?:inr|rs|usd|\$|\d[\d,.]* ?(?:crore|cr\b|million|mn\b))", c["sentence"], re.I):
         about = "not named"                                   # "that INR200 crores": something said earlier, not the whole company
-    if about.lower() == "company" and G.about_something_else(measure, c["sentence"], value, c["question"]):
+    if _of_company(about) and G.about_something_else(measure, c["sentence"], value, c["question"]):
         about = "not named"
-    if measure in ("revenue_growth", "profit_growth"):
-        measure = G.growth_kind(c["sentence"], value, c["question"])
+    if value and G.MIGHT_HAVE_BEEN.search(c["sentence"]):
+        return None, "what might have been, not what is expected"
+    if measure in G.GROWTH and re.search(r"\d", value) and (G.figure(value) or G.Figure(0, 0, "")).unit == "INR_CR":
+        measure = "revenue" if measure == "revenue_growth" else "net_profit"          # an amount is not a rate of growth
+    if measure in G.GROWTH or (measure == "volume" and "%" in value and G.names_growth(c["sentence"])):
+        measure = G.growth_kind(measure, c["sentence"], value, c["question"], c["before"])
     if measure in G.MARGINS:
-        measure = G.margin_kind(measure, c["sentence"], c["question"]) or "other"
+        measure = G.margin_kind(measure, c["sentence"], c["question"], c["before"]) or "other"
+    if _of_company(about) and G.part_of_the_whole(measure, c["sentence"], value, c["before"]):
+        about = "not named"
     if not G.fits(measure, c["sentence"], f"{c['question']} {c['before']}"):
         loose = G.figure(value) if value else None
         measure = (G.refile(loose.unit, context) if loose else None) or "other"
@@ -190,7 +203,15 @@ def check(raw: dict, c: dict, call: date) -> tuple[dict | None, str | None]:
         measure = "share_of_revenue"
     if G.already_done(c["sentence"], value):
         return None, "the figure is a result already achieved"
+    if value and measure in (G.GROWTH | G.MARGINS | {"revenue", "net_profit"}) and not G.looks_ahead(c["sentence"], c["before"], c["question"]):
+        return None, "nothing in it looks ahead"
+    if measure == "net_profit" and re.search(r"\d", value) and not re.search(
+            r"\b(?:profits?|pat|earnings|bottom[- ]?line)\b[^.;]{0,45}$", c["sentence"][:c["sentence"].lower().find(value.lower())], re.I) and not re.match(
+            r"\s*(?:of |in |as |on )?(?:the |net |our )?(?:profits?|pat|earnings|bottom[- ]?line)\b", c["sentence"][c["sentence"].lower().find(value.lower()) + len(value):], re.I):
+        measure = "other"                                     # "profitable once we reach that INR10,000 crores mark" is not a profit of that much
     fig = G.figure(value) if value and measure != "start_date" else None
+    if measure in G.MARGINS:
+        fig = G.as_points(fig, c["sentence"], value)
     if fig is None and measure == "asset_turnover" and value:
         fig = G.figure(f"{value}x")                           # "a little over 1.0": a turnover ratio has no unit of its own
     if measure in ("capacity", "volume", "other") and value and not fig and G.when(value, call) and G.fits("start_date", c["sentence"]):
@@ -220,10 +241,14 @@ def check(raw: dict, c: dict, call: date) -> tuple[dict | None, str | None]:
         return None, "no figure, date or direction"
     if measure == "other" and not (re.search(r"\d", value) and G.CUE.search(c["sentence"])):
         return None, "no figure or date for a measure this table follows"
-    return {"measure": measure, "about": about or "company", "value": value, "period_said": said,
+    horizon = G.horizon(said, c["sentence"], call)
+    # From April to December "we are targeting ₹2,800 crore" means the year in hand; from January it could be either.
+    implied = f"FY{G.fiscal_year_of(call) % 100:02d}" if not fy and horizon == "near" and call.month >= 4 else None
+    return {"measure": measure, "about": about or "company", "value": value, "period_said": said, "implied": implied, "basis": G.basis_of(c["sentence"], value),
             "period": fy if measure != "start_date" else None,
             "figure": fig.as_dict() if fig else None, "window": [d.isoformat() for d in window] if window else None,
-            "not_committed": G.held_back(c["sentence"], value), "milestone": G.milestone(c["sentence"]), "horizon": G.horizon(said, c["sentence"], call),
+            "reaffirmed": next((s for s in (c["sentence"], c["before"]) if G.REAFFIRMED.search(s)), None),
+            "not_committed": G.held_back(c["sentence"], value), "milestone": G.milestone(c["sentence"]), "horizon": horizon,
             "added": bool(value and G.ADDED.search(c["sentence"])), "page": c["page"], "speaker": c["speaker"], "sentence": c["sentence"],
             "after": _tail(c.get("after") or "")}, None
 
@@ -282,6 +307,9 @@ def judge(sentences: list[dict], labels: list[dict], call: date) -> dict:
     both += [{**r, "measure": "start_date", "value": r["period"], "period": ""} for r in labels           # "a 400 KL plant, operational by the end of 2026"
              if r.get("guidance") and r.get("measure") == "capacity" and r.get("period") and (r["id"], "start_date") not in given
              and G.when(r["period"], call) and G.fits("start_date", by_id[r["id"]]["sentence"])]
+    both += [{**r, "value": twin} for r in labels if r.get("guidance") and r.get("measure") in (G.GROWTH | G.MARGINS)
+             for twin in [G.consolidated_twin(by_id[r["id"]]["sentence"], str(r.get("value") or ""))]
+             if twin and not any(o["id"] == r["id"] and o.get("value") == twin for o in labels)]
     for raw in sorted(labels + both, key=lambda r: r["id"]):
         c = by_id[raw["id"]]
         item, why = check(raw, c, call)
@@ -330,6 +358,18 @@ def _against(measure: str, old: list[dict], new: list[dict]) -> dict:
     return {**best[0], "from": best[1]["value"] or None, "to": best[2]["value"] or None}
 
 
+def filed_size(isins: list[str]) -> dict[str, dict]:
+    """Each company's own filed size: sales of the last four quarters, operating margin and sales growth. Used only to catch a business's
+    figure standing in for the company's; a company without filed results is simply not checked."""
+    if not duck.scalar("SELECT count(*) FROM information_schema.tables WHERE table_name = 'screener_snapshot'"):
+        return {}                                             # not built yet
+    rows = duck.rows("SELECT isin, sales, sales_latest_quarter, opm, sales_growth, is_financial FROM screener_snapshot WHERE isin IN (SELECT unnest(?))", [isins])
+    num = lambda v: None if v is None or v != v else float(v)                         # noqa: E731
+    return {r["isin"]: {"sales": num(r["sales"]), "opm": num(r["opm"]), "sales_growth": num(r["sales_growth"]), "is_financial": bool(r["is_financial"])} for r in rows
+            # A year smaller than its own latest quarter would allow is a fault in the source: nothing is judged by it.
+            if not (num(r["sales"]) and num(r["sales_latest_quarter"]) and float(r["sales"]) < 1.5 * float(r["sales_latest_quarter"]))}
+
+
 def _transcripts(isin: str) -> list[dict]:
     """The library's transcripts of this company, one a quarter (the latest filed), newest quarter first."""
     docs = [d for d in documents.listing(isin, "concall_transcript")["documents"] if d.get("period_end") and d.get("period_type") == "Q"]
@@ -355,8 +395,11 @@ def table(isin: str, quarters: int = 5) -> dict:
         read.append(g["items"] if g else [])
         said.append(said_changes(d["id"]) if g else [])
     rows: list[dict] = []
+    filed = filed_size([isin]).get(isin, {})
     for q, items in enumerate(read):
         for it in items:
+            if it["figure"] and _of_company(it["about"]) and G.out_of_scale(it["measure"], it["figure"], it["horizon"], filed):
+                it = {**it, "about": "not named"}             # one business's figure: the company's own filed results rule it out
             subject = _subject(it["about"], sec["name"] or "")
             unnamed = not subject and (it["measure"] in ("capacity", "start_date") or it["about"] == "not named")
             row = next((r for r in rows if r["measure"] == it["measure"] and _alike(r["_subject"], subject) and (r["about"] == "Not named") == unnamed), None)
@@ -420,10 +463,9 @@ def build(isin: str, quarters: int = 5, progress=None, stopped=None) -> dict:
     notes: list[str] = []
     if sec.get("nse_symbol"):
         say("Looking for transcripts on NSE", None)
-        known = duck.scalar("SELECT max(broadcast_at) FROM announcements WHERE isin = ? AND category = 'concall'", [isin])
-        days = 730 if known is None else max(10, (date.today() - known.date()).days + 5)
+        # Always the full two years: it is one request, and the daily market-wide feed leaves recent notices that say nothing about older ones.
         try:
-            filings.load_company_announcements(isin, sec["nse_symbol"], days=min(days, 730))
+            filings.load_company_announcements(isin, sec["nse_symbol"], days=730)
         except (Blocked, FetchError) as exc:
             notes.append(f"NSE's announcements could not be checked just now ({str(exc)[:80]}), so a newer transcript may be missing.")
     listed = [i for i in document_sources.available(isin)["items"] if i["kind"] == "concall_transcript"]

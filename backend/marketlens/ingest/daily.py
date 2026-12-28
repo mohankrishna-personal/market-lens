@@ -35,7 +35,7 @@ def rekey_isin(old: str, new: str, changed_on: date, basis: str) -> None:
                   "adjustment_factors",
                   "symbol_history", "index_members", "fundamentals", "fundamental_revisions", "board_meetings",
                   "fundamental_details", "result_filings", "shareholding", "shareholding_revisions", "named_holders",
-                  "promoter_pledge", "announcements", "credit_ratings", "news_items"):
+                  "promoter_pledge", "announcements", "credit_ratings", "news_items", "held_back"):
         try:
             cur.execute(f"UPDATE {table} SET isin = ? WHERE isin = ?", [new, old])
         except Exception as exc:  # a key clash means both ISINs already hold that row: keep the new one

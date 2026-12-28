@@ -73,7 +73,7 @@ test("data management lists sources, jobs and quality checks", async ({ page }) 
 });
 
 test("no page is left as a placeholder for a later phase", async ({ page }) => {
-  for (const path of ["/documents", "/technicals", "/company/RELIANCE?tab=notes"]) {
+  for (const path of ["/documents", "/guidance", "/technicals", "/company/RELIANCE?tab=notes"]) {
     await open(page, path);
     await expect(page.locator("main")).toBeVisible();
     await expect(page.locator("body")).not.toContainText(/arrives in Phase/);

@@ -30,7 +30,7 @@ const edgeStyle = (c: GridCompany, q: number) => ({ boxShadow: `inset 3px 0 0 ${
 
 /** Why the tag is what it is, in a sentence. */
 export function explain(c: GridCell): string {
-  if (c.said) return `Management said so on this call (p. ${c.said.page}): “${c.said.sentence}”`;
+  if (c.said) return `Management said so on this call (p. ${c.said.page}): “${c.said.sentence}”${c.change === "maintained" && c.earlier && c.earlier !== c.text ? ` The last figure read here was ${c.earlier} (${c.against}).` : ""}`;
   const was = c.earlier && c.against ? `${c.against}: ${c.earlier}` : "";
   const note = c.why ? ` ${c.why}.` : "";
   if (c.change === "new") return was ? `First figure of this kind. ${was} was a different kind of figure.${note}` : "No earlier call read here gave this figure.";
@@ -61,6 +61,7 @@ function Cell({ cell, where, onOpen, unread }: { cell: GridCell | null; where: s
         <span className={cn("truncate text-[12px]", cell.text ? "font-semibold" : "italic text-muted", cell.change === "raised" ? "text-up" : cell.change === "lowered" ? "text-down" : "text-ink")}>
           {cell.text || "in words"}{cell.suffix ? <span className="font-medium"> {cell.suffix.split(",")[0]}</span> : null}
         </span>
+        {cell.basis === "S" ? <span className="shrink-0 rounded bg-warn-soft px-1 text-[9.5px] font-semibold text-warn" title="Stand-alone: the parent company without its subsidiaries">S</span> : null}
         {cell.change ? <ChangeTag change={cell.change} /> : null}
       </button>
     </Tip>
@@ -72,11 +73,11 @@ function StatementRow({ s, docId }: { s: GridStatement; docId: string }) {
     <li className="space-y-0.5 border-b border-line pb-2.5 last:border-0 last:pb-0">
       <div className="flex flex-wrap items-baseline gap-x-2 text-[12.5px]">
         <span className="font-semibold text-ink">{s.text || "In words"}{s.approx && s.figure ? <span className="font-normal text-muted"> (usually {s.figure.bound === "min" ? `${s.figure.low}% or more` : `about ${s.figure.low}-${s.figure.high}%`})</span> : null}</span>
-        <span className="text-muted">{s.label}{s.year ? `, ${s.year}` : s.period_said ? `, “${s.period_said}”` : ""}{s.horizon === "long" ? ", several years ahead" : ""}</span>
+        <span className="text-muted">{s.label}{s.year ? `, ${s.year}` : s.period_said ? `, “${s.period_said}”` : ""}{s.horizon === "long" ? ", several years ahead" : ""}{s.basis ? `, ${s.basis === "S" ? "stand-alone" : "consolidated"}` : ""}</span>
         {s.not_committed ? <span className="text-[11.5px] text-warn">not a commitment</span> : null}
       </div>
       <p className="text-[12.5px] leading-relaxed text-ink">“{s.sentence}{s.after ? <span className="text-faint"> {s.after}</span> : null}”</p>
-      <div className="text-[11.5px] text-muted">{s.speaker ?? "Management"} · <Link to="/documents" search={{ doc: docId, page: s.page, q: markWords(s.sentence) || undefined }} className="text-accent hover:underline">page {s.page} of the transcript</Link></div>
+      <div className="text-[11.5px] text-muted">{s.speaker ?? "Management"} · <Link to="/documents" search={{ doc: docId, page: s.page, q: markWords(s.sentence) || undefined, from: "guidance" }} className="text-accent hover:underline">page {s.page} of the transcript</Link></div>
     </li>
   );
 }
@@ -98,7 +99,7 @@ function CellDialog({ at, period, onClose }: { at: Opened | null; period: string
           <ul className="space-y-2.5">{cell.statements.map((s, i) => <StatementRow key={i} s={s} docId={docId} />)}</ul>
           <div className="mt-3 flex justify-between gap-2 border-t border-line pt-2.5 text-[11.5px] text-muted">
             <span>Only statements about the whole company are used here.</span>
-            <Link to="/documents" search={{ tab: "guidance", company: at.company.symbol ?? at.company.isin }} className="shrink-0 text-accent hover:underline">Everything they said</Link>
+            <Link to="/guidance" search={{ company: at.company.symbol ?? at.company.isin }} className="shrink-0 text-accent hover:underline">Everything they said</Link>
           </div>
         </DialogContent>
       ) : null}
@@ -117,7 +118,7 @@ function StarButton({ c, onStar }: { c: GridCompany; onStar: (c: GridCompany) =>
 function CompanyName({ c, onStar }: { c: GridCompany; onStar: (c: GridCompany) => void }) {
   return (
     <div className="flex min-w-0 items-center gap-1.5">
-      <Link to="/documents" search={{ tab: "guidance", company: c.symbol ?? c.isin }} className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-accent hover:underline" title={`${c.name}: everything management said, topic by topic`}>
+      <Link to="/guidance" search={{ company: c.symbol ?? c.isin }} className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-accent hover:underline" title={`${c.name}: everything management said, topic by topic`}>
         {c.name.replace(/\s+(limited|ltd\.?)$/i, "")}
       </Link>
       <StarButton c={c} onStar={onStar} />
@@ -242,7 +243,7 @@ function GuidanceDashboard({ d, companies, q, onOpen, onPick }: {
               <ul className="divide-y divide-line">
                 {s.companies[k].map(({ company, cells }) => (
                   <li key={company.isin} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-2">
-                    <Link to="/documents" search={{ tab: "guidance", company: company.symbol ?? company.isin }} className="w-[170px] truncate text-[12.5px] font-semibold text-accent hover:underline" title={company.name}>{company.name.replace(/\s+(limited|ltd\.?)$/i, "")}</Link>
+                    <Link to="/guidance" search={{ company: company.symbol ?? company.isin }} className="w-[170px] truncate text-[12.5px] font-semibold text-accent hover:underline" title={company.name}>{company.name.replace(/\s+(limited|ltd\.?)$/i, "")}</Link>
                     {cells.map(({ row, cell }) => (
                       <Tip key={row} content={<Hover cell={cell} where={`${ROWS.find((r) => r.key === row)?.label}, ${period} call`} />}>
                         <button type="button" onClick={() => onOpen({ company, row, q })} className="text-[12px] text-ink hover:underline">
@@ -408,7 +409,7 @@ export function GuidanceGrid() {
   return (
     <div className="space-y-2.5">
       <div className="flex flex-wrap items-center gap-2">
-        <StockPicker onPick={(h) => navigate({ to: "/documents", search: { tab: "guidance", company: h.symbol || h.isin } })} />
+        <StockPicker onPick={(h) => navigate({ to: "/guidance", search: { company: h.symbol || h.isin } })} />
         <Select aria-label="Which companies" value={list} onChange={(e) => { setList(e.target.value); setStarred(false); }} className="w-[210px]">
           {d.lists.map((l) => <option key={l.key} value={l.key}>{l.label}</option>)}
         </Select>
@@ -454,7 +455,7 @@ export function GuidanceGrid() {
               onPick={(change, metric) => { setFilters({ ...NO_FILTERS, sector: filters.sector, changes: [change], metric }); setView("grid"); }} />
           ) : (
             <Card bodyClassName="p-0">
-              <div className="max-h-[calc(100vh-290px)] min-h-[260px] overflow-auto rounded-xl">
+              <div className="max-h-[calc(100vh-245px)] min-h-[260px] overflow-auto rounded-xl">
                 {!shown.length ? <div className="px-4 py-10 text-center text-[12.5px] text-muted">No company matches. {countFilters(filters) || starred || text ? <button type="button" className="text-accent hover:underline" onClick={() => { setFilters(NO_FILTERS); setStarred(false); setText(""); }}>Clear the filters</button> : null}</div>
                   : mode === "all" ? <AllQuarters d={d} companies={shown} visible={visible} sort={sort} onSort={setSort} onOpen={setOpened} onStar={(c) => star.mutate(c)} />
                     : <OneQuarter d={d} companies={shown} q={last} sort={sort} onSort={setSort} onOpen={setOpened} onStar={(c) => star.mutate(c)} />}

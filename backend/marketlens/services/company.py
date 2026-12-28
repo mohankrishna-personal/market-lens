@@ -299,6 +299,7 @@ def financials(isin: str, basis: str | None = None, view: str = "annual") -> dic
                            "your own Screener.in account) from Data Management, or run the fundamentals job.")
                 if other is None else f"No {'consolidated' if basis == 'C' else 'standalone'} statements are loaded."}
     kind = sec["financial_kind"] if sec else None
+    gap = cf.gap()
     is_bank_layout = kind in ("bank", "nbfc")
     layout = catalogue.LAYOUT_BANK if is_bank_layout else catalogue.LAYOUT_GENERAL
     ptype = "Q" if view == "quarterly" else "A"
@@ -392,7 +393,9 @@ def financials(isin: str, basis: str | None = None, view: str = "annual") -> dic
         "available": True, "isin": isin, "basis": cf.basis, "bases_available": cf.bases_available, "view": view,
         "layout": "bank" if is_bank_layout else "general", "periods": periods, "statements": statements,
         "unit": "Rs crore", "source": cf.source_label(), "status": cf.status(), "ttm_label": ttm_label,
+        "held_back": {"scope": gap.scope, "reason": gap.reason} if gap else None,
         "notes": [n for n in [
+            gap.reason if gap else None,
             "EPS uses the current share count for years where the source gives no share count, so it ignores past dilution." if eps_estimated else None,
             "Yahoo Finance does not state consolidated or standalone; its figures are treated as consolidated." if "yahoo" in (cf.source_label() or "") else None,
             "Filing dates marked 'estimated' assume the regulatory deadline (45 days after a quarter, 60 after a year)." if any(
@@ -484,12 +487,15 @@ def ratios_view(isin: str, basis: str | None = None) -> dict:
                   "values": _clean([per_year[d][k].value for d in years])} for k in DUPONT_KEYS],
         "note": "ROE = tax burden x interest burden x EBIT margin x asset turnover x equity multiplier.",
     }
-    revenue_key = "interest_earned" if lender and not any(num(cf.annual[d].get("revenue")) is not None for d in annual) else "revenue"
+    revenue_key = cf.sales_item(kind)
+    gap = cf.gap()
     growth_rows = []
     for label, pts in (("Sales", cf.series("A", revenue_key)), ("Net profit", pat_a), ("EPS", eps_a)):
         cells = {}
         for n in (1, 3, 5, 10):
             v, reason = (F.yoy(pts) if n == 1 else F.cagr(pts, n))
+            if v is None and gap and (gap.scope == "all" or label == "Sales"):
+                reason = gap.reason
             cells[str(n)] = {"v": num(v), "unit": "pct", "reason": reason if v is None else None,
                              "formula_id": "growth_yoy" if n == 1 else "cagr"}
         growth_rows.append({"label": label, "cells": cells})
@@ -506,6 +512,7 @@ def ratios_view(isin: str, basis: str | None = None) -> dict:
         "growth": growth_rows, "consistency": consistency, "source": cf.source_label(), "status": cf.status(),
         "pl_period": ctx.pl_period, "bs_period": ctx.bs_period, "cf_period": ctx.cf_period,
         "years_available": len(annual), "retrieved_at": head.get("fundamentals_retrieved_at"),
+        "held_back": gap.reason if gap else None,
     }
 
 

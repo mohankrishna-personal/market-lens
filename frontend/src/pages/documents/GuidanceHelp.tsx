@@ -27,6 +27,7 @@ export function HowToUse({ open, onOpenChange }: { open: boolean; onOpenChange: 
               <Item head={<ChangeTag change="new" />}>No earlier call read here gave this kind of figure.</Item>
               <Item head="No tag">The first call read, so there is nothing to compare it with.</Item>
               <Item head="+2">Two other figures were given on the same call. Click to see them.</Item>
+              <Item head="S">A stand-alone figure, without the subsidiaries. The group's figure is used when both were given, and the two are never compared.</Item>
               <Item head="in words">They gave a direction ("we will grow faster than the industry") but no figure.</Item>
               <Item head={<CalendarRange className="size-3.5" aria-label="Calendar mark" />}>A target several years out. It is never compared with one for this year.</Item>
               <Item head="FY28">A small year beside a figure means it is for the year after, not this one. It is not set against this year's.</Item>
@@ -42,10 +43,10 @@ export function HowToUse({ open, onOpenChange }: { open: boolean; onOpenChange: 
           </Part>
           <Part title="5. Know its limits">
             <ul className="list-disc space-y-1 pl-4 text-muted">
-              <li>Sales means growth in revenue unless a rupee amount is shown. Margin is EBITDA unless it says gross or PAT. "+75-100 bps" is a change in margin, not its level.</li>
+              <li>Sales means growth in revenue unless a rupee amount is shown; for lenders it is growth of the loan book (AUM). Profit shows EBITDA growth when that is what they guide to. Growth in volume or prices is left out. Margin is EBITDA unless it says gross or PAT. "+75-100 bps" is a change in margin, not its level.</li>
               <li>Words are read the usual way: "mid-teens" as about 14-16%, "low double digits" as about 10-13%. They count as changed only when the spans no longer overlap.</li>
               <li>Growth and margin guidance is compared even when the year has moved on; the hover says so.</li>
-              <li>A figure for one business, one plant or the industry is left out, and so is anything an analyst suggested.</li>
+              <li>A figure for one business, one plant or the industry is left out, and so is anything an analyst suggested. As a check, a figure far out of line with the company's own filed sales or margin is treated as one business's.</li>
               <li>The AI can miss a figure or misfile one, and some companies publish no transcript. Open the page before you rely on it. This is not investment advice.</li>
             </ul>
           </Part>

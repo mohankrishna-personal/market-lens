@@ -57,6 +57,8 @@ def prefill(c: dict) -> dict:
     if growth3 is None:
         growth3 = F.yoy(rev_series)[0]
     g1 = _clamp(None if growth3 is None else growth3 / 100, 0.0, 0.25, 0.10)
+    rev = latest_sales = ratios.resolve(ctx.pl, "revenue")
+    gap = cf.gap()
 
     def per_sales(key: str) -> float | None:
         out = []
@@ -64,13 +66,17 @@ def prefill(c: dict) -> dict:
             rev, v = ratios.resolve(cf.annual[d], "revenue"), ratios.resolve(cf.annual[d], key)
             if rev and v is not None:
                 out.append(v / rev)
+        if not out and gap and latest_sales:
+            # Yearly sales are held back: the latest twelve months stand in (the latest year for capital expenditure).
+            v = ratios.resolve(ctx.pl, key)
+            v = ratios.resolve(ctx.cf, key) if v is None else v
+            return None if v is None else v / latest_sales
         return _avg(out)
 
     margin = per_sales("ebitda")
     dep = per_sales("depreciation")
     capex = per_sales("capex")
     rate, estimated = ratios.effective_tax_rate(ctx.pl)
-    rev = ratios.resolve(ctx.pl, "revenue")
     bs = ctx.bs
     wc = None
     if rev:
@@ -80,6 +86,8 @@ def prefill(c: dict) -> dict:
     net_debt = ratios.resolve(bs, "net_debt")
     interest = num(ctx.pl.get("interest"))
     notes = []
+    if gap:
+        notes.append(gap.reason + (" Margins here use the latest twelve months instead." if rev else ""))
     if capex is None:
         notes.append("Capital expenditure is not in the loaded statements; depreciation is used as its stand-in.")
     if estimated:
@@ -231,7 +239,15 @@ def summary(isin: str, basis: str | None = None) -> dict:
     roe = m["roe"].value
     quick = []
 
+    # With every yearly figure held back, that is the reason, not "no dividend was paid" or "earnings are missing".
+    gap = c["cf"].gap()
+    withheld = gap.reason if gap and gap.scope == "all" else None
+    for entry in bands:
+        if withheld and entry["current"] is None:
+            entry["reason"] = withheld
+
     def add(id_: str, title: str, value, reason, assumptions: str, formula_id: str) -> None:
+        reason = withheld or reason
         quick.append({"id": id_, "title": title, "value": num(value), "reason": reason if num(value) is None else None,
                       "margin_of_safety": V.margin_of_safety(value, price), "assumptions": assumptions, "formula_id": formula_id})
 
@@ -270,13 +286,13 @@ def summary(isin: str, basis: str | None = None) -> dict:
                    "reason": None if base["value_per_share"] > 0 else
                    "the history-based starting assumptions leave no free cash flow after capital expenditure; edit them in the Lab"}
         except V.ValuationError as exc:
-            dcf = {"value_per_share": None, "reason": str(exc)}
+            dcf = {"value_per_share": None, "reason": withheld or str(exc)}
     cf = c["cf"]
     return {
         "available": True, "isin": isin, "name": c["head"].get("name"), "symbol": c["head"].get("nse_symbol") or c["head"].get("bse_code"),
         "price": price, "data_as_of": c["head"].get("as_of"), "basis": cf.basis, "bases_available": cf.bases_available,
         "source": cf.source_label(), "status": cf.status(), "is_lender": c["lender"], "is_financial": c["financial"], "financial_kind": c["kind"],
-        "bands": bands, "quick": quick, "peg": {"v": num(pg), "reason": why if pg is None else None, "growth_pct": growth},
+        "bands": bands, "quick": quick, "peg": {"v": num(pg), "reason": (withheld or why) if pg is None else None, "growth_pct": growth},
         "comparables": comps, "prefill": pre, "dcf_base": dcf,
         "per_share": {"eps": m["eps"].to_dict(), "bvps": m["bvps"].to_dict(), "dps": m["dps"].to_dict(), "roe": m["roe"].to_dict()},
         "methods": (["residual_income", "pb_roe", "ddm"] if c["financial"] else ["fcff", "fcfe", "reverse", "eps_multiple", "book_value", "ddm", "graham"]),
@@ -317,6 +333,10 @@ def comparables(isin: str, c: dict) -> dict:
         rows.append({"multiple": "EV/EBITDA", "peer_median": med["ev_ebitda"], "peers": med["n_ev"], "own": m["ev_ebitda"].value,
                      "implied_value": v, "margin_of_safety": V.margin_of_safety(v, price),
                      "reason": None if v else "needs positive EBITDA, net debt and the share count"})
+    gap = c["cf"].gap()
+    if gap and gap.scope == "all":
+        for r in rows:
+            r["reason"] = gap.reason if r["implied_value"] is None else None
     return {"available": bool(rows), "industry": me["industry"], "rows": rows,
             "reason": None if rows else "Fewer than three peers in this industry have the multiples needed.",
             "note": f"Peer medians are for the industry '{me['industry']}' and the same type of business, excluding the company itself."}

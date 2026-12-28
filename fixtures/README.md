@@ -56,3 +56,9 @@ the holiday calendar, IPO listings (the past-issues list cut to its first 60 ent
 actions, one company's insider trades (RELIANCE) and SAST disclosures. The two F&O bhavcopies keep the real
 header and only the real NIFTY and BANKNIFTY rows plus 40 RELIANCE rows (the full files are about 1 MB each);
 no value was changed.
+
+## Yahoo Finance samples (retrieved December 2026, cut down)
+
+`yahoo/INDOMIM.json`, `yahoo/NFL.json`, `yahoo/ABREL.json`: Yahoo's own answers with only the statement lines the
+tests use; the values are unchanged. Indo-MIM's yearly figures are a tenth of the real size at the source, NFL's yearly
+sales leave out the fertiliser subsidy, and Aditya Birla Real Estate's fall in sales is genuine.

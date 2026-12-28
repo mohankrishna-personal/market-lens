@@ -70,6 +70,17 @@ export function useAiStatus(poll = false) {
   });
 }
 
+/** Whether the AI on this Mac is ready, in a page's heading. */
+export function AiBadge() {
+  const { data } = useAiStatus();
+  if (!data) return null;
+  return (
+    <Badge tone={data.ready ? "up" : "warn"} title={data.message}>
+      AI: {data.ready ? `${data.model}, on this Mac` : data.state === "not_installed" ? "not installed" : data.state === "no_model" ? "model not downloaded" : "starts when used"}
+    </Badge>
+  );
+}
+
 /** Follow a background AI job until it ends. The model can take a minute; progress text comes from the backend. */
 export function useJob<R>(id: string | null) {
   return useQuery({

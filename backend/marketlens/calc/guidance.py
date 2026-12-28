@@ -11,13 +11,15 @@ from datetime import date
 
 MEASURES: dict[str, str] = {
     "revenue": "Revenue", "revenue_growth": "Revenue growth", "gross_margin": "Gross margin", "ebitda_margin": "EBITDA margin",
-    "pat_margin": "PAT margin", "margin": "Margin (kind not said)", "net_profit": "Net profit", "profit_growth": "Profit growth", "capex": "Capex", "debt": "Debt", "tax_rate": "Tax rate", "asset_turnover": "Asset turnover",
+    "pat_margin": "PAT margin", "margin": "Margin (kind not said)", "net_profit": "Net profit", "profit_growth": "Profit growth",
+    "ebitda_growth": "EBITDA growth", "aum_growth": "Loan book (AUM) growth",
+    "capex": "Capex", "debt": "Debt", "tax_rate": "Tax rate", "asset_turnover": "Asset turnover",
     "return_on_capital": "Return on capital", "share_of_revenue": "Share of revenue", "capacity": "Capacity",
     "start_date": "Start or completion date", "order_book": "Order book", "volume": "Volume", "other": "Other",
 }
 UNITS: dict[str, set[str]] = {               # what a figure for each measure may be stated in
     "revenue": {"INR_CR", "USD_MN"}, "revenue_growth": {"pct"}, "gross_margin": {"pct", "bps"}, "ebitda_margin": {"pct", "bps"},
-    "pat_margin": {"pct", "bps"}, "margin": {"pct", "bps"}, "profit_growth": {"pct"},
+    "pat_margin": {"pct", "bps"}, "margin": {"pct", "bps"}, "profit_growth": {"pct"}, "ebitda_growth": {"pct"}, "aum_growth": {"pct"},
     "net_profit": {"INR_CR", "USD_MN"}, "capex": {"INR_CR", "USD_MN"}, "debt": {"INR_CR", "USD_MN", "x"}, "tax_rate": {"pct"},
     "asset_turnover": {"x"}, "return_on_capital": {"pct"}, "share_of_revenue": {"pct"}, "capacity": {"KL", "MT", "units"},
     "order_book": {"INR_CR", "USD_MN"},
@@ -25,14 +27,16 @@ UNITS: dict[str, set[str]] = {               # what a figure for each measure ma
 # A target for these stands until it is changed, so two calls can be compared even when one did not name a year.
 STANDING = {"gross_margin", "ebitda_margin", "pat_margin", "margin", "tax_rate", "asset_turnover", "return_on_capital", "share_of_revenue", "capacity"}
 # The three rows of the many-company grid, and the measures each one gathers, the most telling first.
-GRID = {"sales": ("revenue_growth", "revenue"), "margin": ("ebitda_margin", "margin", "gross_margin", "pat_margin"), "profit": ("profit_growth", "net_profit")}
+DERIVED = {"margin", "ebitda_growth", "aum_growth"}                # worked out by code from the words; never offered to the model
+GRID = {"sales": ("revenue_growth", "revenue", "aum_growth"), "margin": ("ebitda_margin", "margin", "gross_margin", "pat_margin"), "profit": ("profit_growth", "ebitda_growth", "net_profit")}
 MARGINS = {"ebitda_margin", "gross_margin", "pat_margin", "margin"}
-RATES = {"revenue_growth", "profit_growth", *MARGINS}
+GROWTH = {"revenue_growth", "profit_growth", "ebitda_growth", "aum_growth"}
+RATES = {*GROWTH, *MARGINS}
 SAME = 0.01                                   # figures within 1% of each other are the same guidance
 
 CUE = re.compile(
-    r"\b(will|we'll|won't|would (?:be|maintain|like|look|continue|remain|stick|grow|expect|target)|expect\w*|target\w*|guid(?:e|ed|ance|ing)|outlook|going forward|plan(?:s|ned|ning)?|aim\w*|on track|should|may|might|"
-    r"confident|comfortable|commit\w*|scheduled|anticipat\w*|look(?:ing)? forward|inch towards|by the end|by end|"
+    r"\b(will|we'll|won't|would (?:be|maintain|look|continue|remain|stick|grow|expect|target|like to (?:grow|reach|achieve|maintain|stick|be|get|keep|target|see))|expect\w*|target\w*|guid(?:e|ed|ance|ing)|outlook|going forward|plan(?:s|ned|ning)?|aim\w*|on track|should|may|might|"
+    r"confident|comfortable|commit\w*|scheduled|anticipat\w*|look(?:ing)? forward|inch towards|by the end|by end|we project|project(?:s|ed|ing)|estimat\w*|"
     r"by (?:fy|cy|20|mid|march|june|september|december)|next (?:year|quarter|few|two|three|\d)|years? to come|coming (?:year|quarter)s?)", re.I)
 TOPIC = re.compile(r"\b(growth|grow|revenues?|sales|margins?|ebitda|capex|debt|roce|profits?|asset turn\w*|order book)\b", re.I)
 STRONG = re.compile(r"\b(expect\w*|target\w*|guid(?:e|ed|ance|ing)|confident|will (?:continue to )?(?:grow|improve|increase|be|remain|maintain))\b", re.I)
@@ -48,16 +52,16 @@ DIRECTION = re.compile(r"grow|improv|increas|decreas|higher|lower|similar|same|m
 # Talk of what an acquisition or a licensing deal should earn is not the company's own margin.
 _DEALS = re.compile(r"\b(?:deals?|acquisitions?|acquire\w*|m&a|in-?licens\w+)\b", re.I)
 _PARTS = re.compile(r"\b(?:domestic|india business|india growth|europe\w*|canad\w*|international|exports?|us business|u\.s\.|segments?|divisions?|verticals?)\b", re.I)
-_WHOLE = re.compile(r"\b(?:compan(?:y|y's)|consolidated|group|top ?line|revenues?|we as a)\b", re.I)
+_WHOLE = re.compile(r"\b(?:compan(?:y|y's)|consolidated|group|overall (?:business|company|revenue|level|basis)|business overall|top[- ]?line|revenues?|we as a)\b", re.I)
 RECALLED = re.compile(r"\bin the past\b|\b(?:historically|previously|earlier)\b", re.I)
-_QUARTER = re.compile(r"\b(?:this|the|next|coming|current)\s+quarter\b|\bq[1-4]\b", re.I)
+_QUARTER = re.compile(r"\b(?:this|the|next|coming|current|first|second|third|fourth)\s+quarter\b|\bq[1-4](?:\b|\s?fy)", re.I)
 LOOSE = re.compile(r"\b(?:may|might|could|can)\b", re.I)
-_DONE = re.compile(r"\b(?:already (?:at|around|about)|deliver(?:ed|ing)|posted|registered|surpass\w+|achieving|rose|expanded|grown|(?:de|in)creased|stands? at|reached|stood|recorded|reported|achieved|clocked|was|were|grew|came in|invested|spent)\b", re.I)
+_DONE = re.compile(r"\b(?:already (?:at|around|about)|been growing|recording|ended|reflect(?:s|ed|ing)|did|deliver(?:ed|ing)|posted|registered|surpass\w+|achieving|rose|expanded|grown|(?:de|in)creased|stands? at|reached|stood|recorded|reported|achieved|clocked|was|were|grew|came in|invested|spent)\b", re.I)
 # Growth put into words, as managements usually do. Read as the usual spans, and always treated as approximate.
 _WORDED = re.compile(r"\b(?:(low|mid|high)(?:er|dle)?[\s-]*(?:to|-|–)[\s-]*)?(?:(low|mid|high|early|late)(?:er|dle)?[\s-]*)?(?:(single|double)[\s-]*digits?|teens?)\b", re.I)
 _SPANS = {("low", "teen"): (11, 13), ("early", "teen"): (11, 13), ("mid", "teen"): (14, 16), ("high", "teen"): (17, 19), ("late", "teen"): (17, 19),
           (None, "teen"): (11, 19), ("low", "single"): (1, 3), ("mid", "single"): (4, 6), ("high", "single"): (7, 9), (None, "single"): (1, 9),
-          ("low", "double"): (10, 13), ("mid", "double"): (14, 16), ("high", "double"): (17, 19)}
+          ("low", "double"): (10, 13), ("mid", "double"): (14, 16), ("high", "double"): (20, 90)}      # "high double-digit" can be 20% or 80%
 _LABEL = re.compile(r"^[A-Z][\w.'\- ]{2,40}:\s+")
 
 
@@ -85,15 +89,14 @@ def forward_looking(text: str) -> list[tuple[str, str, str]]:
 # Words that must be present before a sentence may be filed under a measure: a cost of "10% to 20%" is not revenue growth.
 # The first set must be in the sentence itself; the second may also be in the question it answers ("And overall capex?").
 IN_SENTENCE = {
-    "revenue_growth": r"grow|increase|higher|double|revenue|sales|ramp", "profit_growth": r"grow|increase|higher|double",
     "volume": r"volume|tonn|units|lit(?:er|re)|tablet|reactor",
     "start_date": r"ready|handy|available|operational|start|commenc|complet|commission|launch|online|come|coming|qualif|validat|begin|finish|suppl|revenue|good track",
     "share_of_revenue": r"revenue|sales|share|contribut|turnover|business|mix|segment|portion",
 }
 IN_CONTEXT = {
     "capex": r"cap ?ex|capital|invest|spend", "debt": r"debt|borrow|leverage", "tax_rate": r"\btax", "asset_turnover": r"asset turn|turnover|asset",
-    "return_on_capital": r"roce|return on|\broe\b|\broic\b", "order_book": r"order|backlog|pipeline", "revenue": r"revenue|sales|turnover|top ?line|business",
-    "net_profit": r"profit|\bpat\b|earnings|bottom ?line", "profit_growth": r"profit|\bpat\b|earnings|bottom ?line",
+    "return_on_capital": r"roce|return on|\broe\b|\broic\b", "order_book": r"order|backlog|pipeline", "revenue": r"revenue|sales|turnover|top[- ]?line|business",
+    "net_profit": r"profit|\bpat\b|earnings|bottom[- ]?line",
 }
 
 
@@ -102,13 +105,31 @@ def fits(measure: str, sentence: str, context: str = "") -> bool:
     return (not own or bool(re.search(own, sentence, re.I))) and (not wide or bool(re.search(wide, f"{context} {sentence}", re.I)))
 
 
-def margin_kind(labelled: str, sentence: str, question: str) -> str | None:
-    """Which margin: as named in the sentence, else in the question it answers, else "margin" (they did not say). None when neither is about one."""
+def last_question(question: str, least: int = 90) -> str:
+    """The end of an exchange: its last question, with the ones before it while that is too short to say what it is about ("And next year?")."""
+    parts = [p for p in re.split(r"(?<=\?)\s+", question.strip()) if p]
+    out = ""
+    while parts and len(out) < least:
+        out = f"{parts.pop()} {out}".strip()
+    return out
+
+
+_EBITDA_GROWS = re.compile(r"\bebitda\b(?! margins?)[^.;]{0,45}?\bgrow|\bgrow\w*\b[^.;]{0,15}?\bebitda\b(?! margins?)", re.I)
+
+
+def margin_kind(labelled: str, sentence: str, question: str, before: str = "") -> str | None:
+    """Which margin: as named in the sentence, else in the question it answers, else "margin" (they did not say). "ebitda_growth" when it is
+    EBITDA that grows by that much. None when neither is about a margin."""
     kinds = {"gross_margin": r"\bgross\b|\bgcs?\b", "ebitda_margin": r"ebitda|operating margin", "pat_margin": r"\bpat margin|net (?:profit )?margin"}
-    asked = question[-320:]
-    if not re.search(r"margin|ebitda|\bgross\b|\bgcs?\b", sentence, re.I) and not re.search(r"margin|ebitda", question[-150:], re.I):
-        return None                                                                 # neither the answer nor the end of the question is about a margin
-    for text in (sentence, asked):
+    asked = last_question(question)
+    about_margin = r"margin|ebitda|\bgross\b|\bgcs?\b"
+    if not re.search(about_margin, sentence, re.I) and re.search(r"margin", before, re.I) and re.search(r"\b(?:this|these|that|it)\b", sentence, re.I):
+        sentence = f"{before} {sentence}"                     # "EBITDA margin expanded to 24.5%. This should further improve to 25% to 26%."
+    if not re.search(r"margin", sentence, re.I) and (_EBITDA_GROWS.search(sentence) or (not re.search(about_margin, sentence, re.I) and _EBITDA_GROWS.search(asked))):
+        return "ebitda_growth"
+    if not re.search(about_margin, sentence, re.I) and (re.search(r"\bgrow", sentence, re.I) or not re.search(r"margin|ebitda", asked, re.I)):
+        return None                                                                 # neither the answer nor the question is about a margin
+    for text in (sentence, question[-320:]):
         named = [k for k, w in kinds.items() if re.search(w, text, re.I)]
         if len(named) == 1:
             return named[0]
@@ -117,16 +138,67 @@ def margin_kind(labelled: str, sentence: str, question: str) -> str | None:
     return "margin"
 
 
-def growth_kind(sentence: str, value: str, question: str) -> str:
-    """Growth of what: as named beside the figure, else in the question. "Growth" with nothing named means revenue on these calls."""
-    profit, sales = re.compile(r"\bpat\b|profit|earnings|bottom ?line", re.I), re.compile(r"revenue|sales|top ?line|turnover", re.I)
-    parts = re.split(r",\s+(?:and|but|while)\s+|;\s+", sentence)
-    beside = next((p for p in parts if value and value.lower() in p.lower()), sentence)
-    for text in (beside, question[-200:]):
-        if profit.search(text) and not sales.search(text):
-            return "profit_growth"
-        if sales.search(text):
-            return "revenue_growth"
+# What a growth figure can be the growth of. Order matters: "unit passenger revenue" is not revenue.
+_SIDE = r"(?:costs?|expenses?|opex|wages?|salar(?:y|ies)|inflation|head ?count|working capital|cash flows?|pric(?:es?|ing))"      # beside the point unless it is what grows
+_GROWS = {
+    "other": r"\bl\.?f\.?l\b|like[- ]for[- ]like|same[- ]store|\bp?rask\b|unit (?:passenger )?revenues?|\byields?\b|\barpus?\b|reali[sz]ations?|"
+             r"\bcask\b|\btraffic\b|\bg[tmo]v\b|\btpv\b|\bdates\b|\bcapacity\b|"
+             r"\b" + _SIDE + r"\s+(?:\w+\s+){0,3}?(?:grow|increas|ris|hike)\w*|\b(?:growth|increase|rise|hike|reduction) (?:of|in) (?:\w+ ){0,2}" + _SIDE + r"|"
+             r"\basks?\b(?= growth)|aircraft|(?:narrow|wide) ?bod\w+|\bfleet\b|order (?:book|inflows?) (?:growth|will grow|to grow)|(?:industry|market)(?: is| will| to| has)? (?:growth|grow\w*)",
+    "aum_growth": r"\baum\b|loan book|book growth|(?:loan|credit) growth|\badvances\b|disburse\w*|assets under management|loan portfolio|\b(?:retail|overall|loan|total) book\b",
+    "volume": r"\bvolumes?\b|\btonn\w*|\btons?\b",
+    "ebitda_growth": r"\bebitda\b(?! margins?)|operating profits?",
+    "profit_growth": r"\bpat\b(?! margins?)|\bprofits?\b|\bearnings\b|bottom[- ]?line",
+    "revenue_growth": r"\brevenues?\b|\bsales\b|top[- ]?line|\bturnover\b|(?<!cost to )(?<!cost-to-)\bincomes?\b",
+}
+_GROWTH_WORD = re.compile(r"grow|\bcagr\b|\by-?\s?o-?n?-?\s?y\b|\by-on-y\b|year[- ]o[nv]e?r?[- ]year|increas|\bris(?:e|ing)\b|higher|upside|doubl", re.I)
+
+
+def names_growth(sentence: str) -> bool:
+    return bool(_GROWTH_WORD.search(sentence))
+
+
+def _kinds_in(text: str) -> list[tuple[int, int, str]]:
+    found: list[tuple[int, int, str]] = []
+    for kind, words in _GROWS.items():
+        for m in re.finditer(words, text, re.I):
+            if not any(a < m.end() and m.start() < b for a, b, _ in found):
+                found.append((m.start(), m.end(), kind))
+    return found
+
+
+def growth_kind(labelled: str, sentence: str, value: str, question: str, before: str = "") -> str:
+    """Growth of what: the nearest thing named beside the figure, else in the question, else in the sentence before. Volume, prices, loans or
+    EBITDA growing is not revenue growing. "Growth" with nothing named means revenue on these calls."""
+    asked = last_question(question)
+    if not _GROWTH_WORD.search(sentence) and not re.search(r"guid|outlook|target", sentence, re.I) and not _GROWTH_WORD.search(f"{asked} {before}"):
+        return "other"                                                              # "a 20-30% improvement from these levels"
+    if not _GROWTH_WORD.search(sentence) and re.search(r"\b" + _SIDE + r"\b", sentence, re.I) and not re.search(_GROWS["revenue_growth"], sentence, re.I):
+        return "other"                                                              # "the raw material cost will vary between 10% to 20%"
+    at = sentence.lower().find(value.lower()) if value else -1
+    if at >= 0:
+        tail = sentence[at + len(value):]
+        if re.match(r"\s*(?:market |wallet )?share\b|\s*of (?!(?:the |our )?(?:revenue |sales |top[- ]?line |profit |pat |ebitda )?growth)", tail, re.I):
+            return "other"                                                          # "a 14%, 15% market share", "5% to 10% of the outlets"
+        of = re.match(r"\s*(?:increase|growth|rise|jump)\s+in\s+(?:the |our )?([\w' -]{3,30})", tail, re.I)
+        if of and not _kinds_in(of.group(1)) and not re.match(r"(?:fy|q[1-4]|h[12]|this|next|coming|both|\d)", of.group(1), re.I):
+            return "other"                                                          # "a 30% increase in Saya dates"
+        edges = [0, *(m.start() for m in re.finditer(r",\s+(?:and|but|while|with|which|then)\s+|;\s+", sentence)), len(sentence)]
+        start = max(e for e in edges if e <= at)
+        end = min((e for e in edges if e > at), default=len(sentence))
+        found = [(a, b, k) for a, b, k in _kinds_in(sentence) if start <= a < max(end, at + len(value))]                 # its own part of the sentence
+        if found:
+            gaps = sorted((max(a - (at + len(value)), at - b, 0), k) for a, b, k in found)
+            family = {"profit_growth": ("profit_growth", "ebitda_growth")}.get(labelled, (labelled,))
+            own = next(((g, k) for g, k in gaps if k in family), None)
+            return own[1] if own and own[0] <= gaps[0][0] + 20 else gaps[0][1]
+    for text in (asked, sentence, last_question(question, 240), before):
+        kinds = [k for _, _, k in sorted(_kinds_in(text))]
+        if text is sentence:                                  # "grow at 40%, and even more so in terms of PAT": another part's profit is not this figure's
+            kinds = [k for k in kinds if k == labelled or k not in ("profit_growth", "ebitda_growth")]
+        if kinds:
+            family = {"profit_growth": ("profit_growth", "ebitda_growth")}.get(labelled, (labelled,))
+            return next((k for k in family if k in kinds), kinds[-1])
     return "revenue_growth"
 
 
@@ -150,8 +222,122 @@ def about_something_else(measure: str, sentence: str, value: str, question: str)
     if at >= 0 and _DEALS.search(sentence[max(0, at - 130):at]):
         return True
     asked = question[-320:]
+    grows = _SUBJECT_GROWS.search(sentence) if measure in GROWTH else None
+    if grows and grows.group(1).lower() not in _WHOLE_GROWS:
+        return True                                                                 # "short-haul is continuing to grow at a double-digit pace"
+    named = [m for text in (sentence, last_question(question, 160)) for m in _ASKED_PART.finditer(text) if not set(m.group(1).lower().split()) <= _NOT_A_PART]
+    if measure in GROWTH and named and not re.search(r"\bcompan(?:y|y's)\b|consolidated|overall|\btotal\b", sentence, re.I):
+        return True                                                                 # "with respect to the coal ash business, how do we see growth?"
     parts = list(_PARTS.finditer(asked))
     return measure.endswith("growth") and bool(parts) and not _WHOLE.search(asked[parts[-1].end():]) and not _WHOLE.search(sentence)
+
+
+_SUBJECT_GROWS = re.compile(r"\b([a-z][a-z-]+)\s+(?:is|are|will|should|continues?)\s+(?:also\s+|still\s+)?(?:continu\w+\s+to\s+|be\s+)?grow")       # lower case: not a name
+_WHOLE_GROWS = set("we company business businesses revenue revenues sales it that this which there topline line growth organization organisation group overall book "
+                   "also ebitda pat profit profits volumes volume aum incomes income they i who and both numbers bottomline".split())
+_ASKED_PART = re.compile(r"\b(?:the|your|our|this|that)\s+((?:[\w&-]+\s+){1,3})(?:business|segment|division|vertical)\b", re.I)
+_NOT_A_PART = set("core overall whole entire total base existing organic new same main company current consolidated in of for and to the your our this that "
+                  "growing good strong overall is as a an on with at it".split())
+_SALES = r"(?:revenues?|sales|top[- ]?line|turnover)"
+_PART_OF_SALES = {"services", "service", "product", "products", "subscription", "export", "exports", "domestic", "international", "segment", "software", "hardware",
+                  "incremental", "additional", "recurring"}
+_NOT_YEARLY = re.compile(r"\bover (?:a period of )?(?:the )?\d+ years?\b|\bopportunit\w+|\brfps?\b|\bpipeline\b|addressable|market size", re.I)
+_THIS_PART = re.compile(r"\b(?:on|from|in|of) this(?: (?:business|segment|division|vertical|product|contract|order|project))?\b(?! (?:year|quarter|financial|fiscal|basis))", re.I)
+_EXCEPT = r"excluding (?!exceptional|other income|one-?offs?|esops?|forex|currency)"
+_WITHOUT_AFTER = re.compile(r"^(?:(?!\band\b)[^,;%]){0,40}\b" + _EXCEPT, re.I)
+_WITHOUT_BEFORE = re.compile(r"(?:^|[,.;]\s*|\band\s+)" + _EXCEPT + r"[^%]{0,85}$", re.I)
+_JV = re.compile(r"\bjvs?\b|joint ventures?|\bassociates?\b|\bsubsidiar(?:y|ies)\b", re.I)
+
+
+def part_of_the_whole(measure: str, sentence: str, value: str, before: str = "") -> bool:
+    """An amount that is only part of the company's yearly revenue or profit: services revenue beside total revenue, a contract over
+    ten years, a market opportunity, one business's top line, a joint venture's profit."""
+    at = sentence.lower().find(value.lower()) if value else -1
+    if at < 0:
+        return False
+    lead, tail = sentence[:at], sentence[at + len(value):]
+    if _WITHOUT_AFTER.search(tail) or _WITHOUT_BEFORE.search(lead):
+        return True                                                                 # "22% to 25% excluding Motor Finance"
+    if measure not in ("revenue", "net_profit"):
+        return False
+    if measure == "net_profit":
+        return bool(_JV.search(f"{before} {sentence}"))
+    near = f"{lead[-70:]} {value} {tail[:70]}"
+    if _NOT_YEARLY.search(near) or _THIS_PART.search(near):
+        return True
+    m = (re.search(r"(\w+)\s+" + _SALES + r"\s*(?:guidance|target|goal)?\s*(?:(?:of|at|to|is|be|will|remains?|stays?|between|around|about|in the range of|approximately)\s*)*$", lead, re.I)
+         or re.match(r"\s*(?:of|in|as)\s+(?:our\s+|the\s+)?(\w+)\s+" + _SALES, tail, re.I))
+    return bool(m and m.group(1).lower() in _PART_OF_SALES)
+
+
+_BASIS = re.compile(r"\b(stand-?\s?alone|consol(?:idated)?|merged basis)\b", re.I)
+
+
+def basis_of(sentence: str, value: str) -> str | None:
+    """"S" or "C" when management says the figure is stand-alone or consolidated: the last mention before it, else the first soon after."""
+    at = sentence.lower().find(value.lower()) if value else -1
+    if at < 0:
+        return None
+    before, after = list(_BASIS.finditer(sentence[:at])), _BASIS.search(sentence[at + len(value):at + len(value) + 40])
+    m = before[-1] if before else after
+    return None if m is None else "S" if m.group(1).lower().startswith("stand") else "C"
+
+
+def consolidated_twin(sentence: str, value: str) -> str:
+    """The consolidated figure given in the same breath as a stand-alone one ("stand-alone growth of 25% to 30% with consolidated growth of around 40%")."""
+    if basis_of(sentence, value) != "S":
+        return ""
+    m = re.search(r"\bconsol(?:idated)?\b[^.;%]{0,60}?((?:around |about |over |at least )?\d[\d.]*\s?%?(?:\s?(?:to|-|–)\s?\d[\d.]*)?\s?%)", sentence, re.I)
+    return m.group(1).strip() if m and m.group(1).lower() not in value.lower() else ""
+
+
+_BY = re.compile(r"\b(?:improv|expan|increas|ris|go(?:ing)? up|better|higher)\w*\b[^.;%]{0,60}?\bby\b[^.;%]{0,25}$", re.I)
+
+
+def as_points(fig: Figure | None, sentence: str, value: str) -> Figure | None:
+    """A margin that will improve BY 1.5% moves by 150 basis points; it is not a margin of 1.5%."""
+    at = sentence.lower().find(value.lower()) if value else -1
+    if fig is None or fig.unit != "pct" or at < 0 or fig.high > 6:
+        return fig
+    rise = r"(?:increase|improvement|expansion)"
+    if not (_BY.search(sentence[:at]) or re.match(r"\s*(?:ebitda |ebit |gross )?(?:margin )?" + rise + r"\b", sentence[at + len(value):], re.I)
+            or re.search(rise + r" (?:of|in margins? of) (?:about |around |at least )?$", sentence[:at], re.I)):
+        return fig
+    return Figure(fig.low * 100, fig.high * 100, "bps", fig.bound, fig.approx, fig.end)
+
+
+MIGHT_HAVE_BEEN = re.compile(r"\bwould(?:n't| not)? have\b|\bcould have\b", re.I)
+
+
+def out_of_scale(measure: str, fig: dict, horizon: str, filed: dict) -> str | None:
+    """Why a figure cannot be the whole company's, judged against its own filed results; None when it can. The limits are wide on purpose:
+    they catch one hotel business's 35% margin in a travel company that earns 5%, not an ambitious target."""
+    mid = (fig["low"] + fig["high"]) / 2
+    sales, opm, growth = filed.get("sales"), filed.get("opm"), filed.get("sales_growth")
+    if measure == "revenue" and fig["unit"] == "INR_CR" and sales:
+        year = mid * 4 if horizon == "quarter" else mid
+        if year < 0.5 * sales or (horizon in ("near", "next") and year > 4 * sales):
+            return f"the company's sales are about ₹{sales:,.0f} cr a year"
+    if measure in ("ebitda_margin", "margin") and fig["unit"] == "pct" and opm is not None and not filed.get("is_financial"):
+        if (mid - opm > 15 and mid > 2 * opm) or (opm - mid > 5 and mid < 0.4 * opm):
+            return f"the company's filed operating margin is {opm:.1f}%"
+    if measure == "revenue_growth" and fig["unit"] == "pct" and sales and sales > LARGE and horizon in ("near", "next"):
+        if mid > max(30.0, 2 * (growth or 0)):
+            return f"a company with sales of ₹{sales:,.0f} cr does not grow that fast as a whole"
+    return None
+
+
+LARGE = 20_000.0                              # ₹ crore of yearly sales
+
+
+REAFFIRMED = re.compile(r"\b(?:reaffirm|reiterat)\w*[^.;]{0,40}\b(?:guidance|outlook)\b|\bno change (?:in|to) (?:our |the )?guidance|\bguidance (?:stays|is) (?:the same|unchanged|intact)|\bguidance\b[^.;]{0,60}\b(?:remains|continues to remain)\b|"
+                        r"\b(?:same|unchanged) guidance\b", re.I)
+_ASKED_AHEAD = re.compile(r"guid|outlook|expect|going forward|target|next year|sustain|aspir|look at|assum|estimate", re.I)
+
+
+def looks_ahead(sentence: str, before: str, question: str) -> bool:
+    """Some word that points forward: in the sentence, the one before it, or the question it answers."""
+    return bool(against_target(sentence) or CUE.search(sentence) or FIRM.search(sentence) or RESTATED.search(sentence) or CUE.search(before) or _ASKED_AHEAD.search(last_question(question, 160)))
 
 
 def anchor(value: str, sentence: str) -> str:
@@ -233,14 +419,23 @@ def already_done(sentence: str, value: str) -> bool:
     if not CUE.search(sentence):
         return not re.search(r"\bable to\b", sentence, re.I)
     spots = [m.start() for m in re.finditer(re.escape(value), sentence, re.I)]
+    # "a 20% increase in line with the guided range of 18% to 20%": the second 20% is the end of another figure.
+    spots = [at for at in spots if len(spots) == 1 or not re.search(r"\d\s?%?\s?(?:to|-|–)\s?$", sentence[:at])]
     if not spots:
         return False
     for at in spots:
-        before = re.split(r",\s+(?:and|but|which|while|so)\s+|;\s+", sentence[:at])[-1]
-        cues = list(CUE.finditer(before))
-        # "confident of achieving 35%" looks ahead; "surpassing $1 billion and achieving 16.6%" does not.
-        verbs = [v for v in _DONE.finditer(before) if not (v.group(0).lower().endswith("ing") and cues and cues[0].start() < v.start())]
-        reported = verbs and (not cues or verbs[-1].start() > cues[-1].start()) and not re.search(r"\bable to\b", before, re.I)
+        parts = re.split(r",\s+(?:and|but|which|while|so)\s+|;\s+", sentence[:at])
+        reported = False
+        for before in (parts[-1], sentence[:at]):             # its own part of the sentence; when that says neither, all that came before
+            cues = list(CUE.finditer(before))
+            # "confident of achieving 35%" looks ahead; "surpassing $1 billion and achieving 16.6%" and "targeted growth, recording 20%" do not.
+            # "growing steadily, as we have been growing at 15%" carries the past rate forward.
+            verbs = [v for v in _DONE.finditer(before) if not (                             # "our guidance was 40%" states the guidance
+                v.group(0).lower() in ("was", "were") and re.search(r"\b(?:guidance|target|outlook)\b[^.;,]{0,45}$", before[:v.start()], re.I)) and not (v.group(0).lower().endswith("ing") and (
+                re.search(r"\b(?:of|for|to|in|towards|on)\s+$", before[:v.start()], re.I) or re.search(r"\b(?:as|like) (?:we|it)(?: have| has|'ve)\s+$", before[:v.start()], re.I)))]
+            if verbs or cues:
+                reported = bool(verbs) and (not cues or verbs[-1].start() > cues[-1].start()) and not re.search(r"\bable to\b", before, re.I)
+                break
         if not reported:
             return False
     return True
@@ -337,6 +532,9 @@ def _figure(text: str) -> Figure | None:
         a, b = num(m.group(1)), num(m.group(3))
         if u and a <= b:
             return Figure(a * u[1], b * u[1], u[0])
+    m = re.search(_N + r"\s*%\s*,\s*" + _N + r"\s*%", t)                           # "15%, 20%": how a range is often spoken
+    if m and num(m.group(1)) < num(m.group(2)) <= 2 * num(m.group(1)) + 2:
+        return Figure(num(m.group(1)), num(m.group(2)), "pct")
     m = re.search(_N + r"\s*(?:plus or minus|plus/minus|\+/-|give or take)\s*(?:INR|Rs\.?)?\s*" + _N + r"\s*" + _UNIT, t, re.I)
     if m:                                                                           # "2,500 plus or minus 200 crores"
         u = _unit(m.group(3), dollars, rupees)
@@ -393,7 +591,7 @@ def period(text: str, call: date) -> str | None:
         return f"FY{first % 100:02d}-FY{(first + n - 1) % 100:02d}" if n > 1 else f"FY{first % 100:02d}"
     if early:
         return None
-    if re.search(r"\b(this|current|full|rest of the|for the)\s+(?:financial |fiscal |full )?year", t):
+    if re.search(r"\b(this|current|full|rest of the|for the|as far as the)\s+(?:financial |fiscal |full )?year", t):
         return f"FY{now % 100:02d}"
     if re.search(r"\bnext\s+(?:financial |fiscal )?year", t):
         return f"FY{(now + 1) % 100:02d}"
@@ -401,7 +599,7 @@ def period(text: str, call: date) -> str | None:
 
 
 _YEARS = r"(?:\d|two|three|four|five)"
-_LONG = re.compile(r"\b" + _YEARS + r"\s*(?:-|–|to)\s*" + _YEARS + r"[\s-]*years?|\bcagr\b|compounded|\b(?:3|4|5|three|four|five)[\s-]*years?\b|(?:long|medium|mid)[\s-]*term|"
+_LONG = re.compile(r"\b" + _YEARS + r"\s*(?:-|–|to)\s*" + _YEARS + r"[\s-]*years?|\bcagr\b|compounded|\b(?:3|4|5|three|four|five)[\s-]*years?\b|(?:long|medium|mid)[\s-]*term|(?:next|coming) (?:couple of|few|several) years|years? to come|coming years|foreseeable future|"
                    r"\baspir", re.I)
 
 
@@ -422,7 +620,9 @@ def horizon(said: str, sentence: str, call: date) -> str:
 
 def stated_year(sentence: str) -> str:
     """The year named in the sentence itself, for when it was not picked out ("revenue growth in FY27", "for the year")."""
-    m = re.search(r"\bFY\s?'?\s?(?:20)?\d\d\b|\b(?:for the|this|the full|next) (?:full |financial |fiscal )?year\b", sentence, re.I)
+    m = re.search(r"\bFY\s?'?\s?(?:20)?\d\d\b|\b(?:for the|this|the full|next|current) (?:full |financial |fiscal )?year\b", sentence, re.I)
+    if not m and re.search(r"\bas far as the year\b", sentence, re.I):
+        return "as far as the year"
     return m.group(0) if m else ""
 
 
@@ -528,6 +728,8 @@ def move(a: dict, b: dict) -> tuple[str | None, str | None]:
     if near((lo1 + hi1) / 2, (lo2 + hi2) / 2) and (near(lo1, lo2) or a["bound"] or b["bound"]):
         return "maintained", None
     if a.get("approx") or b.get("approx"):
+        if a.get("approx") and a["bound"] == "min" and lo1 <= lo2 <= 2 * lo1:
+            return "maintained", "The earlier words cover this figure"             # "double-digit", then 12%
         if lo2 > hi1 or (b["bound"] == "min" and lo2 >= hi1):
             return "raised", None
         if hi2 < lo1 and b["bound"] != "min":
@@ -542,7 +744,7 @@ def move(a: dict, b: dict) -> tuple[str | None, str | None]:
     if a["bound"] == "min":
         if hi2 < lo1:
             return "lowered", None
-        if b["unit"] in ("pct", "bps") and lo2 > lo1 * RAISED_ABOVE_FLOOR:
+        if lo2 > lo1 * RAISED_ABOVE_FLOOR:
             return "raised", "The earlier figure was a floor, and the new one is well above it"
         return None, floor_note
     if a["bound"] == "max" or b["bound"] == "max":
@@ -564,18 +766,24 @@ def compare_rate(measure: str, old: dict, new: dict) -> dict:
     """For the many-company grid: a growth rate or a margin is lined up with the last one given even when the year has moved on
     ("35-40% for FY26", then "35-40% for FY27"), and says so. Amounts still need the same year."""
     fa, fb = old.get("figure"), new.get("figure")
+    if (old.get("basis") == "S") != (new.get("basis") == "S"):
+        same = fa and fb and fa["unit"] == fb["unit"] and move(fa, fb)[0] == "maintained"
+        if not same:
+            return {"change": None, "why": "One is stand-alone and the other for the whole group", "rolled": False}
     if measure not in RATES:
-        return {**compare(measure, old, new), "rolled": False}
+        year = lambda i: {**i, "period": i.get("period") or i.get("implied")}         # noqa: E731
+        return {**compare(measure, year(old), year(new)), "rolled": False}
     if not fa or not fb or fa["unit"] != fb["unit"]:
         return {"change": None, "why": NO_FIGURE if not fa or not fb else "Stated in different units", "rolled": False}
-    same_year = bool(old.get("period") and old["period"] == new.get("period"))       # said in January for next year, and in May for this one
+    of = lambda i: i.get("period") or i.get("implied")                                # noqa: E731
+    same_year = bool(of(old) and of(old) == of(new))                                  # said in January for next year, and in May for this one
     if old.get("horizon") != new.get("horizon") and not same_year:
         return {"change": None, "why": "They are for different times ahead, such as this year and later years", "rolled": False}
     if fb["unit"] == "bps" and old.get("period") and new.get("period") and old["period"] != new["period"]:
         # +150 bps one year and +100 the next still adds up: a smaller step is not lower guidance.
         return {"change": None, "why": "Each is a change in margin for its own year", "rolled": False}
     change, why = move(fa, fb)
-    return {"change": change, "why": why, "rolled": bool(old.get("period") and new.get("period") and old["period"] != new["period"])}
+    return {"change": change, "why": why, "rolled": bool(of(old) and of(new) and of(old) != of(new))}
 
 
 def show(fig: dict | None, value: str) -> str:

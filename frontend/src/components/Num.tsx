@@ -32,7 +32,7 @@ export function MetricTip({ m, title }: { m: Metric; title?: string }) {
       {name ? <div className="font-semibold">{name}</div> : null}
       {meaning ? <div className="text-muted">{meaning}</div> : null}
       {!isNum(m.v) ? (
-        <div className="rounded bg-warn-soft px-1.5 py-1 text-warn">Not available: {m.reason ?? "no data for this figure"}.</div>
+        <div className="rounded bg-warn-soft px-1.5 py-1 text-warn">Not available: {(m.reason ?? "no data for this figure").replace(/\.$/, "")}.</div>
       ) : null}
       {formula ? (
         <div>

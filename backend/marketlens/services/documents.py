@@ -393,16 +393,41 @@ def _fy_end_year(a: str, b: str | None) -> int | None:
         return None
 
 
+def _fits_filing(period_end: date, published: datetime) -> bool:
+    """Results, their presentation and the call's transcript are filed within weeks of the quarter's end, never a year later."""
+    return 3 <= (published.date() - period_end).days <= 150
+
+
+def correct_periods() -> list[dict]:
+    """Documents from the exchange that were filed automatically under a quarter their filing date rules out are filed again."""
+    out = []
+    for d in duck.rows("SELECT id, filename, doc_type, period_end, published_at FROM documents WHERE filed_by = 'auto' AND period_type = 'Q' "
+                       "AND published_at IS NOT NULL AND doc_type IN ('concall_transcript', 'presentation', 'results')"):
+        if _fits_filing(d["period_end"], d["published_at"]):
+            continue
+        head = "\n".join(r["text"] for r in duck.rows("SELECT text FROM document_pages WHERE doc_id = ? AND page <= 3 ORDER BY page", [d["id"]]))
+        end, kind, why = guess_period(d["filename"] or "", head, d["doc_type"], d["published_at"])
+        if end and end != d["period_end"]:
+            row = duck.one("SELECT filing_evidence FROM documents WHERE id = ?", [d["id"]]) or {}
+            evidence = {**json.loads(row.get("filing_evidence") or "{}"), "period": f"{why}; it was filed under {d['period_end']:%b %Y}, which its filing date rules out"}
+            duck.cursor().execute("UPDATE documents SET period_end = ?, period_type = ?, filing_evidence = ? WHERE id = ?", [end, kind, json.dumps(evidence), d["id"]])
+            out.append({"id": d["id"], "from": d["period_end"], "to": end})
+    return out
+
+
 def guess_period(filename: str, head: str, doc_type: str, published: datetime | None = None) -> tuple[date | None, str | None, str | None]:
     """(period end, 'Q' or 'A', evidence). Indian financial year: Q1 = Apr-Jun, FY27 ends 31 Mar 2027."""
     text = re.sub(r"[_]+", " ", filename) + "\n" + head[:8000]
-    m = re.search(r"\bQ\s?([1-4])\s*[,\-–]?\s*(?:of\s+)?F\.?Y\.?\s*'?\s?(\d{4}|\d{2})(?:\s*[-–/]\s*(\d{4}|\d{2}))?\b", text, flags=re.I)
-    if m:
-        fy = _fy_end_year(m.group(2), m.group(3))
+    timely = published is not None and doc_type in ("concall_transcript", "presentation", "results")
+    for q_m in re.finditer(r"\bQ\s?([1-4])\s*[,\-–]?\s*(?:of\s+)?F\.?Y\.?\s*'?\s?(\d{4}|\d{2})(?:\s*[-–/]\s*(\d{4}|\d{2}))?\b", text, flags=re.I):
+        fy = _fy_end_year(q_m.group(2), q_m.group(3))
         if fy:
-            q = int(m.group(1))
+            q = int(q_m.group(1))
             month = [6, 9, 12, 3][q - 1]
-            return _month_end(fy if month == 3 else fy - 1, month), "Q", f"'{' '.join(m.group(0).split())}'"
+            end = _month_end(fy if month == 3 else fy - 1, month)
+            if timely and published is not None and not _fits_filing(end, published):
+                continue                                      # "Q2 of FY 2025" in the letter of a call held in November 2025: read on
+            return end, "Q", f"'{' '.join(q_m.group(0).split())}'"
     m = re.search(r"(quarter|half[\s-]year|nine[\s-]months?|year)(?:\s+and\s+(?:half[\s-]year|nine[\s-]months?|year))?\s+ended\s+(?:on\s+)?"
                   r"(?:(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9}),?\s+(\d{4})|([A-Za-z]{3,9})\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4}))",
                   text, flags=re.I)

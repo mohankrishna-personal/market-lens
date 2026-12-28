@@ -485,6 +485,9 @@ def refresh_company(isin: str, symbol: str, api: NseFilings | None = None, depth
         bases=("C", "S") if full or has_consolidated is None else (("C",) if has_consolidated else ("S",)),
         annual_bases=() if full or not has_consolidated else ("S",),
         include_old=True, old_years=8 if full else 6, state=state)
+    from . import annual_check
+
+    out["results"]["quarantined"] += annual_check.recheck(isin)      # the new quarters may disprove a fallback source's years
     out["shareholding"] = load_company_shareholding(isin, symbol, api, quarters=12 if full else 2, state=state)
     try:
         out["pledge_rows"] = load_company_pledge(isin, symbol, api)

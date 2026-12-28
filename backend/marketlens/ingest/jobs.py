@@ -374,6 +374,19 @@ def job_alerts(state: JobState, alert_id: int | None = None) -> dict:
     return alerts.evaluate_all(state, only=alert_id)
 
 
+def job_annual_check(state: JobState) -> dict:
+    """Quarantine stored yearly figures of a fallback source that contradict the company's own quarters."""
+    from ..services import snapshot
+    from . import annual_check
+
+    state.progress = "comparing yearly figures with the quarters"
+    stats = annual_check.recheck_all()
+    if stats["companies_held_back"] and not state.cancel.is_set():
+        state.progress = "rebuilding screener snapshot"
+        stats["snapshot_rows"] = snapshot.rebuild()
+    return stats
+
+
 JOBS: dict[str, tuple[str, Callable]] = {
     "eod_update": ("End-of-day update (catch up missed days)", job_eod_update),
     "backfill": ("Backfill price history", job_backfill),
@@ -389,6 +402,7 @@ JOBS: dict[str, tuple[str, Callable]] = {
     "market_history": ("Market Pulse history (participant and option open interest, two years)", job_market_history),
     "alerts": ("Check alerts now", job_alerts),
     "old_results": ("Re-read results filed before XBRL (banks, NBFCs and FY2018 layouts; from the cache)", job_old_results),
+    "annual_check": ("Check yearly figures against the quarters", job_annual_check),
 }
 
 
@@ -530,6 +544,10 @@ class JobRunner:
 
             if filings.old_annuals_pending():
                 self.submit("old_results")       # a newer results-viewer reader: re-read those years once, from the cache
+            from . import annual_check
+
+            if annual_check.pending():
+                self.submit("annual_check")      # yearly figures stored before they were checked against the quarters
         except Exception:
             log.error("startup catch-up check failed:\n%s", traceback.format_exc())
         last_attempt: datetime | None = None

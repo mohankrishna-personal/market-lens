@@ -209,6 +209,8 @@ export interface Financials {
   source?: string | null;
   status?: Status;
   ttm_label?: string | null;
+  /** Yearly figures of a fallback source that contradicted the company's own quarters and are in quarantine. */
+  held_back?: { scope: "all" | "sales"; reason: string } | null;
   notes?: string[];
 }
 
@@ -239,6 +241,7 @@ export interface RatiosView {
   cf_period?: string | null;
   years_available?: number;
   retrieved_at?: string | null;
+  held_back?: string | null;
 }
 
 export interface RefreshResult {

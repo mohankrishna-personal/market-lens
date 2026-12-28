@@ -17,6 +17,14 @@ from ..db import duck
 FLOW_ITEMS = [k for k, v in LINE_ITEMS.items() if v[1] in FLOW_STATEMENTS and v[2] == "INR_CR"]
 
 
+@dataclass(frozen=True)
+class HeldBack:
+    """A fallback source's yearly figures were quarantined (`ingest/annual_check.py`): what is missing, and why."""
+    scope: str                                   # all | sales
+    year_end: date
+    reason: str
+
+
 @dataclass
 class CompanyFacts:
     isin: str
@@ -27,6 +35,7 @@ class CompanyFacts:
     sources: dict[tuple[str, date], set[str]] = field(default_factory=dict)   # (period_type, period_end) -> sources
     statuses: set[str] = field(default_factory=set)
     filed: dict[tuple[str, date], tuple] = field(default_factory=dict)        # (period_type, period_end) -> (filed_at, basis)
+    held_back: HeldBack | None = None
 
     # ---- periods
     def annual_periods(self) -> list[date]:
@@ -49,6 +58,19 @@ class CompanyFacts:
         if "imported" in self.statuses:
             return "imported"
         return "reported"
+
+    def gap(self) -> HeldBack | None:
+        """Why yearly figures are missing, while they are: a filing or an import for that year fills the gap."""
+        h = self.held_back
+        if h is None or num(self.annual.get(h.year_end, {}).get("revenue")) is not None:
+            return None
+        return h
+
+    def sales_item(self, financial_kind: str | None) -> str:
+        """The line that stands for sales. Some lenders' statements give interest earned and no total income."""
+        lender = financial_kind in ("bank", "nbfc")
+        has_total = any(num(items.get("revenue")) is not None for items in self.annual.values())
+        return "interest_earned" if lender and not has_total and self.gap() is None else "revenue"
 
     # ---- trailing twelve months
     def ttm(self) -> tuple[dict, str | None, str]:
@@ -172,6 +194,22 @@ _SELECT = ("SELECT isin, basis, period_type, period_end, line_item, CAST(value A
            "filed_at, filed_at_basis FROM fundamentals_best")
 
 
+def _with_held_back(facts: dict[str, CompanyFacts], isin: str | None = None) -> dict[str, CompanyFacts]:
+    for r in duck.rows(f"SELECT isin, basis, scope, year_end, reason FROM held_back {'WHERE isin = ?' if isin else ''}", [isin] if isin else []):
+        cf = facts.get(r["isin"])
+        if cf is not None and cf.basis == r["basis"]:
+            cf.held_back = HeldBack(r["scope"], r["year_end"], r["reason"])
+    return facts
+
+
+def without_yearly_figures() -> dict[str, str]:
+    """isin -> why, for companies whose whole yearly statement is held back and nothing has filled the gap."""
+    return {r["isin"]: r["reason"] for r in duck.rows(
+        "SELECT h.isin, h.reason FROM held_back h WHERE h.scope = 'all' AND NOT EXISTS (SELECT 1 FROM fundamentals f "
+        "WHERE f.isin = h.isin AND f.basis = h.basis AND f.period_type = 'A' AND f.period_end = h.year_end AND f.line_item = 'revenue' "
+        "AND f.value IS NOT NULL AND f.status <> 'demo')")}
+
+
 def load_all(as_of: date | None = None) -> dict[str, CompanyFacts]:
     """Facts for every company. With `as_of`, only what had been filed by that date (point-in-time)."""
     cur = duck.cursor()
@@ -179,7 +217,7 @@ def load_all(as_of: date | None = None) -> dict[str, CompanyFacts]:
         cur.execute(_SELECT)
     else:
         cur.execute(_SELECT + " WHERE filed_at IS NOT NULL AND CAST(filed_at AS DATE) <= ?", [as_of])
-    return _group(cur.fetchall())
+    return _with_held_back(_group(cur.fetchall()))
 
 
 def load_company(isin: str, basis: str | None = None, prefer: str | None = None) -> CompanyFacts | None:
@@ -195,10 +233,10 @@ def load_company(isin: str, basis: str | None = None, prefer: str | None = None)
         picked = [r for r in rows if r[1] == basis]
         if not picked:
             return None
-        cf = _group(picked)[isin]
+        cf = _with_held_back(_group(picked), isin)[isin]
         cf.bases_available = available
         return cf
-    return _group(rows, prefer)[isin]
+    return _with_held_back(_group(rows, prefer), isin)[isin]
 
 
 # ----------------------------------------------------------------------------- contexts
@@ -208,6 +246,7 @@ def current_ctx(cf: CompanyFacts, price: float | None, shares: float | None, mar
     pl, pl_label, _ = cf.ttm()
     bs, bs_date = cf.latest_bs()
     cash, cf_date = cf.latest_cf()
+    h = cf.gap()
     return ratios.Ctx(
         pl=pl, cf=cash, bs=bs, bs_prev=cf.bs_year_before(bs_date), price=price, shares=shares,
         market_cap=market_cap_cr, pl_period=pl_label,
@@ -215,6 +254,7 @@ def current_ctx(cf: CompanyFacts, price: float | None, shares: float | None, mar
         cf_period=f"FY to {period_label('A', cf_date)}" if cf_date else None,
         basis=cf.basis, source=cf.source_label(), status=cf.status(), financial_kind=financial_kind,
         eps_growth_3y=eps_growth_3y, dividend_amount=cf.latest_dividend(),
+        gap=h.reason if h else None, gap_sales_only=h is not None and h.scope == "sales",
     )
 
 

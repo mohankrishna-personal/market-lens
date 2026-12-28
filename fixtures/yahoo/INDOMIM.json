@@ -1,0 +1,159 @@
+{
+ "symbol": "INDOMIM",
+ "ticker": "INDOMIM.NS",
+ "retrieved_at": "2026-12-16T18:25:05+00:00",
+ "income_a": {
+  "2026-03-31": {
+   "Normalized EBITDA": 1073441000.0,
+   "Reconciled Depreciation": 220064000.0,
+   "Interest Expense": 114649000.0,
+   "Net Income": 533543000.0,
+   "Tax Provision": 200197000.0,
+   "Pretax Income": 733740000.0,
+   "Operating Income": 850859000.0,
+   "Operating Revenue": 4141056000.0
+  },
+  "2025-03-31": {
+   "Normalized EBITDA": 965141000.0,
+   "Reconciled Depreciation": 198809000.0,
+   "Interest Expense": 96490000.0,
+   "Net Income": 423734000.0,
+   "Tax Provision": 157269000.0,
+   "Pretax Income": 581003000.0,
+   "Operating Income": 733788000.0,
+   "Operating Revenue": 3278469000.0
+  },
+  "2024-03-31": {
+   "Normalized EBITDA": 713989000.0,
+   "Reconciled Depreciation": 174364000.0,
+   "Interest Expense": 83251000.0,
+   "Net Income": 283734000.0,
+   "Tax Provision": 151471000.0,
+   "Pretax Income": 435205000.0,
+   "Operating Income": 569098000.0,
+   "Operating Revenue": 2840491000.0
+  },
+  "2023-03-31": {
+   "Normalized EBITDA": 842311000.0,
+   "Reconciled Depreciation": 150988000.0,
+   "Interest Expense": 69428000.0,
+   "Net Income": 462693000.0,
+   "Tax Provision": 156178000.0,
+   "Pretax Income": 618871000.0,
+   "Operating Income": 634708000.0,
+   "Operating Revenue": 2665321000.0
+  }
+ },
+ "income_q": {
+  "2026-09-30": {
+   "Normalized EBITDA": 3936880000.0,
+   "Reconciled Depreciation": 572170000.0,
+   "Interest Expense": 269770000.0,
+   "Net Income": 2151850000.0,
+   "Tax Provision": 943090000.0,
+   "Pretax Income": 3094940000.0,
+   "Operating Income": 3226310000.0,
+   "Operating Revenue": 12718420000.0
+  },
+  "2026-06-30": {
+   "Normalized EBITDA": 4097200000.0,
+   "Reconciled Depreciation": 578700000.0,
+   "Interest Expense": 265650000.0,
+   "Net Income": 2401220000.0,
+   "Tax Provision": 851630000.0,
+   "Pretax Income": 3252850000.0,
+   "Operating Income": 3486450000.0,
+   "Operating Revenue": 12187420000.0
+  },
+  "2025-09-30": {
+   "Normalized EBITDA": 3352910000.0,
+   "Reconciled Depreciation": 492340000.0,
+   "Interest Expense": 441000000.0,
+   "Net Income": 1076200000.0,
+   "Tax Provision": 416730000.0,
+   "Pretax Income": 1492930000.0,
+   "Operating Income": 2598570000.0,
+   "Operating Revenue": 11126530000.0
+  },
+  "2025-06-30": {
+   "Normalized EBITDA": 3397970000.0,
+   "Reconciled Depreciation": 488190000.0,
+   "Interest Expense": 455290000.0,
+   "Net Income": 1824100000.0,
+   "Tax Provision": 630390000.0,
+   "Pretax Income": 2454490000.0,
+   "Operating Income": 2779060000.0,
+   "Operating Revenue": 11140980000.0
+  }
+ },
+ "balance_a": {
+  "2026-03-31": {
+   "Ordinary Shares Number": 484150000.0,
+   "Total Debt": 1367953000.0,
+   "Stockholders Equity": 2819554000.0,
+   "Common Stock": 48415000.0,
+   "Total Assets": 4897333000.0,
+   "Cash And Cash Equivalents": 389562000.0
+  },
+  "2025-03-31": {
+   "Ordinary Shares Number": 484150000.0,
+   "Total Debt": 1433254000.0,
+   "Stockholders Equity": 2199434000.0,
+   "Common Stock": 48203000.0,
+   "Total Assets": 4140841000.0,
+   "Cash And Cash Equivalents": 174619000.0
+  },
+  "2024-03-31": {
+   "Ordinary Shares Number": 484150000.0,
+   "Total Debt": 1271736000.0,
+   "Stockholders Equity": 2050511000.0,
+   "Common Stock": 48203000.0,
+   "Total Assets": 3757513000.0,
+   "Cash And Cash Equivalents": 232857000.0
+  },
+  "2023-03-31": {
+   "Ordinary Shares Number": 484150000.0,
+   "Total Debt": 984311000.0,
+   "Stockholders Equity": 1999563000.0,
+   "Common Stock": 47989000.0,
+   "Total Assets": 3380446000.0,
+   "Cash And Cash Equivalents": 331453000.0
+  }
+ },
+ "balance_q": {
+  "2026-09-30": {
+   "Ordinary Shares Number": 494480907.0,
+   "Total Debt": 13812880000.0,
+   "Stockholders Equity": 34565770000.0,
+   "Common Stock": 494480000.0,
+   "Total Assets": 56944770000.0,
+   "Cash And Cash Equivalents": 4659680000.0
+  }
+ },
+ "cash_a": {
+  "2026-03-31": {
+   "Capital Expenditure": -417265000.0,
+   "Operating Cash Flow": 1077241000.0
+  },
+  "2025-03-31": {
+   "Capital Expenditure": -376206000.0,
+   "Operating Cash Flow": 506271000.0
+  },
+  "2024-03-31": {
+   "Capital Expenditure": -376050000.0,
+   "Operating Cash Flow": 458334000.0
+  },
+  "2023-03-31": {
+   "Capital Expenditure": -401114000.0,
+   "Operating Cash Flow": 605715000.0
+  }
+ },
+ "cash_q": {},
+ "info": {
+  "longName": "INDO-MIM Limited",
+  "sector": "Industrials",
+  "industry": "Metal Fabrication",
+  "financialCurrency": "INR",
+  "currency": "INR"
+ }
+}

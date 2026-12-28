@@ -19,7 +19,9 @@ import summaryFx from "./__fixtures__/summary_q2.json";
 import { AnswerView, ScreenProposal } from "./Assistant";
 import { termMarks } from "./DocumentView";
 import { Documents } from "./Documents";
+import { ConcallGuidance } from "./Guidance";
 import type { AnswerResult } from "./types";
+import { NAV } from "@/lib/nav";
 
 interface Call { url: string; path: string; method: string; body: any }
 let calls: Call[] = [];
@@ -71,7 +73,8 @@ function mount(path: string, element?: ReactNode) {
   const str = (v: unknown) => (typeof v === "string" ? v : undefined);
   const routes = [
     createRoute({ getParentRoute: () => root, path: "/documents", component: element ? () => <>{element}</> : Documents,
-      validateSearch: (s: Record<string, unknown>) => ({ tab: str(s.tab), q: str(s.q), doc: str(s.doc), page: s.page === undefined ? undefined : Number(s.page), company: str(s.company), ask: str(s.ask) }) }),
+      validateSearch: (s: Record<string, unknown>) => ({ tab: str(s.tab), q: str(s.q), doc: str(s.doc), page: s.page === undefined ? undefined : Number(s.page), company: str(s.company), ask: str(s.ask), from: str(s.from) }) }),
+    createRoute({ getParentRoute: () => root, path: "/guidance", component: ConcallGuidance, validateSearch: (s: Record<string, unknown>) => ({ company: str(s.company) }) }),
     createRoute({ getParentRoute: () => root, path: "/company/$id", component: () => <div>company page</div> }),
     createRoute({ getParentRoute: () => root, path: "/screener", component: () => <div>screener page</div>, validateSearch: (s: Record<string, unknown>) => ({ draft: str(s.draft) }) }),
   ];
@@ -229,10 +232,10 @@ describe("Documents & AI: answers", () => {
   });
 });
 
-describe("Documents & AI: concall guidance", () => {
+describe("Concall Guidance: one company", () => {
   // The fixture is the backend's own table for Laurus Labs' five real calls (Q2 FY26 to Q2 FY27), read on 26 Dec 2026.
   it("lines the calls up, marks the changes and links every quotation to its page", async () => {
-    mount("/documents?tab=guidance&company=LAURUSLABS");
+    mount("/guidance?company=LAURUSLABS");
     const table = await screen.findByRole("table", { name: /Guidance by quarter: Laurus Labs/ });
     expect(within(table).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(
       expect.arrayContaining([expect.stringContaining("Q2 FY26 call"), expect.stringContaining("Q2 FY27 call")]));
@@ -260,7 +263,7 @@ describe("Documents & AI: concall guidance", () => {
       if (c.path.endsWith("/api/ai/jobs/j1")) return { id: "j1", kind: "guidance", status: "unavailable", progress: "", elapsed: 2, error: "Ollama is not installed or could not be started." };
       return undefined;
     };
-    mount("/documents?tab=guidance&company=LAURUSLABS");
+    mount("/guidance?company=LAURUSLABS");
     fireEvent.click(await screen.findByRole("button", { name: "Read the last five calls" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Ollama is not installed");
     expect(calls.filter((c) => c.method === "POST").map((c) => c.path)).toEqual(["/api/guidance/LAURUSLABS"]);
@@ -268,10 +271,29 @@ describe("Documents & AI: concall guidance", () => {
   });
 });
 
-describe("Documents & AI: the guidance grid", () => {
+describe("Concall Guidance: its place in the app", () => {
+  it("sits right under the Dashboard in the menu, and is no longer a tab of Documents & AI", async () => {
+    expect(NAV.slice(0, 2).map((n) => [n.title, n.path])).toEqual([["Dashboard", "/"], ["Concall Guidance", "/guidance"]]);
+    mount("/documents");
+    expect((await screen.findAllByRole("tab")).map((t) => t.textContent)).toEqual(["Library", "Search", "AI assistant"]);
+    cleanup();
+    mount("/guidance");
+    expect(await screen.findByRole("heading", { name: "Concall Guidance", level: 1 })).toBeInTheDocument();
+  });
+
+  it("leads back from a transcript to the company it was opened from, also after turning a page", async () => {
+    const router = mount("/documents?doc=075c98ba6154dbb2&page=5&from=guidance&company=LAURUSLABS");
+    fireEvent.click(await screen.findByRole("button", { name: "Next page" }));
+    await waitFor(() => expect(router.state.location.search).toMatchObject({ page: 6, from: "guidance", company: "LAURUSLABS" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Back to Concall Guidance" }));
+    expect(await screen.findByRole("table", { name: /Guidance by quarter: Laurus Labs/ })).toBeInTheDocument();
+  });
+});
+
+describe("Concall Guidance: the grid", () => {
   // The fixture is the backend's own grid for real calls: Arisinfra, Emcure and Laurus Labs, Q2 FY26 to Q2 FY27, read on 26 Dec 2026.
   const row = (metric: string, company = "Emcure") => within((screen.getByRole("link", { name: new RegExp(company) }).closest("tbody") as HTMLElement).querySelectorAll("tr")[["Sales", "Margin", "Profit"].indexOf(metric)] as HTMLElement);
-  const grid = async () => { mount("/documents?tab=guidance"); return screen.findByRole("table", { name: "Guidance by company and quarter" }); };
+  const grid = async () => { mount("/guidance"); return screen.findByRole("table", { name: "Guidance by company and quarter" }); };
 
   it("shows Emcure's guidance as its management gave it, one short figure a cell", async () => {
     await grid();
@@ -348,7 +370,7 @@ describe("Documents & AI: the guidance grid", () => {
       if (c.path.endsWith("/api/guidance/queue/stop")) return { stopping: true };
       return undefined;
     };
-    mount("/documents?tab=guidance");
+    mount("/guidance");
     fireEvent.click(await screen.findByRole("button", { name: "Read them" }));
     expect(await screen.findByText(/EMCURE \(1 of 3\)/)).toBeInTheDocument();
     expect(calls.find((c) => c.method === "POST")?.body).toEqual({ source: "read", quarters: 5 });

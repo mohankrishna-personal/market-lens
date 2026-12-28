@@ -1,0 +1,193 @@
+{
+ "symbol": "NFL",
+ "ticker": "NFL.NS",
+ "retrieved_at": "2026-12-14T21:07:37+00:00",
+ "income_a": {
+  "2026-03-31": {
+   "Normalized EBITDA": 9064400000.0,
+   "Reconciled Depreciation": 4053500000.0,
+   "Interest Expense": 2488000000.0,
+   "Net Income": 2114900000.0,
+   "Tax Provision": 630200000.0,
+   "Pretax Income": 2745100000.0,
+   "Operating Income": 4403400000.0,
+   "Operating Revenue": 62326900000.0
+  },
+  "2025-03-31": {
+   "Normalized EBITDA": 7783900000.0,
+   "Reconciled Depreciation": 3730000000.0,
+   "Interest Expense": 2250800000.0,
+   "Net Income": 1839800000.0,
+   "Tax Provision": 278200000.0,
+   "Pretax Income": 2118000000.0,
+   "Operating Income": 2576900000.0,
+   "Operating Revenue": 58962200000.0
+  },
+  "2024-03-31": {
+   "Normalized EBITDA": 7061300000.0,
+   "Reconciled Depreciation": 3616800000.0,
+   "Interest Expense": 2662100000.0,
+   "Net Income": 1500500000.0,
+   "Tax Provision": 237800000.0,
+   "Pretax Income": 1738300000.0,
+   "Operating Income": 2040700000.0,
+   "Operating Revenue": 75481100000.0
+  },
+  "2023-03-31": {
+   "Normalized EBITDA": 14571200000.0,
+   "Reconciled Depreciation": 3528400000.0,
+   "Interest Expense": 3008000000.0,
+   "Net Income": 4583300000.0,
+   "Tax Provision": 1536700000.0,
+   "Pretax Income": 6120000000.0,
+   "Operating Income": 10305400000.0,
+   "Operating Revenue": 71168400000.0
+  }
+ },
+ "income_q": {
+  "2026-09-30": {
+   "Normalized EBITDA": 1824200000.0,
+   "Reconciled Depreciation": 1034300000.0,
+   "Interest Expense": 745700000.0,
+   "Net Income": 61200000.0,
+   "Tax Provision": -17000000.0,
+   "Pretax Income": 44200000.0,
+   "Operating Income": 346400000.0,
+   "Operating Revenue": 58139400000.0
+  },
+  "2026-06-30": {
+   "Normalized EBITDA": 3207100000.0,
+   "Reconciled Depreciation": 1036000000.0,
+   "Interest Expense": 793000000.0,
+   "Net Income": 1133800000.0,
+   "Tax Provision": 244300000.0,
+   "Pretax Income": 1378100000.0,
+   "Operating Income": 1632100000.0,
+   "Operating Revenue": 45003900000.0
+  },
+  "2026-03-31": {
+   "Normalized EBITDA": 3664900000.0,
+   "Reconciled Depreciation": 998000000.0,
+   "Interest Expense": 766800000.0,
+   "Net Income": 1515400000.0,
+   "Tax Provision": 384700000.0,
+   "Pretax Income": 1900100000.0,
+   "Operating Income": 2211400000.0,
+   "Operating Revenue": 43471900000.0
+  },
+  "2025-12-31": {
+   "Normalized EBITDA": 3546700000.0,
+   "Reconciled Depreciation": 1104500000.0,
+   "Interest Expense": 717200000.0,
+   "Net Income": 1352000000.0,
+   "Tax Provision": 373000000.0,
+   "Pretax Income": 1725000000.0,
+   "Operating Income": 1854200000.0,
+   "Operating Revenue": 68697500000.0
+  },
+  "2025-09-30": {
+   "Normalized EBITDA": 1178500000.0,
+   "Reconciled Depreciation": 990200000.0,
+   "Interest Expense": 547500000.0,
+   "Net Income": -358100000.0,
+   "Tax Provision": -1100000.0,
+   "Pretax Income": -359200000.0,
+   "Operating Income": 291700000.0,
+   "Operating Revenue": 67630700000.0
+  }
+ },
+ "balance_a": {
+  "2026-03-31": {
+   "Ordinary Shares Number": 490578400.0,
+   "Total Debt": 39637000000.0,
+   "Stockholders Equity": 28409800000.0,
+   "Common Stock": 4905800000.0,
+   "Total Assets": 117243100000.0,
+   "Cash And Cash Equivalents": 539700000.0
+  },
+  "2025-03-31": {
+   "Ordinary Shares Number": 490578400.0,
+   "Total Debt": 20010500000.0,
+   "Stockholders Equity": 27158100000.0,
+   "Common Stock": 4905800000.0,
+   "Total Assets": 93108700000.0,
+   "Cash And Cash Equivalents": 156400000.0
+  },
+  "2024-03-31": {
+   "Ordinary Shares Number": 490578400.0,
+   "Total Debt": 40907300000.0,
+   "Stockholders Equity": 25452600000.0,
+   "Common Stock": 4905800000.0,
+   "Total Assets": 111965900000.0,
+   "Cash And Cash Equivalents": 299300000.0
+  },
+  "2023-03-31": {
+   "Ordinary Shares Number": 490578400.0,
+   "Total Debt": 39929900000.0,
+   "Stockholders Equity": 25326400000.0,
+   "Common Stock": 4905800000.0,
+   "Total Assets": 125249000000.0,
+   "Cash And Cash Equivalents": 132100000.0
+  }
+ },
+ "balance_q": {
+  "2026-09-30": {
+   "Ordinary Shares Number": 490578400.0,
+   "Total Debt": 45671500000.0,
+   "Stockholders Equity": 29105400000.0,
+   "Common Stock": 4905800000.0,
+   "Total Assets": 156038300000.0,
+   "Cash And Cash Equivalents": 632900000.0
+  },
+  "2026-03-31": {
+   "Ordinary Shares Number": 490578400.0,
+   "Total Debt": 39637000000.0,
+   "Stockholders Equity": 28409800000.0,
+   "Common Stock": 4905800000.0,
+   "Total Assets": 117243100000.0,
+   "Cash And Cash Equivalents": 539700000.0
+  },
+  "2025-09-30": {
+   "Ordinary Shares Number": 490578400.0,
+   "Total Debt": 45370600000.0,
+   "Stockholders Equity": 25645000000.0,
+   "Common Stock": 4905800000.0,
+   "Total Assets": 132844900000.0,
+   "Cash And Cash Equivalents": 555700000.0
+  },
+  "2025-03-31": {
+   "Ordinary Shares Number": 490578400.0,
+   "Total Debt": 20010500000.0,
+   "Stockholders Equity": 27158100000.0,
+   "Common Stock": 4905800000.0,
+   "Total Assets": 93108700000.0,
+   "Cash And Cash Equivalents": 156400000.0
+  }
+ },
+ "cash_a": {
+  "2026-03-31": {
+   "Capital Expenditure": -2278600000.0,
+   "Operating Cash Flow": -13417500000.0
+  },
+  "2025-03-31": {
+   "Capital Expenditure": -2040300000.0,
+   "Operating Cash Flow": 25928500000.0
+  },
+  "2024-03-31": {
+   "Capital Expenditure": -2924700000.0,
+   "Operating Cash Flow": 6681100000.0
+  },
+  "2023-03-31": {
+   "Capital Expenditure": -2082900000.0,
+   "Operating Cash Flow": -3331600000.0
+  }
+ },
+ "cash_q": {},
+ "info": {
+  "longName": "National Fertilizers Limited",
+  "sector": "Basic Materials",
+  "industry": "Agricultural Inputs",
+  "financialCurrency": "INR",
+  "currency": "INR"
+ }
+}

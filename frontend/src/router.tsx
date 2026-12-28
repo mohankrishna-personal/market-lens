@@ -1,4 +1,4 @@
-import { createRootRoute, createRoute, createRouter, lazyRouteComponent } from "@tanstack/react-router";
+import { createRootRoute, createRoute, createRouter, lazyRouteComponent, redirect } from "@tanstack/react-router";
 import { AppShell } from "@/components/AppShell";
 import { EmptyState, ErrorState } from "@/components/States";
 import { Dashboard } from "@/pages/Dashboard";
@@ -61,6 +61,12 @@ export interface DocumentsSearch {
   page?: number;
   company?: string;
   ask?: string;
+  /** "guidance" when a transcript was opened from Concall Guidance, so its back link returns there (to `company`, if any). */
+  from?: string;
+}
+/** /guidance?company=EMCURE : everything one company's management said; without it, the grid of companies. */
+export interface GuidanceSearch {
+  company?: string;
 }
 /** /news?list=3&category=results : the timeline for one watchlist and/or one kind of announcement. */
 export interface NewsSearch {
@@ -184,6 +190,19 @@ const routes = [
       page: s.page !== undefined && Number.isFinite(Number(s.page)) ? Number(s.page) : undefined,
       company: typeof s.company === "string" ? s.company : undefined,
       ask: typeof s.ask === "string" ? s.ask : undefined,
+      from: s.from === "guidance" ? "guidance" : undefined,
+    }),
+    // Concall Guidance was a tab here at first: its old address still works.
+    beforeLoad: ({ search }) => {
+      if (search.tab === "guidance") throw redirect({ to: "/guidance", search: { company: search.company } });
+    },
+  }),
+  createRoute({
+    getParentRoute: () => rootRoute,
+    path: "/guidance",
+    component: lazyRouteComponent(() => import("@/pages/documents/Guidance"), "ConcallGuidance"),
+    validateSearch: (s: Record<string, unknown>): GuidanceSearch => ({
+      company: typeof s.company === "string" ? s.company : typeof s.company === "number" && Number.isFinite(s.company) ? String(s.company) : undefined,
     }),
   }),
 ];

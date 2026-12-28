@@ -109,6 +109,8 @@ class Ctx:
     financial_kind: str | None = None             # bank | nbfc | insurance | None
     eps_growth_3y: float | None = None            # % CAGR, for PEG
     dividend_amount: float | None = None          # INR crore, latest year
+    gap: str | None = None                        # why the source's yearly figures are missing, when they were held back
+    gap_sales_only: bool = False                  # only the sales line was held back
 
     @property
     def is_lender(self) -> bool:
@@ -306,6 +308,11 @@ def compute(ctx: Ctx) -> dict[str, Metric]:
         put("p_abv", div(mcap, abv) if (abv or 0) > 0 else None, "x", {"market_cap": mcap, "shareholders_funds": equity, "net_npa": nnpa}, bp_)
         for key in ("gnpa_pct", "nnpa_pct", "casa_pct", "car_pct", "cet1_pct"):
             put(key, bs.get(key), "pct", {key: bs.get(key)}, bp_, reason="not reported by the loaded source")
+    if ctx.gap:
+        for m in out.values():
+            missing = m.inputs.get("sales", 0.0) is None if ctx.gap_sales_only else any(num(v) is None for v in m.inputs.values())
+            if m.value is None and missing and (m.reason or "").startswith("missing input"):
+                m.reason = f"{m.reason}. {ctx.gap}"
     return out
 
 

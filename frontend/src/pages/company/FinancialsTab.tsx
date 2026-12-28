@@ -52,8 +52,8 @@ function ToggleChip({ on, onClick, children, title }: { on: boolean; onClick: ()
   );
 }
 
-function StatementTable({ st, periods, opts, view, basis, picked, onPick }: {
-  st: Statement; periods: Period[]; opts: Options; view: View; basis: Basis | undefined;
+function StatementTable({ st, periods, opts, view, basis, held, picked, onPick }: {
+  st: Statement; periods: Period[]; opts: Options; view: View; basis: Basis | undefined; held: Financials["held_back"];
   picked: string | null; onPick: (row: StatementRow) => void;
 }) {
   const formulas = useFormulas();
@@ -142,10 +142,13 @@ function StatementTable({ st, periods, opts, view, basis, picked, onPick }: {
                   const v = row.values[i];
                   const src = p.sources.length ? p.sources.join(", ") : "not recorded";
                   const base = `${row.label} · ${p.type === "TTM" ? "TTM" : p.label} · ${basisName} · source: ${src}`;
+                  // Yearly sales held back as wrong: say so on the sales line and on the margin worked out from it.
+                  const why = held && p.type === "A" && (held.scope === "all" || row.key === "revenue" || row.key === "opm")
+                    ? held.reason : "not reported by the loaded source for this period";
                   return (
                     <Fragment key={`${p.label}-${i}`}>
                       <td className={cn(tdBase, "num text-right", total && "font-semibold", row.kind === "pct" && "text-muted", v === null && "dash")}
-                        title={v === null ? `${base} · not reported by the loaded source for this period` : base}>
+                        title={v === null ? `${base} · ${why}` : base}>
                         {cellText(v, row.unit)}
                       </td>
                       {opts.yoy ? <td className={cn(tdBase, "text-right text-[11.5px]")}>{row.yoy ? <Growth v={row.yoy[i]} /> : null}</td> : null}
@@ -261,7 +264,9 @@ export function FinancialsTab({ head, basis, onBasis }: { head: CompanyHeader; b
       {periods.length === 0 ? (
         <div className="rounded-xl border border-line bg-surface">
           <EmptyState title={`No ${view === "quarterly" ? "quarterly" : "annual"} periods loaded`}>
-            The loaded source has no {view === "quarterly" ? "quarterly results" : "annual statements"} for this company on a {BASIS_NAME[activeBasis ?? "C"].toLowerCase()} basis.
+            {view !== "quarterly" && fin.held_back
+              ? `${fin.held_back.reason} The quarterly results are not affected.`
+              : `The loaded source has no ${view === "quarterly" ? "quarterly results" : "annual statements"} for this company on a ${BASIS_NAME[activeBasis ?? "C"].toLowerCase()} basis.`}
           </EmptyState>
         </div>
       ) : null}
@@ -275,7 +280,7 @@ export function FinancialsTab({ head, basis, onBasis }: { head: CompanyHeader; b
                 <FinChart title={row.label} unit={row.unit} labels={labels} values={row.values} />
               </div>
             ) : null}
-            <StatementTable st={st} periods={periods} opts={opts} view={view} basis={activeBasis} picked={row ? row.key : null}
+            <StatementTable st={st} periods={periods} opts={opts} view={view} basis={activeBasis} held={fin.held_back} picked={row ? row.key : null}
               onPick={(r) => setPicked({ stmt: st.key, key: r.key })} />
           </Card>
         );

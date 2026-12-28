@@ -18,7 +18,7 @@ back-off, a local raw cache, incremental updates only. A 403 is respected.
 | Security list | NSE `EQUITY_L.csv` | `nse.equity_list` | current | end-of-day | |
 | Index constituents and industry | NSE index list CSVs | `nse.index_lists.*` | current | end-of-day | 19 lists; Nifty Total Market gives industry for 750 companies. |
 | BSE prices, scrip codes | BSE CM-UDiFF bhavcopy | `bse.bhav_udiff` | Jul 2024 onwards | end-of-day | BSE-only companies and the ISIN ↔ scrip-code map. No delivery data. |
-| Fundamentals (fallback), sector/industry, short profile | Yahoo Finance through `yfinance` | `yahoo.*` | about 5 years annual, 5–6 quarters | delayed | Unofficial aggregator. Basis not stated (treated as consolidated). No filing dates. USD reporters are quarantined. |
+| Fundamentals (fallback), sector/industry, short profile | Yahoo Finance through `yfinance` | `yahoo.*` | about 5 years annual, 5–6 quarters | delayed | Unofficial aggregator. Basis not stated (treated as consolidated). No filing dates. USD reporters are quarantined, and so are yearly figures that contradict the company's own quarters (decision 105). |
 | Fundamentals from my files | CSV / Excel import | n/a | whatever the file holds | imported | Includes the "Data Sheet" of a workbook exported from my own Screener.in account. |
 
 ## In use (Phase 2)

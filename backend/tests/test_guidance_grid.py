@@ -70,7 +70,7 @@ def test_the_clearest_statement_fills_the_cell_and_the_rest_are_counted(put):
     from marketlens.services import guidance_grid as X
 
     put("INE0GRID0002", "Beta Limited", 2, growth("35-40%", "FY27", "Annually, we continue with our guidance of 35-40% revenue growth in FY27."))
-    put("INE0GRID0002", "Beta Limited", 3, growth("35-40%", "FY27", "Growth is behind the 35-40% we want for FY27."),
+    put("INE0GRID0002", "Beta Limited", 3, growth("35-40%", "FY27", "Growth is behind the 35-40% we are targeting for FY27."),
         growth("30-35%", "FY27", "Yes, we expect revenue to grow around 30-35% in FY27."),
         ("ebitda_margin", "company", "12-13%", "FY30", "We guide EBITDA of about 12-13% by FY30."),
         ("ebitda_margin", "company", "11.5-12%", "FY27", "We guide EBITDA of about 11.5-12% for FY27."))

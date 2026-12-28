@@ -9,7 +9,7 @@ import pandas as pd
 
 from ..db import duck
 from ..providers import yahoo
-from . import daily, store
+from . import annual_check, daily, store
 
 log = logging.getLogger("marketlens.yahoo")
 
@@ -50,9 +50,11 @@ def load_cached(isin: str, symbol: str, financial_kind: str | None) -> dict:
                               pd.DataFrame([{"symbol": symbol, "isin": isin, "reason": reject}]), ["symbol"])
         store.mark_file("yahoo_fundamentals", isin, "error", 0, reject)
         return {"status": "rejected", "reason": reject}
+    # Yearly figures that contradict the company's own quarters are quarantined, not stored.
+    facts, held = annual_check.screen(isin, "yahoo", facts)
     res = store.upsert_facts(facts)
-    store.mark_file("yahoo_fundamentals", isin, "loaded", len(facts))
-    return {"status": "loaded", **res.as_dict()}
+    store.mark_file("yahoo_fundamentals", isin, "loaded", len(facts), held)
+    return {"status": "loaded", **res.as_dict(), "held_back": held}
 
 
 def run(universe: str = "Nifty 500", limit: int | None = None, max_age_days: int = 30, state=None,
@@ -95,6 +97,7 @@ def run(universe: str = "Nifty 500", limit: int | None = None, max_age_days: int
             stats["loaded"] += 1
             stats["new"] += res["new"]
             stats["changed"] += res["changed"]
+            stats["quarantined"] += int(bool(res["held_back"]))
         elif res["status"] == "rejected":
             stats["quarantined"] += 1
     daily.classify_financials()

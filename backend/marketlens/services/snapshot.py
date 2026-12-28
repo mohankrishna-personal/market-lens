@@ -164,8 +164,7 @@ def fundamentals_row(cf: F.CompanyFacts, price: float | None, shares: float | No
         market_cap = price * shares / 1e7
 
     annual = cf.annual_periods()
-    revenue_key = "interest_earned" if financial_kind in ("bank", "nbfc") and not any(
-        num(cf.annual[d].get("revenue")) is not None for d in annual) else "revenue"
+    revenue_key = cf.sales_item(financial_kind)
     sales_a = cf.series("A", revenue_key)
     pat_a = cf.series("A", "pat")
     eps_a: list[tuple[date, float | None]] = []

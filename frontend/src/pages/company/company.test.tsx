@@ -113,6 +113,25 @@ describe("Company page", () => {
     expect(screen.getAllByText(/treated as consolidated/).length).toBeGreaterThan(0);
   });
 
+  it("says why yearly figures are held back, on the empty view and on the dash itself", async () => {
+    const reason = "Yahoo Finance's yearly figures are held back as wrong: Rs 414 crore of sales for FY26, but two quarters of that year alone add up to Rs 2,227 crore.";
+    const real = globalThis.fetch;
+    let body: unknown = { ...financials, periods: [], statements: financials.statements.map((s) => ({ ...s, rows: [] })), held_back: { scope: "all", reason }, notes: [] };
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+      String(input).includes("/financials") ? new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } }) : real(input, init)));
+    mount("/company/ITC?tab=financials");
+    expect(await screen.findByText(/two quarters of that year alone add up to Rs 2,227 crore\. The quarterly results are not affected/)).toBeTruthy();
+
+    cleanup();
+    body = {
+      ...financials, held_back: { scope: "sales", reason },
+      statements: financials.statements.map((s) => ({ ...s, rows: s.rows.map((r) => (r.key === "revenue" ? { ...r, values: r.values.map(() => null) } : r)) })),
+    };
+    const { container } = mount("/company/ITC?tab=financials");
+    await waitFor(() => expect(container.querySelectorAll(`td.dash[title*="held back as wrong"]`).length).toBeGreaterThan(0));
+    expect([...container.querySelectorAll(`td.dash[title*="held back as wrong"]`)].every((td) => td.textContent === "—")).toBe(true);
+  });
+
   it("uses the bank layout the API sends", async () => {
     mount("/company/HDFCBANK?tab=financials");
     expect(await screen.findByRole("rowheader", { name: /Net interest income/ })).toBeInTheDocument();

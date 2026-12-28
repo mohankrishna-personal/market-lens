@@ -287,7 +287,8 @@ function SummaryPanel({ docId, onPage }: { docId: string; onPage: (p: number) =>
   );
 }
 
-export function DocumentView({ docId, page: initialPage, query }: { docId: string; page?: number; query?: string }) {
+/** `guidance` is set when the page was opened from Concall Guidance, so the back link returns there. */
+export function DocumentView({ docId, page: initialPage, query, guidance }: { docId: string; page?: number; query?: string; guidance?: { company?: string } }) {
   const navigate = useNavigate();
   const [page, setPage] = useState(initialPage ?? 1);
   const [image, setImage] = useState(false);
@@ -302,7 +303,7 @@ export function DocumentView({ docId, page: initialPage, query }: { docId: strin
     if (!doc) return;
     const next = Math.min(doc.pages, Math.max(1, p));
     setPage(next);
-    navigate({ to: "/documents", search: { doc: docId, page: next, q: query }, replace: true });
+    navigate({ to: "/documents", search: { doc: docId, page: next, q: query, ...(guidance ? { from: "guidance", company: guidance.company } : {}) }, replace: true });
   };
   if (q.isLoading) return <SkeletonRows rows={10} />;
   if (q.error && !doc) return <ErrorState error={q.error} retry={() => q.refetch()} />;
@@ -312,8 +313,8 @@ export function DocumentView({ docId, page: initialPage, query }: { docId: strin
     <div className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <button type="button" className="mb-1 inline-flex items-center gap-1 text-[12px] text-muted hover:text-ink" onClick={() => navigate({ to: "/documents", search: query ? { tab: "search", q: query } : {} })}>
-            <ArrowLeft className="size-3.5" />{query ? "Back to the search" : "Library"}
+          <button type="button" className="mb-1 inline-flex items-center gap-1 text-[12px] text-muted hover:text-ink" onClick={() => (guidance ? navigate({ to: "/guidance", search: guidance }) : navigate({ to: "/documents", search: query ? { tab: "search", q: query } : {} }))}>
+            <ArrowLeft className="size-3.5" />{guidance ? "Back to Concall Guidance" : query ? "Back to the search" : "Library"}
           </button>
           <h2 className="text-[16px] font-semibold text-ink">{doc.display_title}</h2>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-muted">

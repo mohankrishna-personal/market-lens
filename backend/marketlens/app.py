@@ -28,7 +28,7 @@ from .api.routes_templates import router as templates_router
 from .db import duck, sqlite
 from .ingest.jobs import runner
 from .providers import llm
-from .services import phone, snapshot
+from .services import documents, phone, snapshot
 
 log = logging.getLogger("marketlens.app")
 
@@ -112,6 +112,11 @@ def create_app(token: str, static_dir: str | None = None, port: int | None = Non
             snapshot.ensure()
         except Exception:
             log.exception("could not prepare the screener snapshot at startup")
+        try:
+            for fixed in documents.correct_periods():
+                log.info("document %s moved from the quarter ending %s to %s", fixed["id"], fixed["from"], fixed["to"])
+        except Exception:
+            log.exception("could not check the documents' quarters at startup")
         runner.start(schedule=schedule)
         if schedule:
             phone.restore(app)                    # phone access left on: start its listener again

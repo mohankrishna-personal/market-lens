@@ -399,6 +399,19 @@ CREATE TABLE IF NOT EXISTS quarantine (
     UNIQUE (dataset, file, row_key, reason)
 );
 
+-- A source's yearly figures that contradict the company's own quarters: the rows themselves are in `quarantine`,
+-- this says which company and why, so its pages can show the reason beside the dash. Removed when the source is put right.
+CREATE TABLE IF NOT EXISTS held_back (
+    isin       VARCHAR,
+    basis      VARCHAR,            -- C | S
+    source     VARCHAR,
+    scope      VARCHAR,            -- all (every yearly figure) | sales (only the sales line)
+    year_end   DATE,               -- the year that was disproved
+    reason     VARCHAR,
+    checked_at TIMESTAMP,
+    PRIMARY KEY (isin, basis, source)
+);
+
 CREATE TABLE IF NOT EXISTS ingest_files (
     source     VARCHAR,
     key        VARCHAR,            -- usually the trading date (YYYY-MM-DD) or a file name

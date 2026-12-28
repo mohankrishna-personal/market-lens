@@ -181,7 +181,7 @@ export function RatiosTab({ head, basis, onBasis }: { head: CompanyHeader; basis
           <HistoryTable title="Ratio" periods={history.periods} rows={history.rows} picked={chartRow?.id} onPick={(row) => setPicked(row.id)} basis={basisName} />
         </Card>
       ) : (
-        <div className="rounded-xl border border-line bg-surface"><EmptyState title="No annual history loaded">Yearly ratios appear once annual statements are loaded.</EmptyState></div>
+        <div className="rounded-xl border border-line bg-surface"><EmptyState title="No annual history loaded">{r.held_back ?? "Yearly ratios appear once annual statements are loaded."}</EmptyState></div>
       )}
 
       {r.dupont && r.dupont.periods.length ? (

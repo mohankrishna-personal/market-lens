@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useSearch } from "@tanstack/react-router";
 import { ArrowLeft, Loader2, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Card, EmptyState, ErrorState } from "@/components/States";
+import { Card, EmptyState, ErrorState, PageHeader } from "@/components/States";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
@@ -10,8 +10,9 @@ import { SkeletonRows } from "@/components/ui/skeleton";
 import { Tip } from "@/components/ui/tooltip";
 import { api, post } from "@/lib/api";
 import { fmtDate, fmtNumber } from "@/lib/format";
+import type { GuidanceSearch } from "@/router";
 import { GuidanceGrid } from "./GuidanceGrid";
-import { markWords, useJob } from "./shared";
+import { AiBadge, markWords, useJob } from "./shared";
 import type { AiJob, GuidanceCell, GuidanceChange, GuidanceRow, GuidanceStatement, GuidanceTable } from "./types";
 
 const WORDS: Record<GuidanceChange, string> = { raised: "▲ Raised", lowered: "▼ Lowered", maintained: "= Maintained", later: "▼ Later", earlier: "▲ Earlier" };
@@ -38,7 +39,7 @@ function ChangeBadge({ cell, measure }: { cell: GuidanceCell; measure: string })
 }
 
 /** One quotation, under each figure it gives (a sentence can state this year's figure and next year's). */
-function Statement({ group, docId }: { group: GuidanceStatement[]; docId: string }) {
+function Statement({ group, docId, company }: { group: GuidanceStatement[]; docId: string; company: string }) {
   const s = group[0];
   return (
     <div className="space-y-0.5">
@@ -51,7 +52,7 @@ function Statement({ group, docId }: { group: GuidanceStatement[]; docId: string
       {group.some((g) => g.not_committed) ? <div className="text-[11px] text-warn">not a commitment</div> : null}
       <div className="text-[11.5px] leading-snug text-muted">
         <span className="line-clamp-5" title={`${s.speaker ?? "Management"}: “${s.sentence}${s.after ? ` ${s.after}` : ""}”`}>“{s.sentence}{s.after ? <span className="text-faint"> {s.after}</span> : null}”</span>{" "}
-        <Link to="/documents" search={{ doc: docId, page: s.page, q: markWords(s.sentence) || undefined }}
+        <Link to="/documents" search={{ doc: docId, page: s.page, q: markWords(s.sentence) || undefined, from: "guidance", company }}
           className="num whitespace-nowrap text-[11.5px] text-accent hover:underline" title={`${s.speaker ?? "Management"}: open this page of the transcript`}>p. {s.page}</Link>
         {s.also.length ? <span className="num text-faint" title="The same figure was given again on these pages"> also p. {s.also.join(", ")}</span> : null}
       </div>
@@ -75,7 +76,7 @@ function Grid({ t, rows }: { t: GuidanceTable; rows: GuidanceRow[] }) {
             <th className="sticky left-0 z-10 w-[130px] bg-surface-2 px-3 py-2">About</th>
             {order.map((i) => t.columns[i]).map((c) => (
               <th key={c.period_end} className="px-3 py-2 align-bottom">
-                <Link to="/documents" search={{ doc: c.doc_id }} className="text-ink hover:text-accent" title="Open this transcript">{c.period} call</Link>
+                <Link to="/documents" search={{ doc: c.doc_id, from: "guidance", company: t.symbol ?? t.isin }} className="text-ink hover:text-accent" title="Open this transcript">{c.period} call</Link>
                 <div className="num text-[10.5px] font-normal normal-case text-faint">
                   {!c.readable ? "no readable text" : !c.read ? "not read yet" : `filed ${fmtDate(c.published_at)}`}
                 </div>
@@ -95,7 +96,7 @@ function Grid({ t, rows }: { t: GuidanceTable; rows: GuidanceRow[] }) {
                   {cell.items.length ? (
                     <>
                       <ChangeBadge cell={cell} measure={r.measure} />
-                      {bySentence(cell.items).map((g) => <Statement key={g[0].sentence} group={g} docId={t.columns[i].doc_id} />)}
+                      {bySentence(cell.items).map((g) => <Statement key={g[0].sentence} group={g} docId={t.columns[i].doc_id} company={t.symbol ?? t.isin} />)}
                     </>
                   ) : (
                     <span className="dash" title={t.columns[i].read ? "No statement about this was found in this call" : "This transcript has not been read yet"}>—</span>
@@ -182,13 +183,18 @@ function CompanyGuidance({ id }: { id: string }) {
   );
 }
 
-/** The grid of companies, or everything one company's management said, topic by topic. */
-export function Guidance({ company }: { company?: string }) {
-  if (!company) return <GuidanceGrid />;
+/** Concall Guidance: the grid of companies, or everything one company's management said, topic by topic. */
+export function ConcallGuidance() {
+  const { company } = useSearch({ strict: false }) as GuidanceSearch;
   return (
-    <div className="space-y-2.5">
-      <Link to="/documents" search={{ tab: "guidance" }} className="inline-flex items-center gap-1 text-[12.5px] text-accent hover:underline"><ArrowLeft className="size-3.5" />All companies</Link>
-      <CompanyGuidance key={company} id={company} />
+    <div className="space-y-2.5 p-4">
+      <PageHeader title="Concall Guidance" subtitle="What managements said about the future on their earnings calls, quarter by quarter, and what changed." right={<AiBadge />} />
+      {company ? (
+        <>
+          <Link to="/guidance" className="inline-flex items-center gap-1 text-[12.5px] text-accent hover:underline"><ArrowLeft className="size-3.5" />All companies</Link>
+          <CompanyGuidance key={company} id={company} />
+        </>
+      ) : <GuidanceGrid />}
     </div>
   );
 }

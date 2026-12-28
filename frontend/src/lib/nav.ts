@@ -1,6 +1,6 @@
 import {
   Activity, Bell, BookOpen, Briefcase, CandlestickChart, Database, FileSearch, FlaskConical, Gauge, LayoutDashboard,
-  LineChart, type LucideIcon, Newspaper, PieChart, Scale, Settings, SlidersHorizontal, Star, Zap,
+  LineChart, type LucideIcon, Newspaper, PhoneCall, PieChart, Scale, Settings, SlidersHorizontal, Star, Zap,
 } from "lucide-react";
 
 export interface NavItem {
@@ -14,6 +14,7 @@ export interface NavItem {
 
 export const NAV: NavItem[] = [
   { title: "Dashboard", path: "/", icon: LayoutDashboard, group: "Market" },
+  { title: "Concall Guidance", path: "/guidance", icon: PhoneCall, group: "Market" },      // my priority: right under the Dashboard
   { title: "Market Pulse", path: "/pulse", icon: Activity, group: "Market" },
   { title: "Sectors", path: "/sectors", icon: PieChart, group: "Market" },
   { title: "Screener", path: "/screener", icon: SlidersHorizontal, group: "Research" },

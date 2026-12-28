@@ -18,10 +18,11 @@ from .document_sources import previous_quarter_end
 
 MAX_QUARTERS = 8
 SHORTLIST = "guidance_shortlist"
-NONE_FOUND = "guidance_none_found"             # isin -> the day NSE was checked and had no transcript
-SUFFIX = {"ebitda_margin": "EBITDA", "gross_margin": "gross", "pat_margin": "PAT", "margin": "margin"}
+NONE_FOUND = "guidance_none_found_2y"          # (an earlier key held days when only recent notices were checked) isin -> the day NSE was checked and had no transcript
+SUFFIX = {"ebitda_margin": "EBITDA", "gross_margin": "gross", "pat_margin": "PAT", "margin": "margin", "ebitda_growth": "EBITDA", "aum_growth": "AUM"}
 AHEAD = {"near": 0, "next": 1, "long": 2, "quarter": 3}            # this year first, then further out; one quarter tells least
-CLEAR = {"sales": r"revenue|top ?line|sales", "margin": r"ebitda|gross", "profit": r"\bpat\b|profit"}
+CLEAR = {"sales": r"revenue|top[- ]?line|sales|\baum\b|loan", "margin": r"ebitda|gross", "profit": r"\bpat\b|profit|ebitda|bottom[- ]?line"}
+PART_WORDS = {"project", "projects", "segment", "division", "plant", "facility", "unit"}
 _cache: dict[tuple[str, str], dict] = {}
 _cache_lock = threading.Lock()
 
@@ -43,22 +44,42 @@ def _reading(doc_id: str, created_at: datetime) -> dict:
     return hit
 
 
-def _whole_company(item: dict, company: str) -> bool:
-    return item["about"] != "not named" and not guidance._subject(item["about"], company)
+def _whole_company(item: dict, company: str, filed: dict) -> bool:
+    if item["about"] == "not named" or guidance._subject(item["about"], company) or set(item["about"].lower().split()) & PART_WORDS:
+        return False
+    return not (item["figure"] and G.out_of_scale(item["measure"], item["figure"], item["horizon"], filed))
 
 
-def _rank(row: str, item: dict) -> tuple:
-    """The statement that best answers "what did they guide for this row": a figure, for the year ahead, about the row's main
-    measure, naming it outright, with its year, and said as guidance. Earlier in the call wins a tie: prepared remarks come first."""
+def _usual(row: str, calls: list[dict | None], company: str, filed: dict) -> list[str]:
+    """The row's kinds of figure, the one given on the most calls first, so that a row compares like with like as far as it can:
+    a company that guides to an amount of revenue is followed on that amount, not on growth in one call and an amount in the next."""
+    given = {k: 0 for k in dict.fromkeys(_kind(m) for m in G.GRID[row])}
+    last = dict.fromkeys(given, -1)
+    for q, call in enumerate(calls):
+        kinds = {_kind(i["measure"]) for i in (call or {}).get("items") or [] if i["measure"] in G.GRID[row] and i["figure"]
+                 and i["horizon"] in ("near", "next") and _fits(row, i) and _whole_company(i, company, filed)}
+        for k in kinds:
+            given[k] += 1
+            last[k] = q
+    order = list(given)
+    return sorted(order, key=lambda k: (-given[k], -last[k], order.index(k)))              # a tie goes to the kind used most recently
+
+
+def _fits(row: str, i: dict) -> bool:
+    """An amount must be called revenue or profit in the sentence itself: "INR40 crores" of something else is easily misfiled."""
+    return i["measure"] not in ("revenue", "net_profit") or not i["figure"] or bool(re.search(CLEAR[row], i["sentence"], re.I))
+
+
+def _rank(row: str, usual: list[str], item: dict) -> tuple:
+    """The statement that best answers "what did they guide for this row": a figure, for the year ahead, of the kind this company usually
+    gives, for the whole group, naming it outright, with its year, and said as guidance. Earlier in the call wins a tie."""
     s = item["sentence"]
-    return (item["figure"] is None, AHEAD[item["horizon"]], G.GRID[row].index(item["measure"]), not re.search(CLEAR[row], s, re.I),
+    return (item["figure"] is None, AHEAD[item["horizon"]], usual.index(_kind(item["measure"])), item["basis"] == "S", not re.search(CLEAR[row], s, re.I),
             bool(item["not_committed"]), bool(G.RECALLED.search(s)), not item["period"], not re.search(r"guid|expect|target|outlook|project", s, re.I), item["page"])
 
 
-def _pick(row: str, items: list[dict], company: str) -> tuple[dict | None, list[dict]]:
-    # An amount must be called revenue or profit in the sentence itself: "INR40 crores" of something else is easily misfiled.
-    fits = lambda i: i["measure"] not in ("revenue", "net_profit") or not i["figure"] or re.search(CLEAR[row], i["sentence"], re.I)      # noqa: E731
-    mine = sorted((i for i in items if i["measure"] in G.GRID[row] and _whole_company(i, company) and fits(i)), key=lambda i: _rank(row, i))
+def _pick(row: str, usual: list[str], items: list[dict], company: str, filed: dict) -> tuple[dict | None, list[dict]]:
+    mine = sorted((i for i in items if i["measure"] in G.GRID[row] and _whole_company(i, company, filed) and _fits(row, i)), key=lambda i: _rank(row, usual, i))
     return (mine[0], mine) if mine else (None, [])
 
 
@@ -77,19 +98,20 @@ def _view(item: dict) -> dict:
         suffix = f"{suffix}, {end} end".lstrip(", ")
     return {"text": text, "suffix": suffix, "measure": item["measure"], "label": G.MEASURES[item["measure"]], "horizon": item["horizon"],
             "year": item["period"], "approx": bool((item["figure"] or {}).get("approx")), "figure": item["figure"],
-            "said_as": item["value"], "period_said": item["period_said"], "sentence": item["sentence"], "after": item["after"],
+            "said_as": item["value"], "period_said": item["period_said"], "basis": item["basis"], "sentence": item["sentence"], "after": item["after"],
             "page": item["page"], "speaker": item["speaker"], "not_committed": item["not_committed"]}
 
 
-def _cells(row: str, calls: list[dict | None], company: str) -> list[dict | None]:
+def _cells(row: str, calls: list[dict | None], company: str, filed: dict) -> list[dict | None]:
     """One row of one company, oldest call first. Each figure is compared with the latest earlier one of the same kind."""
     out: list[dict | None] = []
+    usual = _usual(row, calls, company, filed)
     picks: list[tuple[int, dict]] = []                        # every earlier figure of this row, with its call
     for q, call in enumerate(calls):
         if not call or call["items"] is None:
             out.append(None)
             continue
-        best, mine = _pick(row, call["items"], company)
+        best, mine = _pick(row, usual, call["items"], company, filed)
         if best is None:
             out.append(None)
             continue
@@ -119,6 +141,9 @@ def _cells(row: str, calls: list[dict | None], company: str) -> list[dict | None
                     break
                 if cell["why"] is None:
                     cell.update(why=c["why"], against=calls[k]["period"], earlier=_view(old)["text"])       # type: ignore[index]
+            if cell["change"] in ("raised", "lowered") and best["reaffirmed"]:
+                # They say nothing has changed. The call where it did change may not have been read, or gave no figure we could read.
+                cell.update(change="maintained", said={"sentence": best["reaffirmed"], "page": best["page"], "speaker": best["speaker"], "measure": best["measure"]})
             read_before = any(c is not None and c["items"] is not None for c in calls[:q])
             if cell["change"] is None and read_before:
                 own = next((x for x in call["said"] if x["measure"] in G.GRID[row]), None)
@@ -127,7 +152,7 @@ def _cells(row: str, calls: list[dict | None], company: str) -> list[dict | None
                 else:
                     cell["change"] = "new"                    # the first figure of this kind in the calls read
             for i in mine:                                    # keep the main figure of each kind for the next call to be set against
-                if i["figure"] and not any(k == q and p["measure"] == i["measure"] and p["horizon"] == i["horizon"] for k, p in picks):
+                if i["figure"] and not any(k == q and p["measure"] == i["measure"] and p["horizon"] == i["horizon"] and p["basis"] == i["basis"] for k, p in picks):
                     picks.append((q, i))
         out.append(cell)
     return out
@@ -196,6 +221,7 @@ def grid(key: str = "read") -> dict:
             quarters.append(q)
             q = previous_quarter_end(q)
     quarters.reverse()
+    filed = guidance.filed_size(isins)
     none_found = sqlite.get_setting(NONE_FOUND, {}) or {}
     companies = []
     for isin in isins:
@@ -213,7 +239,7 @@ def grid(key: str = "read") -> dict:
             "isin": isin, "symbol": sec["symbol"], "name": sec["name"], "sector": sec["industry"], "starred": isin in starred,
             "calls": [None if c is None else {"doc_id": c["doc_id"], "published_at": c["published_at"], "read": c["items"] is not None} for c in calls],
             "none_on": None if read else none_found.get(isin), "read": len(read), "unread": sum(1 for c in calls if c and c["readable"] and c["items"] is None),
-            "rows": {row: _cells(row, calls, sec["name"] or "") for row in G.GRID}})
+            "rows": {row: _cells(row, calls, sec["name"] or "", filed.get(isin, {})) for row in G.GRID}})
     return {**empty, "quarters": [{"period": fiscal_label("Q", q), "period_end": q} for q in quarters], "companies": companies}
 
 

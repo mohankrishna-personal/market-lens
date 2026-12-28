@@ -123,8 +123,8 @@ def test_a_figure_management_would_not_commit_to_is_never_compared():
 
 def test_a_heading_needs_its_own_words():
     cost = "So in the cost of manufacturing of raw material cost of peptide, it will vary between 10% to 20%."
-    assert not G.fits("revenue_growth", cost, "What is the growth outlook?")
-    assert G.fits("revenue_growth", "We expect revenue to grow 15%.")
+    assert G.growth_kind("revenue_growth", cost, "10% to 20%", "What is the growth outlook?") == "other"
+    assert G.growth_kind("revenue_growth", "We expect revenue to grow 15%.", "15%", "") == "revenue_growth"
     assert not G.fits("start_date", "So unless we invest right now for our growth in FY '30 onwards.")
     assert G.fits("capex", "It will be closer to INR1,000 crores.", "And sir, overall CAPEX?") and not G.fits("capex", "It will be INR1,000 crores.")
 
@@ -200,7 +200,7 @@ def test_which_margin():
 
 
 def test_growth_of_what():
-    g = G.growth_kind
+    g = lambda s, v, q: G.growth_kind("revenue_growth", s, v, q)                     # noqa: E731
     assert g("Annually, we continue with our guidance of 35-40% growth.", "35-40%", "Is that guidance the same?") == "revenue_growth"
     assert g("We'll be looking to grow at 40% year-on-year, and even more so in terms of PAT.", "40% year-on-year", "") == "revenue_growth"
     assert g("We expect PAT to grow 25%.", "25%", "") == "profit_growth" and g("About 25%.", "25%", "How will profit grow?") == "profit_growth"

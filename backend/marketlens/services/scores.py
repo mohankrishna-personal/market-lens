@@ -282,12 +282,14 @@ def score_columns(inputs: pd.DataFrame, meta: pd.DataFrame, w: dict | None = Non
     by_isin: dict[str, dict[str, dict[str, float | None]]] = {}
     for isin, pillar, key, pct in inputs[["isin", "pillar", "input", "percentile"]].itertuples(index=False):
         by_isin.setdefault(isin, {}).setdefault(pillar, {})[key] = None if pd.isna(pct) else float(pct)
+    # Quarterly growth and the share price alone must not pass for a view of the whole company.
+    unscored = F.without_yearly_figures()
     rows = []
     for isin, kind, rs in meta[["isin", "financial_kind", "rs_rank"]].itertuples(index=False):
         lender = kind in ("bank", "nbfc")
         ps = {p: scores.pillar_score(p, by_isin.get(isin, {}).get(p, {}), w["pillars"][p], lender)["score"] for p in scores.PILLARS}
         comp = scores.composite(ps, None if pd.isna(rs) else float(rs), w["composite"])
-        rows.append({"isin": isin, **{PILLAR_COLUMNS[p]: v for p, v in ps.items()}, "composite_score": comp["score"]})
+        rows.append({"isin": isin, **{PILLAR_COLUMNS[p]: v for p, v in ps.items()}, "composite_score": None if isin in unscored else comp["score"]})
     return pd.DataFrame(rows)
 
 
@@ -389,6 +391,9 @@ def scorecard(isin: str) -> dict:
         pillars.append({"key": key, "title": spec["title"], "what": spec["what"], "score": res["score"], "light": scores.light(res["score"]),
                         "inputs": res["inputs"], "reason": res["reason"]})
     comp = scores.composite(pillar_scores, snap["rs_rank"] if snap else None, w["composite"])
+    withheld = F.without_yearly_figures().get(isin)
+    if withheld:
+        comp.update(score=None, reason=withheld)
     cf = F.load_company(isin, prefer=company_service.preferred_basis())
     actions = [(r["ex_date"], r["factor"]) for r in duck.rows("SELECT ex_date, factor FROM adjustment_factors WHERE isin = ?", [isin])]
     market_cap = snap["market_cap"] if snap else None
@@ -407,7 +412,10 @@ def scorecard(isin: str) -> dict:
         s = flags.forensics_score(part)
         trend.append({"period_end": years[i][0].isoformat(), "label": years[i][0].strftime("%b %Y"), "score": s["score"],
                       "fired": s["fired"], "evaluated": s["evaluated"]})
+    gap = cf.gap() if cf else None
     for model in m.values():
+        if gap and model["score"] is None and model["reason"] and model["reason"] != models.NOT_FOR_FINANCIALS:
+            model["reason"] = f"{model['reason']}. {gap.reason}"
         entry = catalogue.FORMULAS.get(str(model["id"]))
         if entry:
             model.update(name=entry.name, meaning=entry.meaning, formula=entry.formula, notes=entry.notes)

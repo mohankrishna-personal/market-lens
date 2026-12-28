@@ -59,6 +59,19 @@
   --grid: #1c2129;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.45);
 }
+/* The frame around the page (left menu and top bar): a soft blue, so the white cards of the page stand apart.
+   Inside it, --surface is a control's face (search box, buttons) and --accent-soft the page you are on. */
+.ml-chrome {
+  --chrome: #dbe7f6;
+  --surface: #f8fbff; --surface-2: #cbdcf1; --surface-3: #bdd1ea; --border: #c0d2e8; --border-strong: #a3bad6;
+  --text-muted: #3a4c65; --text-faint: #4c5f7a; --accent-soft: #ffffff; --warn: #7a4f00;
+  background: var(--chrome);
+}
+.dark .ml-chrome {
+  --chrome: #16263d;
+  --surface: #1f3452; --surface-2: #203656; --surface-3: #2a4469; --border: #2a4263; --border-strong: #3d5a82;
+  --text-muted: #b3c3d8; --text-faint: #92a6c1; --accent-soft: #0e1928; --warn: #e3b341;
+}
 /* Accent choices */
 [data-accent="teal"] { --accent: #0b7d73; --accent-soft: #e2f4f2; }
 [data-accent="blue"] { --accent: #1c6dcf; --accent-soft: #e6f0fc; }

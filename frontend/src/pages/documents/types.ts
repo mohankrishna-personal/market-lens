@@ -362,6 +362,7 @@ export interface GridStatement {
   approx: boolean;                 // growth given in words, so the span is the usual reading
   figure: { low: number; high: number; unit: string; bound: string | null } | null;
   said_as: string;
+  basis: "S" | "C" | null;         // when management said stand-alone or consolidated
   period_said: string;
   sentence: string;
   after: string;

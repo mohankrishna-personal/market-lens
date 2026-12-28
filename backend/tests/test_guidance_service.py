@@ -270,3 +270,18 @@ def test_a_right_label_that_is_not_letter_for_letter_is_kept_in_the_sentences_wo
     assert india["about"] == "not named"
     whole = one("Yes, we expect to grow around 30-35% YoY.", "What growth do you expect for the company this year?", measure="revenue_growth", value="30-35%")
     assert whole["about"] == "company"
+
+
+def test_two_years_are_always_searched_even_when_the_daily_feed_left_a_recent_notice(library, monkeypatch):
+    """Kotak, Medanta and others were said to have no transcript: a notice from the feed had cut the search to a few days."""
+    from marketlens.db import duck
+    from marketlens.ingest import filings
+    from marketlens.services import document_sources, guidance
+
+    duck.cursor().execute("INSERT INTO announcements (id, isin, symbol, category, broadcast_at) VALUES ('n1', ?, 'EXPHARMA', 'concall', now())", [ISIN])
+    asked = []
+    monkeypatch.setattr(filings, "load_company_announcements", lambda isin, symbol, days=0, **_: asked.append(days) or 0)
+    monkeypatch.setattr(document_sources, "available", lambda isin: {"items": []})
+    monkeypatch.setattr(guidance, "extract", lambda *a, **k: {})
+    guidance.build(ISIN)
+    assert asked == [730]

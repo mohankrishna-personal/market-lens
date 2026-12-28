@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 
 const SHORTCUTS: [string, string][] = [
   ["⌘K  or  /", "Search stocks, screens and pages"],
-  ["G then D", "Dashboard"], ["G then S", "Screener"], ["G then W", "Watchlists"], ["G then M", "Data Management"],
+  ["G then D", "Dashboard"], ["G then C", "Concall Guidance"], ["G then S", "Screener"], ["G then W", "Watchlists"], ["G then M", "Data Management"],
   ["1 … 9", "Switch tabs on a company page"],
   ["W", "Add the open company to a watchlist"],
   ["H", "Show or hide the price graph on a company page"],
@@ -58,7 +58,7 @@ function NavLinks({ collapsed, unread, onPick }: { collapsed: boolean; unread: n
                 onClick={onPick}
                 className={cn(
                   "flex h-[30px] items-center gap-2.5 rounded-md px-2 text-[12.5px] transition-colors",
-                  active ? "bg-accent-soft font-semibold text-accent" : "text-muted hover:bg-surface-2 hover:text-ink",
+                  active ? "bg-accent-soft font-semibold text-accent shadow-[0_1px_2px_rgb(16_24_40/0.12)]" : "text-muted hover:bg-surface-2 hover:text-ink",
                   collapsed && "justify-center px-0",
                 )}
               >
@@ -114,7 +114,7 @@ export function AppShell() {
         return;
       }
       if (Date.now() - gPressed.current < 900) {
-        const to = { d: "/", s: "/screener", w: "/watchlists", m: "/data" }[k];
+        const to = { d: "/", c: "/guidance", s: "/screener", w: "/watchlists", m: "/data" }[k];
         if (to) {
           e.preventDefault();
           navigate({ to });
@@ -163,7 +163,7 @@ export function AppShell() {
 
   return (
     <div className="flex h-full bg-bg text-ink">
-      <aside className={cn("no-print hidden shrink-0 flex-col border-r border-line bg-surface transition-[width] duration-150 md:flex", collapsed ? "w-[52px]" : "w-[224px]")}>
+      <aside className={cn("ml-chrome no-print hidden shrink-0 flex-col border-r border-line transition-[width] duration-150 md:flex", collapsed ? "w-[52px]" : "w-[224px]")}>
         <Logo collapsed={collapsed} />
         <NavLinks collapsed={collapsed} unread={unread} />
         <button
@@ -178,19 +178,19 @@ export function AppShell() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print flex h-11 shrink-0 items-center gap-2 border-b border-line bg-surface px-2 md:px-3">
+        <header className="ml-chrome no-print flex h-11 shrink-0 items-center gap-2 border-b border-line px-2 md:px-3">
           <Button variant="ghost" size="icon" className="md:hidden" onClick={() => setDrawer(true)} aria-label="Pages">
             <Menu />
           </Button>
           <button
             type="button"
             onClick={() => setPalette(true)}
-            className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-line-strong bg-surface-2 px-2.5 text-[12.5px] text-faint hover:border-accent hover:text-muted md:w-[300px] md:flex-none md:shrink-0"
+            className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-line-strong bg-surface px-2.5 text-[12.5px] text-faint hover:border-accent hover:text-muted md:w-[300px] md:flex-none md:shrink-0"
             aria-label="Search (Command K)"
           >
             <Search className="size-3.5 shrink-0" />
             <span className="truncate">Search stocks, screens, pages…</span>
-            <kbd className="num ml-auto hidden rounded border border-line-strong bg-surface px-1 text-[10.5px] text-muted md:inline">⌘K</kbd>
+            <kbd className="num ml-auto hidden rounded border border-line-strong bg-surface-2 px-1 text-[10.5px] text-muted md:inline">⌘K</kbd>
           </button>
           <div className="hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto md:flex" aria-label="Open companies">
             {tabs.map((t) => {
@@ -258,7 +258,7 @@ export function AppShell() {
       {drawer ? (
         <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Pages">
           <button type="button" aria-label="Close the page list" className="absolute inset-0 bg-black/40" onClick={() => setDrawer(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-[264px] max-w-[85vw] flex-col bg-surface shadow-pop">
+          <div className="ml-chrome absolute inset-y-0 left-0 flex w-[264px] max-w-[85vw] flex-col shadow-pop">
             <div className="flex items-center justify-between pr-2">
               <Logo collapsed={false} />
               <Button variant="ghost" size="icon" aria-label="Close" onClick={() => setDrawer(false)}><X /></Button>
